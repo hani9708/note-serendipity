@@ -111,6 +111,9 @@
     background: rgba(214, 196, 158, .62); transform: rotate(-5deg); }
   .note b { display: block; font-size: 13px; font-weight: 700; line-height: 1.35; margin-bottom: 2px; }
   .note .s { color: #6f6a60; }
+  .note .rv { width: 0; min-width: 100%; white-space: normal; margin-top: 4px; color: #6f6a60; font-size: 11.5px; line-height: 1.45;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .note .st { color: #b07d1f; letter-spacing: .02em; }
   .note .sticker { position: absolute; top: -14px; right: -10px; font-size: 22px; transform: rotate(12deg); filter: drop-shadow(0 1px 1px rgba(0,0,0,.2)); }
 
   .tip { position: fixed; z-index: 10; display: none; white-space: nowrap; pointer-events: none;
@@ -448,7 +451,7 @@ function zoomIn(img, b, extra) {
   const md2 = (a, z) => a.slice(0, 4) === z.slice(0, 4) ? `${+z.slice(5, 7)}월 ${+z.slice(8)}일` : longDate(z);
   const when = b.done ? (b.start && b.start !== b.done ? `${longDate(b.start)} – ${md2(b.start, b.done)}` : longDate(b.done)) : `${longDate(b.start)} ~ 보는 중`;
   zoom.innerHTML = `<img src="${esc(b.cover || '')}" alt=""><div class="note">${sticker ? `<span class="sticker">${sticker[0]}</span>` : ''}
-    <b>${esc(b.title)}</b>${b.sub ? `<div>${esc(b.sub)}</div>` : ''}<div class="s">${esc(extra || when)}</div></div>`;
+    <b>${esc(b.title)}</b>${b.sub ? `<div>${esc(b.sub)}</div>` : ''}${b.stars ? `<div class="st">${esc(b.stars)}</div>` : ''}<div class="s">${esc(extra || when)}</div>${b.review ? `<div class="rv">${esc(b.review)}</div>` : ''}</div>`;
   // 표지 자리를 중심으로 띄우되 화면 밖으로 나가지 않게 (메모지가 오른쪽으로 18px 삐져나옴)
   // 메모지가 표지보다 넓으면 왼쪽으로 삐져나오므로, 그만큼 왼쪽 여백을 더 둔다
   Object.assign(zoom.style, { width: ZW + 'px', height: ZH + 'px', transition: 'none', opacity: 0 });
@@ -612,7 +615,7 @@ function toBooks(items) {
   const books = {};
   items.forEach((x, i) => {
     books['m' + i] = { title: x.t, done: x.r ? null : x.d, start: x.s || x.d, reading: !!x.r, url: x.u,
-                       cover: x.p, color: x.c, k: x.k, feel: x.f, pf: x.pf,
+                       cover: x.p, color: x.c, k: x.k, feel: x.f, pf: x.pf, review: x.rv, stars: x.st,
                        sub: x.k === 'game' && x.pf ? `게임 · ${x.pf}` : (KIND[x.k] || '') };
   });
   return { books, notes: [] };
