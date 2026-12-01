@@ -82,7 +82,7 @@
   .more { font-size: 10px; color: var(--muted); line-height: 7px; }
   /* 스택 노트를 쓴 날 = 그 책 작은 표지 */
   .minis { position: absolute; left: 8px; bottom: 8px; display: flex; gap: 5px; align-items: flex-end; z-index: 4; }
-  .mini { position: relative; width: 24px; height: 36px; border-radius: 2px; box-shadow: 0 0 0 .5px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.2); }
+  .mini { position: relative; cursor: pointer; width: 24px; height: 36px; border-radius: 2px; box-shadow: 0 0 0 .5px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.2); }
   .mini img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 2px; }
   .mini i { position: absolute; right: -7px; top: -7px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 8px; font-style: normal;
     background: var(--text); color: var(--bg); font-size: 9px; font-weight: 700; line-height: 15px; text-align: center; }
@@ -104,7 +104,7 @@
   .zoom.on { display: block; }
   .zoom > img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 4px; background: var(--line);
     box-shadow: 0 2px 6px rgba(0,0,0,.12), 0 14px 34px rgba(0,0,0,.28); }
-  .note { position: absolute; right: -16px; bottom: 16px; min-width: 62%; max-width: 96%; white-space: nowrap; transform: rotate(-3deg);
+  .note { position: absolute; right: -16px; bottom: 16px; min-width: 62%; max-width: 250px; white-space: nowrap; transform: rotate(-3deg);
     background: #fbf7ef; color: #2b2925; padding: 11px 13px 10px; border-radius: 2px; font-size: 12px; line-height: 1.5;
     box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 4px 12px rgba(0,0,0,.16); }
   .note::before { content: ''; position: absolute; top: -9px; left: 16px; width: 50px; height: 17px;
@@ -255,7 +255,7 @@ function render() {
         const per = {}; for (const x of e.notes) per[x.b] = (per[x.b] || 0) + 1;
         const ids = Object.keys(per), show = ids.slice(0, 3);
         inner += `<div class="minis">${show.map(id => { const b = DATA.books[id] || {};
-          return `<span class="mini" style="background:${bookColor(b)}">${b.cover ? `<img src="${esc(b.cover)}" alt="" loading="lazy">` : ''}${per[id] > 1 ? `<i>${per[id]}</i>` : ''}</span>`; }).join('')}${
+          return `<span class="mini" data-id="${esc(id)}" style="background:${bookColor(b)}">${b.cover ? `<img src="${esc(b.cover)}" alt="" loading="lazy">` : ''}${per[id] > 1 ? `<i>${per[id]}</i>` : ''}</span>`; }).join('')}${
           ids.length > 3 ? `<span class="more">+${ids.length - 3}</span>` : ''}</div>`;
       }
     }
@@ -271,6 +271,11 @@ function render() {
   box.querySelectorAll('.covers img').forEach(img => {
     const id = img.dataset.id, b = DATA.books[id];
     img.addEventListener('mouseenter', () => zoomIn(img, b));
+  });
+  // 읽은 날 작은 표지에도 같은 확대 + 메모지 (메모지 날짜 줄 = 그날 그 책 기록)
+  box.querySelectorAll('.mini').forEach(el => {
+    const id = el.dataset.id, d = el.closest('.day').dataset.d;
+    el.addEventListener('mouseenter', ev => { ev.stopPropagation(); zoomIn(el, DATA.books[id], dayLine(d, id)); });
   });
   box.querySelectorAll('.day.has').forEach(el => {
     el.addEventListener('mouseenter', ev => { if (!pinned && !ev.target.closest('.covers')) show(el); });
@@ -426,7 +431,12 @@ function drawHang(grid, start) {
 const zoom = document.getElementById('zoom');
 let zoomBook = null;
 const longDate = s => { const [a, b, c] = s.split('-').map(Number); return `${a}년 ${b}월 ${c}일`; };
-function zoomIn(img, b) {
+function dayLine(d, id) {
+  const ns = (byDay[d] || { notes: [] }).notes.filter(x => x.b === id);
+  const st = ns.filter(x => x.k !== 'x').length, ln = ns.length - st;
+  return [`${+d.slice(5, 7)}월 ${+d.slice(8)}일`, st && `스택 ${st}개`, ln && `문장 ${ln}개`].filter(Boolean).join(' · ');
+}
+function zoomIn(img, b, extra) {
   if (!b) return;
   barTip(null); hide();
   zoomBook = b;
@@ -436,11 +446,15 @@ function zoomIn(img, b) {
   const sticker = (b.feel || '').match(/\p{Extended_Pictographic}/u);
   const when = b.done ? longDate(b.done) : `${longDate(b.start)} ~`;
   zoom.innerHTML = `<img src="${esc(b.cover || '')}" alt=""><div class="note">${sticker ? `<span class="sticker">${sticker[0]}</span>` : ''}
-    <b>${esc(b.title)}</b>${b.author ? `<div>${esc(b.author.split(/[,·]/)[0].trim())}</div>` : ''}<div class="s">${when}</div></div>`;
+    <b>${esc(b.title)}</b>${b.author ? `<div>${esc(b.author.split(/[,·]/)[0].trim())}</div>` : ''}<div class="s">${esc(extra || when)}</div></div>`;
   // 표지 자리를 중심으로 띄우되 화면 밖으로 나가지 않게 (메모지가 오른쪽으로 18px 삐져나옴)
+  // 메모지가 표지보다 넓으면 왼쪽으로 삐져나오므로, 그만큼 왼쪽 여백을 더 둔다
+  Object.assign(zoom.style, { width: ZW + 'px', height: ZH + 'px', transition: 'none', opacity: 0 });
+  zoom.classList.add('on');
+  const noteOver = Math.max(0, zoom.querySelector('.note').offsetWidth - ZW - 16);
   const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-  const left = clamp(cx - ZW / 2, 6, innerWidth - ZW - 50), top = clamp(cy - ZH / 2, 6, innerHeight - ZH - 8);
-  Object.assign(zoom.style, { width: ZW + 'px', height: ZH + 'px', left: left + 'px', top: top + 'px', transition: 'none', opacity: 0,
+  const left = clamp(cx - ZW / 2, 6 + noteOver, innerWidth - ZW - 50), top = clamp(cy - ZH / 2, 6, innerHeight - ZH - 8);
+  Object.assign(zoom.style, { left: left + 'px', top: top + 'px',
     transform: `translate(${cx - (left + ZW / 2)}px, ${cy - (top + ZH / 2)}px) scale(${r.width / ZW})` });
   zoom.classList.add('on');
   zoom.offsetWidth;
