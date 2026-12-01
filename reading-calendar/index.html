@@ -5,128 +5,130 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>독서 캘린더</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-  /* 노션 기본 색 — 책장 위젯과 같은 값 */
+  /* 노션 기본 색 — 책장 위젯과 같은 값. 띠·점 색은 표지 색에서 JS로 만든다 (레퍼런스처럼 파스텔) */
   :root {
     --bg: #ffffff;
-    --text: rgb(55, 53, 47);
+    --text: rgb(40, 38, 36);
     --muted: rgba(55, 53, 47, 0.5);
     --faint: rgba(55, 53, 47, 0.25);
     --line: rgba(55, 53, 47, 0.09);
-    --hover: rgba(55, 53, 47, 0.06);
+    --rule: rgba(55, 53, 47, 0.4);
+    --vline: rgba(55, 53, 47, 0.05);
+    --hover: rgba(55, 53, 47, 0.05);
     --shadow: 0 0 0 1px rgba(15,15,15,.05), 0 3px 6px rgba(15,15,15,.1), 0 9px 24px rgba(15,15,15,.2);
-    --dotL: 0.48;
-    --c-gray: #9b9a97; --c-brown: #9f6b53; --c-orange: #d9730d; --c-yellow: #cb912f; --c-green: #448361;
-    --c-blue: #337ea9; --c-purple: #9065b0; --c-pink: #c14c8a; --c-red: #d44c47;
     color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #191919; --text: rgba(255,255,255,.81); --muted: rgba(255,255,255,.45); --faint: rgba(255,255,255,.2);
-      --line: rgba(255,255,255,.08); --hover: rgba(255,255,255,.05);
+      --bg: #191919; --text: rgba(255,255,255,.86); --muted: rgba(255,255,255,.45); --faint: rgba(255,255,255,.2);
+      --line: rgba(255,255,255,.08); --rule: rgba(255,255,255,.32); --vline: rgba(255,255,255,.05); --hover: rgba(255,255,255,.05);
       --shadow: 0 0 0 1px rgba(255,255,255,.08), 0 3px 6px rgba(0,0,0,.4), 0 9px 24px rgba(0,0,0,.5);
-      --dotL: 0.62;
-      --c-gray: #9b9b9b; --c-brown: #ba856f; --c-orange: #c77d48; --c-yellow: #ca9849; --c-green: #529e72;
-      --c-blue: #5e87c9; --c-purple: #9d68d3; --c-pink: #d15796; --c-red: #df5452;
       color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
-    --bg: #191919; --text: rgba(255,255,255,.81); --muted: rgba(255,255,255,.45); --faint: rgba(255,255,255,.2);
-    --line: rgba(255,255,255,.08); --hover: rgba(255,255,255,.05);
+    --bg: #191919; --text: rgba(255,255,255,.86); --muted: rgba(255,255,255,.45); --faint: rgba(255,255,255,.2);
+    --line: rgba(255,255,255,.08); --rule: rgba(255,255,255,.32); --vline: rgba(255,255,255,.05); --hover: rgba(255,255,255,.05);
     --shadow: 0 0 0 1px rgba(255,255,255,.08), 0 3px 6px rgba(0,0,0,.4), 0 9px 24px rgba(0,0,0,.5);
-    --dotL: 0.62;
-      --c-gray: #9b9b9b; --c-brown: #ba856f; --c-orange: #c77d48; --c-yellow: #ca9849; --c-green: #529e72;
-      --c-blue: #5e87c9; --c-purple: #9d68d3; --c-pink: #d15796; --c-red: #df5452;
     color-scheme: dark;
   }
   * { box-sizing: border-box; margin: 0; }
   body {
     background: var(--bg); color: var(--text);
-    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif;
+    font-family: "Pretendard Variable", Pretendard, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
     font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased;
   }
-  main { padding: 12px 4px 10px; }
-  header { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+  main { padding: 10px 4px 10px; }
+  header { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; margin-bottom: 10px; }
   button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; border-radius: 4px; padding: 0; }
   button:hover:not(:disabled) { background: var(--hover); }
   button:disabled { opacity: .3; cursor: default; }
   .theme { width: 22px; height: 22px; display: grid; place-items: center; }
   .theme svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; }
 
-  .bar { display: flex; align-items: center; gap: 2px; margin-bottom: 6px; }
-  .month { font-size: 15px; font-weight: 600; padding: 0 4px; }
+  .bar { display: flex; align-items: center; gap: 2px; margin-bottom: 18px; }
+  .month { font-size: 27px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.1; padding: 0 4px; }
   .bar .sp { flex: 1; }
+  .nav { width: 24px; height: 24px; color: var(--muted); font-size: 16px; line-height: 1; }
+  .modes { display: flex; gap: 2px; margin-left: 10px; padding-left: 10px; border-left: 1px solid var(--line); }
   .mode { width: 24px; height: 24px; display: grid; place-items: center; color: var(--faint); }
   .mode.on { color: var(--text); background: var(--hover); }
   .mode svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
-  .modes { display: flex; gap: 2px; margin-left: 10px; padding-left: 10px; border-left: 1px solid var(--line); }
-  /* 기간 막대 보기 */
+
+  .week, .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .week div { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .09em; padding: 0 10px 8px; }
   .grid { position: relative; }
+  .day { position: relative; aspect-ratio: 1 / 1.12; padding: 8px 10px; border-right: 1px solid var(--vline); overflow: visible; }
+  .day:nth-child(7n) { border-right: 0; }
+  .day.cur { border-top: 1px solid var(--rule); }
+  .day.bb { border-bottom: 1px solid var(--rule); }
+  .day.other .n { color: var(--faint); }
+  .day.has { cursor: pointer; }
+  .day.has:hover, .day.open { background: var(--hover); }
+  .n { font-size: 15px; font-weight: 500; line-height: 20px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .today .n span { display: inline-block; min-width: 24px; height: 22px; margin-left: -5px; padding: 0 5px; border-radius: 11px;
+    background: var(--text); color: var(--bg); text-align: center; font-weight: 700; line-height: 22px; }
+
+  /* 표지·점 보기 */
+  .covers { position: absolute; left: 50%; transform: translateX(-50%); top: 36px; bottom: 12px; display: flex; }
+  .covers img { height: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 3px; background: var(--line);
+    box-shadow: 0 0 0 .5px rgba(0,0,0,.08), 0 3px 8px rgba(0,0,0,.18); cursor: pointer; }
+  .covers img + img { margin-left: -60%; }
+  .dots { position: absolute; left: 10px; bottom: 9px; display: flex; flex-wrap: wrap-reverse; gap: 3px; max-width: 50px; align-items: center; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; }
+  .more { font-size: 10px; color: var(--muted); line-height: 7px; }
+  /* 스택 노트를 쓴 날 = 그 책 작은 표지 */
+  .minis { position: absolute; left: 10px; bottom: 8px; display: flex; gap: 5px; align-items: flex-end; z-index: 4; }
+  .mini { position: relative; width: 24px; height: 36px; border-radius: 2px; box-shadow: 0 0 0 .5px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.2); }
+  .mini img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 2px; }
+  .mini i { position: absolute; right: -7px; top: -7px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 8px; font-style: normal;
+    background: var(--text); color: var(--bg); font-size: 9px; font-weight: 700; line-height: 15px; text-align: center; }
+
+  /* 띠 (기간 보기 · 표지 매단 보기) */
   .lanes { position: absolute; inset: 0; pointer-events: none; }
-  .seg { position: absolute; height: 6px; pointer-events: auto; cursor: pointer; opacity: 1; transition: opacity .15s, transform .15s; }
-  .seg.l { border-top-left-radius: 3px; border-bottom-left-radius: 3px; }
-  .seg.r { border-top-right-radius: 3px; border-bottom-right-radius: 3px; }
-  .seg.open { -webkit-mask-image: linear-gradient(90deg, #000 70%, transparent); mask-image: linear-gradient(90deg, #000 70%, transparent); }
-  .lanes.focus .seg:not(.hl) { opacity: .2; }
-  .seg.hl { opacity: 1; }
+  .seg { position: absolute; pointer-events: auto; cursor: pointer; transition: opacity .15s; }
+  .seg.open { -webkit-mask-image: linear-gradient(90deg, #000 75%, transparent); mask-image: linear-gradient(90deg, #000 75%, transparent); }
+  .lanes.focus .seg:not(.hl) { opacity: .4; }
+  /* 30일 넘게 기록이 없는 구간: 같은 띠를 흐리게 */
+  .seg.idle { opacity: .45; }
+  .hangp { position: absolute; object-fit: cover; border-radius: 3px; background: var(--line); pointer-events: auto; cursor: pointer; z-index: 2;
+    box-shadow: 0 0 0 .5px rgba(0,0,0,.08), 0 3px 8px rgba(0,0,0,.2); transition: opacity .15s; }
+  .lanes.focus .hangp:not(.hl) { opacity: .3; }
+
+  /* 마우스를 올리면 표지가 크게 떠오르고 메모지가 붙는다 */
+  .zoom { position: fixed; z-index: 20; display: none; cursor: pointer; transform-origin: center;
+    transition: transform .22s cubic-bezier(.2,.8,.2,1), opacity .18s; }
+  .zoom.on { display: block; }
+  .zoom > img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 4px; background: var(--line);
+    box-shadow: 0 2px 6px rgba(0,0,0,.12), 0 14px 34px rgba(0,0,0,.28); }
+  .note { position: absolute; right: -16px; bottom: 16px; min-width: 62%; max-width: 96%; white-space: nowrap; transform: rotate(-3deg);
+    background: #fbf7ef; color: #2b2925; padding: 11px 13px 10px; border-radius: 2px; font-size: 12px; line-height: 1.5;
+    box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 4px 12px rgba(0,0,0,.16); }
+  .note::before { content: ''; position: absolute; top: -9px; left: 16px; width: 50px; height: 17px;
+    background: rgba(214, 196, 158, .62); transform: rotate(-5deg); }
+  .note b { display: block; font-size: 13.5px; font-weight: 700; line-height: 1.35; margin-bottom: 2px; }
+  .note .s { color: #6f6a60; }
+  .note .sticker { position: absolute; top: -14px; right: -10px; font-size: 22px; transform: rotate(12deg); filter: drop-shadow(0 1px 1px rgba(0,0,0,.2)); }
+
   .tip { position: fixed; z-index: 10; display: none; white-space: nowrap; pointer-events: none;
          background: var(--bg); box-shadow: var(--shadow); border-radius: 6px; padding: 5px 9px; font-size: 12px; }
   .tip.on { display: block; }
   .tip .s { color: var(--muted); }
-  .grid.both .dots { right: auto; left: 6px; justify-content: flex-start; }  /* 표지가 칸 오른쪽에 매달려서 점은 왼쪽 아래로 */
-  .seg.going { opacity: .55; }
-  .hangp { position: absolute; object-fit: cover; border-radius: 0 0 2px 2px; border-top: 3px solid; background: var(--line);
-           box-shadow: 0 1px 3px rgba(0,0,0,.25); pointer-events: auto; cursor: pointer; z-index: 2; transition: transform .15s; }
-  .hangp:hover { transform: translateY(1px) scale(1.25); transform-origin: top center; z-index: 5; }
-  .lanes.focus .hangp:not(.hl) { opacity: .25; }
-  .tip.rich.on { display: flex; align-items: center; gap: 9px; padding: 6px 10px 6px 6px; }
-  .tip.rich img { width: 40px; height: 60px; object-fit: cover; border-radius: 2px; flex: none; background: var(--line); }
-  .tip.rich b { display: block; font-size: 13px; line-height: 1.35; }
-  .tip.rich .s { display: block; font-size: 12px; margin-top: 2px; }
-  .nav { width: 24px; height: 24px; color: var(--muted); font-size: 16px; line-height: 1; }
 
-  .week, .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
-  .week div { color: var(--muted); font-size: 12px; text-align: right; padding: 0 6px 4px; }
-  .grid { border-left: 1px solid var(--line); border-top: 1px solid var(--line); }
-  .day {
-    position: relative; aspect-ratio: 5 / 4; padding: 3px 6px;
-    border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
-    overflow: hidden;
-  }
-  .day.other .n { color: var(--faint); }
-  .day.has { cursor: pointer; }
-  .day.has:hover, .day.open { background: var(--hover); }
-  .n { font-size: 12px; color: var(--muted); text-align: right; line-height: 20px; }
-  .today .n span {
-    display: inline-block; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px;
-    background: var(--text); color: var(--bg); text-align: center; font-weight: 600;
-  }
-  .covers { position: absolute; left: 6px; top: 6px; bottom: 6px; display: flex; }
-  .covers img {
-    height: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 2px; background: var(--line);
-    box-shadow: 0 0 0 1px var(--line), 0 1px 3px rgba(0,0,0,.15);
-  }
-  .covers img + img { margin-left: -60%; }
-  .dots { position: absolute; right: 6px; bottom: 6px; display: flex; flex-wrap: wrap-reverse; justify-content: flex-end;
-          gap: 3px; max-width: 46px; align-items: center; }
-  .dot { width: 7px; height: 7px; border-radius: 50%; }
-  .more { font-size: 10px; color: var(--muted); line-height: 7px; }
+  .stats { margin-top: 12px; color: var(--muted); font-size: 12px; }
+  .credit { margin-top: 10px; color: var(--muted); font-size: 11px; opacity: .8; }
 
-  .stats { margin-top: 8px; color: var(--muted); font-size: 12px; }
-  .credit { margin-top: 14px; color: var(--muted); font-size: 11px; opacity: .8; }
-
-  .pop {
-    position: fixed; z-index: 10; width: 280px; display: none;
-    background: var(--bg); box-shadow: var(--shadow); border-radius: 6px; padding: 6px;
-    max-height: 70vh; overflow: auto;
-  }
+  .pop { position: fixed; z-index: 10; width: 280px; display: none;
+    background: var(--bg); box-shadow: var(--shadow); border-radius: 6px; padding: 6px; max-height: 70vh; overflow: auto; }
   .pop.on { display: block; }
   .pop .head { color: var(--muted); font-size: 12px; padding: 2px 6px 4px; }
   .pop a { display: flex; gap: 8px; align-items: flex-start; padding: 5px 6px; border-radius: 4px; color: inherit; text-decoration: none; }
   .pop a:hover { background: var(--hover); }
   .pop a img { width: 28px; height: 40px; object-fit: cover; border-radius: 2px; flex: none; background: var(--line); }
   .pop a .dot { flex: none; margin-top: 6px; }
+  .pop a .q { flex: none; width: 7px; font-size: 15px; line-height: 18px; font-weight: 700; }
   .pop b { display: block; font-size: 13px; font-weight: 600; line-height: 1.35; }
   .pop .t { font-size: 13px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .pop .s { color: var(--muted); font-size: 12px; line-height: 1.35; margin-top: 1px; }
@@ -144,6 +146,7 @@
   <p class="credit">표지 이미지 교보문고·YES24</p>
 </main>
 <div class="pop" id="pop"></div>
+<div class="zoom" id="zoom"></div>
 
 <script>
 // 데이터는 cal.enc (맥 lounge-sync가 매일 만들어 올림): 책(완독한 날·표지·색) + 책에 연결된 스택 노트(만든 날).
@@ -158,21 +161,7 @@ const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())
 const ym = s => +s.slice(0, 4) * 12 + (+s.slice(5, 7) - 1);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-// 표지에서 뽑은 색은 너무 밝거나 어두울 수 있어서, 점으로 쓸 때만 밝기를 테마에 맞게 고정한다
-function dotColor(hex) {
-  const n = parseInt((hex || '#999999').slice(1), 16);
-  let r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
-  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
-  let h = 0, s = 0;
-  if (mx !== mn) {
-    const d = mx - mn; s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn);
-    h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60;
-  }
-  return `hsl(${Math.round(h)} ${Math.round(Math.min(s, .7) * 100)}% calc(var(--dotL) * 100%))`;
-}
-
-// 책 색: 표지 주색의 색상(hue)에 가장 가까운 노션 색. 읽은 기간이 겹치는 책끼리는 같은 색을 피한다
-const PAL = [['red', 2], ['orange', 26], ['brown', 18], ['yellow', 42], ['green', 145], ['blue', 205], ['purple', 275], ['pink', 325]];
+// ── 색: 표지 주색을 연하게 만든 파스텔 띠 (레퍼런스처럼). 회색 표지는 연회색, 다크 모드는 어둡게 ─────────
 function hsl(hex) {
   const n = parseInt((hex || '#999999').slice(1), 16);
   const r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
@@ -184,24 +173,41 @@ function hsl(hex) {
   }
   return [h, s, l];
 }
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const isDark = () => getComputedStyle(document.documentElement).colorScheme === 'dark';
+const hslStr = (h, s, l) => `hsl(${Math.round(h)} ${Math.round(s * 100)}% ${Math.round(l * 100)}%)`;
+function bandHSL(hex, shift = 0) {
+  const [h, s, l] = hsl(hex);
+  if (isDark()) {
+    const L = clamp(.26 + l * .18, .28, .42) + shift * .6;
+    return [h, Math.min(s, .4), L];
+  }
+  const L = clamp(.6 + l * .28, .7, .86) + shift;
+  return [h, s < .12 ? s : clamp(s * 1.15, .28, .45 + (L - .7) * 2), L];
+}
+// 같은 시기에 겹쳐 읽은 책끼리 색이 너무 비슷하면 밝기를 조금씩 비튼다
 function assignColors() {
-  const today = iso(new Date()), done = [];
+  const today = iso(new Date()), placed = [];
   const span = b => [b.start || b.done || today, b.done || today];
   Object.values(DATA.books).sort((a, b) => span(a)[0].localeCompare(span(b)[0])).forEach(b => {
-    const [h, s] = hsl(b.color), [s0, e0] = span(b);
-    const dist = x => { const d = Math.abs(h - x) % 360; return Math.min(d, 360 - d); };
-    // 채도가 낮은(회색빛) 표지는 갈색·회색부터, 나머지는 색상이 가까운 순서
-    let order = PAL.slice().sort((a, c) => dist(a[1]) - dist(c[1])).map(p => p[0]);
-    if (s < .15) order = ['brown', 'gray', ...order.filter(c => c !== 'brown')];
-    const busy = new Set(done.filter(o => o.s <= e0 && o.e >= s0).map(o => o.c));
-    const c = order.find(x => !busy.has(x)) || order[0];
-    b.pc = c; done.push({ s: s0, e: e0, c });
+    const [s0, e0] = span(b);
+    const near = placed.filter(o => o.s <= e0 && o.e >= s0);
+    let shift = 0;
+    for (const step of [0, -.07, .05, -.12, .09]) {
+      const [h, s, l] = bandHSL(b.color, step);
+      const clash = near.some(o => { const d = Math.abs(h - o.hsl[0]) % 360; return Math.min(d, 360 - d) * Math.max(s, o.hsl[1]) < 14 && Math.abs(l - o.hsl[2]) < .05; });
+      shift = step; if (!clash) break;
+    }
+    const v = bandHSL(b.color, shift);
+    b.band = hslStr(...v);
+    b.dot = isDark() ? hslStr(v[0], Math.min(hsl(b.color)[1], .45), .62) : hslStr(v[0], Math.min(hsl(b.color)[1], .45), clamp(v[2] - .22, .45, .62));
+    placed.push({ s: s0, e: e0, hsl: v });
   });
 }
-const bookColor = b => `var(--c-${(b && b.pc) || 'gray'})`;
+const bookColor = b => (b && b.dot) || 'var(--faint)';
+const bandColor = b => (b && b.band) || 'var(--line)';
 
 function index() {
-  assignColors();
   byDay = {};
   const slot = d => (byDay[d] ||= { done: [], notes: [] });
   const months = [];
@@ -214,33 +220,42 @@ function index() {
   cur = nowYM;
 }
 
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const WDE = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+let ROWS = 6, ROWH = 100;
 function render() {
+  zoomOut();
+  assignColors();
   const y = Math.floor(cur / 12), m = cur % 12;
   const first = new Date(y, m, 1), start = new Date(y, m, 1 - first.getDay());
-  const today = iso(new Date());
+  ROWS = Math.ceil((first.getDay() + new Date(y, m + 1, 0).getDate()) / 7);
+  const N = ROWS * 7, today = iso(new Date());
   // 조작 버튼은 모두 왼쪽에: 오른쪽 위는 노션 임베드 도구 막대가 덮는 자리
   let html = `<div class="bar">
+    <button class="month" onclick="go(0)" title="이번 달">${MON[m]} ${y}</button>
     <button class="nav" onclick="go(-1)" ${cur <= minYM ? 'disabled' : ''} aria-label="이전 달">‹</button>
-    <button class="month" onclick="go(0)" title="이번 달">${y}년 ${m + 1}월</button>
     <button class="nav" onclick="go(1)" ${cur >= maxYM ? 'disabled' : ''} aria-label="다음 달">›</button>
-    <span class="modes">
-      <button class="mode ${VIEW === 'dots' ? 'on' : ''}" onclick="setView('dots')" aria-label="표지·점 보기" title="표지·점"><svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="6" height="9" rx="1"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg></button>
-      <button class="mode ${VIEW === 'bars' ? 'on' : ''}" onclick="setView('bars')" aria-label="기간 보기" title="읽은 기간"><svg viewBox="0 0 16 16"><path d="M2 4.5h9M5 8h9M2 11.5h7"/></svg></button>
-      <button class="mode ${VIEW === 'both' ? 'on' : ''}" onclick="setView('both')" aria-label="표지 매단 기간 보기" title="기간 + 표지 + 스택"><svg viewBox="0 0 16 16"><path d="M1.5 4h11"/><rect x="9" y="4" width="4" height="6" rx=".6"/><path d="M3.5 11.5h5"/><circle cx="13" cy="13.2" r="1.1" fill="currentColor" stroke="none"/></svg></button>
-    </span></div>
-    <div class="week">${WD.map(w => `<div>${w}</div>`).join('')}</div><div class="grid">`;
-  for (let i = 0; i < 42; i++) {
+</div>
+    <div class="week">${WDE.map(w => `<div>${w}</div>`).join('')}</div><div class="grid">`;
+  const isCur = i => { const d = new Date(start); d.setDate(start.getDate() + i); return d.getMonth() === m; };
+  for (let i = 0; i < N; i++) {
     const d = new Date(start); d.setDate(start.getDate() + i);
     const key = iso(d), other = d.getMonth() !== m, e = !other && byDay[key];
-    const cls = ['day', other && 'other', key === today && 'today', e && (VIEW === 'dots' || (VIEW === 'both' && e.notes.length)) && 'has'].filter(Boolean).join(' ');
-    let inner = `<div class="n"><span>${d.getDate()}</span></div>`;
+    // 선은 이번 달 칸에만 (레퍼런스처럼 달의 윤곽이 보이게)
+    const bb = !other && (i + 7 >= N || !isCur(i + 7));
+    const cls = ['day', other ? 'other' : 'cur', bb && 'bb', key === today && 'today',
+      e && (VIEW === 'dots' || (VIEW === 'both' && e.notes.length)) && 'has'].filter(Boolean).join(' ');
+    let inner = `<div class="n"><span>${pad(d.getDate())}</span></div>`;
     if (e && VIEW !== 'bars') {
       if (e.done.length && VIEW === 'dots') inner += `<div class="covers">${e.done.slice(0, 3).map(id =>
-        `<img src="${esc(DATA.books[id].cover)}" alt="" loading="lazy">`).join('')}</div>`;
+        `<img src="${esc(DATA.books[id].cover)}" alt="" loading="lazy" data-id="${esc(id)}">`).join('')}</div>`;
       if (e.notes.length) {
-        const show = e.notes.slice(0, e.notes.length > 6 ? 5 : 6);
-        inner += `<div class="dots">${show.map(x => `<i class="dot" style="background:${bookColor(DATA.books[x.b])}"></i>`).join('')}${
-          e.notes.length > show.length ? `<span class="more">+${e.notes.length - show.length}</span>` : ''}</div>`;
+        // 스택 노트를 쓴 날: 그 책 표지를 작게 (같은 책 노트가 여럿이면 숫자)
+        const per = {}; for (const x of e.notes) per[x.b] = (per[x.b] || 0) + 1;
+        const ids = Object.keys(per), show = ids.slice(0, 3);
+        inner += `<div class="minis">${show.map(id => { const b = DATA.books[id] || {};
+          return `<span class="mini" style="background:${bookColor(b)}">${b.cover ? `<img src="${esc(b.cover)}" alt="" loading="lazy">` : ''}${per[id] > 1 ? `<i>${per[id]}</i>` : ''}</span>`; }).join('')}${
+          ids.length > 3 ? `<span class="more">+${ids.length - 3}</span>` : ''}</div>`;
       }
     }
     html += `<div class="${cls}" data-d="${key}">${inner}</div>`;
@@ -249,34 +264,38 @@ function render() {
   const box = document.getElementById('cal');
   box.innerHTML = html;
   fitHeight(box);
-  if (VIEW === 'bars') drawBars(box.querySelector('.grid'), start, m);
-  if (VIEW === 'both') { drawHang(box.querySelector('.grid'), start); box.querySelector('.grid').classList.add('both'); }
+  const grid = box.querySelector('.grid');
+  if (VIEW === 'bars') drawBars(grid, start);
+  if (VIEW === 'both') drawHang(grid, start);
+  box.querySelectorAll('.covers img').forEach(img => {
+    const id = img.dataset.id, b = DATA.books[id];
+    img.addEventListener('mouseenter', () => zoomIn(img, b));
+  });
   box.querySelectorAll('.day.has').forEach(el => {
-    el.addEventListener('mouseenter', () => { if (!pinned) show(el); });
+    el.addEventListener('mouseenter', ev => { if (!pinned && !ev.target.closest('.covers')) show(el); });
     el.addEventListener('mouseleave', () => { if (!pinned) later(); });
     el.addEventListener('click', ev => { ev.stopPropagation(); pinned = pinned === el ? null : el; pinned ? show(el) : hide(); });
   });
 }
 
-// 임베드 높이보다 길면 날짜 칸을 낮춰 위아래가 잘리지 않게 한다 (기본은 5:4 칸)
+// 칸 높이: 임베드 높이 안에 들어오게 (칸 폭의 1.12배까지). 띠·표지가 많아 모자라면 그달만 길어진다
 function fitHeight(box) {
-  const grid = box.querySelector('.grid');
-  const cells = grid.querySelectorAll('.day');
-  cells.forEach(d => { d.style.aspectRatio = ''; d.style.height = ''; });
-  const over = document.documentElement.scrollHeight - innerHeight;
-  if (over <= 0) return;
-  const h = Math.max(40, Math.floor(grid.clientHeight / 6 - over / 6) - 1);
-  cells.forEach(d => { d.style.aspectRatio = 'auto'; d.style.height = h + 'px'; });
+  const grid = box.querySelector('.grid'), g = grid.getBoundingClientRect();
+  const foot = document.documentElement.scrollHeight - (g.bottom + scrollY);
+  const avail = innerHeight - (g.top + scrollY) - foot - 2;
+  ROWH = Math.round(clamp(avail / ROWS, 88, grid.clientWidth / 7 * 1.12));
+  grid.querySelectorAll('.day').forEach(d => { d.style.aspectRatio = 'auto'; d.style.height = ROWH + 'px'; });
 }
 let fitTimer;
 addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(() => { if (cur !== undefined) render(); }, 150); });
 
-// ── 기간 막대 보기 ──────────────────────────────
+// 띠(기간) 보기는 뺐다 (12-01): 여러 권을 돌려 읽어서 기간이 늘 길고 겹쳐 정보가 없음. 칠한 날·노트 쓴 날·완독한 날만 그린다
 let VIEW = 'dots';
-try { const v = localStorage.getItem('cal-view'); VIEW = ['bars', 'both'].includes(v) ? v : 'dots'; } catch (e) {}
-function setView(v) { VIEW = v; try { localStorage.setItem('cal-view', v); } catch (e) {} pinned = null; hide(); render(); }
+function setView(v) { VIEW = v; try { localStorage.setItem('cal-view', v); } catch (e) {} pinned = null; hide(); zoomOut(); render(); }
 const toDate = s => { const [a, b, c] = s.split('-').map(Number); return new Date(a, b - 1, c); };
 const DAY = 864e5;
+// 날짜 더하기는 달력 기준으로 (서머타임이 끝나는 10월 말에 ms로 더하면 하루가 어긋남)
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const days = (a, b) => Math.round((b - a) / DAY);
 
 // 읽은 기간: 시작한 날 ~ 완독한 날(읽는 중이면 오늘)
@@ -284,120 +303,159 @@ function periods() {
   const today = toDate(iso(new Date()));
   return Object.entries(DATA.books)
     .filter(([, b]) => b.start && (b.done || b.reading))
-    .map(([id, b]) => ({ id, b, s: toDate(b.start), e: b.done ? toDate(b.done) : today, open: !b.done }))
+    .map(([id, b]) => ({ id, b, s: toDate(b.start), e: b.done ? toDate(b.done) : today, open: !b.done, act: activeRanges(id, b), last: lastAct(id, b) }))
     .filter(p => p.e >= p.s);
 }
-
-function drawBars(grid, start, m) {
-  const gStart = toDate(iso(start)), gEnd = new Date(gStart.getTime() + 41 * DAY);
-  const list = periods().filter(p => p.s <= gEnd && p.e >= gStart).sort((a, b) => a.s - b.s);
-  const lanes = document.createElement('div');
-  lanes.className = 'lanes';
-  // 막대가 칸을 넘지 않게: 먼저 간격·두께를 줄이고(최소 5px 간격·3px 두께), 그래도 넘치면 그달 칸 높이를 늘린다
-  const TOP = 26, BOTTOM = 4, n = Math.min(list.length, 12);
-  let rowH = grid.clientHeight / 6;
-  let gap = n ? Math.min(9, (rowH - TOP - BOTTOM) / n) : 9;
-  if (gap < 4) {
-    gap = 4;
-    grid.querySelectorAll('.day').forEach(d => { d.style.aspectRatio = 'auto'; d.style.height = `${TOP + n * gap + BOTTOM}px`; });
+// 읽은 흔적: 시작한 날·스택 노트를 쓴 날부터 30일, 완독 전 30일은 읽는 중. 그 밖은 쉬는 구간 → 띠를 흐리게
+const IDLE = 30;
+const dayNum = d => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY);
+const noteDays = id => DATA.notes.filter(x => x.b === id).map(x => x.d);
+function activeRanges(id, b) {
+  const r = [b.start, ...noteDays(id)].filter(Boolean).map(s => dayNum(toDate(s))).map(n => [n, n + IDLE]);
+  if (b.done) { const n = dayNum(toDate(b.done)); r.push([n - IDLE, n]); }
+  return r;
+}
+const lastAct = (id, b) => [b.start, ...noteDays(id)].filter(Boolean).sort().pop();
+const activeOn = (p, d) => p.act.some(([s, e]) => dayNum(d) >= s && dayNum(d) <= e);
+// 한 주 안의 띠를 읽는 구간(진하게)·쉬는 구간(흐리게)으로 나눠 그린다
+function drawPieces(lanes, p, r, rowH, y0, rs, a, z, first, trimEnd, cw, H, fadeEnd) {
+  const n0 = dayNum(a), n1 = dayNum(z), base = days(rs, a) * cw;
+  const on = n => p.act.some(([s, e]) => n >= s && n <= e);
+  for (let k = n0; k <= n1;) {
+    const act = on(k); let j = k;
+    while (j < n1 && on(j + 1) === act) j++;
+    const isFirst = first && k === n0, isLast = j === n1;
+    const x0 = base + (k - n0) * cw + (isFirst ? cw * .5 : 0);
+    const x1 = base + (j - n0 + 1) * cw - (isLast && trimEnd ? cw * .5 : 0);
+    segment(lanes, p, r, rowH, y0, x0, x1, (act ? '' : 'idle') + (isLast && fadeEnd ? ' open' : ''), H);
+    k = j + 1;
   }
-  const barH = Math.max(3, Math.min(6, gap - 3));
-  list.forEach((p, lane) => {
-    if (lane >= n) return;  // 한 칸에 12줄까지
-    const color = bookColor(p.b);
-    for (let r = 0; r < 6; r++) {
-      const rs = new Date(gStart.getTime() + 7 * r * DAY), re = new Date(rs.getTime() + 6 * DAY);
+}
+function lanesFor(list, gStart, N) {
+  const occ = [];
+  const di = d => Math.max(0, Math.min(N - 1, days(gStart, d)));
+  list.forEach(p => {
+    const a = di(p.s), z = di(p.e);
+    for (let lane = 0; lane < 60; lane++) {
+      if (![...Array(z - a + 1)].some((_, k) => occ[lane] && occ[lane].has(a + k))) {
+        occ[lane] = occ[lane] || new Set(); for (let x = a; x <= z; x++) occ[lane].add(x); p.lane = lane; break;
+      }
+    }
+  });
+  return occ.length;
+}
+// 띠 한 조각 (주마다 끊어 그림). x0·x1 = 칸 안 위치(px)
+function segment(lanes, p, r, rowH, y0, x0, x1, cls, h) {
+  const seg = document.createElement('div');
+  seg.className = 'seg ' + cls;
+  seg.dataset.id = p.id;
+  const bg = bandColor(p.b);
+  seg.style.cssText = `background:${bg};left:${x0}px;width:${Math.max(2, x1 - x0)}px;top:${r * rowH + y0}px;height:${h}px`;
+  seg.addEventListener('mouseenter', () => barTip(seg, p));
+  seg.addEventListener('mouseleave', () => barTip(null));
+  seg.addEventListener('click', ev => { ev.stopPropagation(); window.open(p.b.url, '_blank'); });
+  lanes.appendChild(seg);
+}
+
+// ── 기간 보기: 띠만 ──────────────────────────────
+function drawBars(grid, start) {
+  const N = ROWS * 7, gStart = toDate(iso(start)), gEnd = addDays(gStart, N - 1);
+  const list = periods().filter(p => p.s <= gEnd && p.e >= gStart).sort((a, b) => a.s - b.s);
+  const n = lanesFor(list, gStart, N);
+  const TOP = 38, PITCH = 12, H = 7, cw = grid.clientWidth / 7;
+  let rowH = ROWH;
+  if (TOP + n * PITCH + 8 > rowH) { rowH = TOP + n * PITCH + 8; grid.querySelectorAll('.day').forEach(d => { d.style.aspectRatio = 'auto'; d.style.height = rowH + 'px'; }); }
+  const lanes = document.createElement('div'); lanes.className = 'lanes';
+  list.forEach(p => {
+    for (let r = 0; r < ROWS; r++) {
+      const rs = addDays(gStart, 7 * r), re = addDays(rs, 6);
       if (p.e < rs || p.s > re) continue;
-      const a = p.s > rs ? p.s : rs, z = p.e < re ? p.e : re;
-      const c0 = days(rs, a), span = days(a, z) + 1;
-      const seg = document.createElement('div');
-      seg.className = 'seg' + (+a === +p.s ? ' l' : '') + (+z === +p.e ? (p.open ? ' open' : ' r') : '');
-      seg.dataset.id = p.id;
-      seg.style.background = color;
-      seg.style.left = `calc(${c0} * 100% / 7 + ${+a === +p.s ? 4 : 0}px)`;
-      seg.style.width = `calc(${span} * 100% / 7 - ${(+a === +p.s ? 4 : 0) + (+z === +p.e ? 4 : 0)}px)`;
-      seg.style.top = `calc(${r} * 100% / 6 + ${TOP}px + ${(lane * gap).toFixed(1)}px)`;
-      seg.style.height = barH + 'px';
-      seg.addEventListener('mouseenter', () => barTip(seg, p));
-      seg.addEventListener('mouseleave', () => barTip(null));
-      seg.addEventListener('click', ev => { ev.stopPropagation(); window.open(p.b.url, '_blank'); });
-      lanes.appendChild(seg);
+      const a = p.s > rs ? p.s : rs, z = p.e < re ? p.e : re, first = +a === +p.s, last = +z === +p.e;
+      drawPieces(lanes, p, r, rowH, TOP + p.lane * PITCH, rs, a, z, first, last, cw, H, last && p.open);
     }
   });
   grid.appendChild(lanes);
 }
 
-// ── 기간 + 표지 보기: 막대 끝(완독한 날)에 표지가 매달린다 (감상 캘린더와 같은 코드) ─────────────
-// 읽는 중이면 오늘 칸에 흐린 표지. 스택 점은 칸 오른쪽 아래(표지·점 보기와 같은 자리).
-// 줄 배치는 막대만 기준(앞 막대가 끝나면 같은 줄을 다시 씀). 포스터는 아래 줄 위로 겹쳐 매달리고,
-// 같은 날 끝난 작품이 여럿이면 포스터를 왼쪽으로 나란히 놓는다
+// ── 기간 + 표지 보기 (기본): 완독한 날 칸에 표지, 띠가 표지 뒤로 들어간다. 읽는 중이면 시작한 날 칸에 표지 ───
 function drawHang(grid, start) {
-  const gStart = toDate(iso(start)), gEnd = new Date(gStart.getTime() + 41 * DAY);
+  const N = ROWS * 7, gStart = toDate(iso(start)), gEnd = addDays(gStart, N - 1);
   const list = periods().filter(p => p.s <= gEnd && p.e >= gStart).sort((a, b) => a.s - b.s || b.e - a.e);
-  const cellW = grid.clientWidth / 7;
-  const PW = Math.round(Math.max(20, Math.min(34, cellW * .26))), PH = Math.round(PW * 1.5);
-  const PITCH = 7, TOP = 26;
-  const occ = [];
-  const di = d => Math.max(0, Math.min(41, days(gStart, d)));
-  const free = (lane, a, b) => { for (let x = a; x <= b; x++) if (occ[lane] && occ[lane].has(x)) return false; return true; };
-  const take = (lane, a, b) => { occ[lane] = occ[lane] || new Set(); for (let x = a; x <= b; x++) occ[lane].add(x); };
+  // 시작한 날이 없는 완독 책도 표지는 매단다
+  for (const [id, b] of Object.entries(DATA.books)) if (b.done && !b.start) {
+    const d = toDate(b.done); if (d >= gStart && d <= gEnd) list.push({ id, b, s: d, e: d, open: false, single: true });
+  }
+  const n = lanesFor(list, gStart, N);
+  const cw = grid.clientWidth / 7;
+  const TOP = 38, PITCH = 10, H = 6;
+  const tagDay = p => p.open ? p.s : p.e;
+  const tagged = list.filter(p => tagDay(p) >= gStart && tagDay(p) <= gEnd);
+  let rowH = ROWH;
+  // 표지는 칸 안에 들어오는 만큼 크게 (띠 위로 22% 솟음)
+  const low = Math.max(0, ...tagged.map(p => p.lane));
+  const PH = Math.round(clamp((rowH - 8 - (TOP + low * PITCH + H / 2)) / .78, 39, cw * .44 * 1.5)), PW = Math.round(PH / 1.5), LIFT = Math.round(PH * .22);
+  const need = Math.max(TOP + n * PITCH + 8, ...tagged.map(p => TOP + p.lane * PITCH + H / 2 - LIFT + PH + 10));
+  if (need > rowH) { rowH = need; grid.querySelectorAll('.day').forEach(d => { d.style.aspectRatio = 'auto'; d.style.height = rowH + 'px'; }); }
+  const lanes = document.createElement('div'); lanes.className = 'lanes';
   list.forEach(p => {
-    const a = di(p.s), z = di(p.e), tag = p.e <= gEnd;
-    for (let lane = 0; lane < 60; lane++) {
-      if (free(lane, a, z)) { take(lane, a, z); p.lane = lane; break; }
+    const y0 = TOP + p.lane * PITCH;
+    if (!p.single) for (let r = 0; r < ROWS; r++) {
+      const rs = addDays(gStart, 7 * r), re = addDays(rs, 6);
+      if (p.e < rs || p.s > re) continue;
+      const a = p.s > rs ? p.s : rs, z = p.e < re ? p.e : re, first = +a === +p.s, last = +z === +p.e;
+      // 띠는 시작한 날·완독한 날 칸 가운데에서 시작·끝 (표지 뒤로 들어감)
+      drawPieces(lanes, p, r, rowH, y0, rs, a, z, first, last && !p.open, cw, H, last && p.open);
     }
   });
-  // 칸 높이: 기본 높이로 모자라면 늘린다
-  let rowH = grid.clientHeight / 6;
-  // 매다는 날: 다 본 작품은 끝난 날, 아직 보는 중이면 시작한 날 (오늘 칸에 여러 개가 몰리지 않게)
-  const tagDay = p => p.open ? p.s : p.e;
-  const tagLanes = list.filter(p => tagDay(p) >= gStart && tagDay(p) <= gEnd).map(p => p.lane);
-  const need = Math.max(TOP + occ.length * PITCH + 4, TOP + Math.max(0, ...tagLanes) * PITCH + PH + 3);
-  if (need > rowH) {
-    rowH = need;
-    grid.querySelectorAll('.day').forEach(d => { d.style.aspectRatio = 'auto'; d.style.height = `${rowH}px`; });
-  }
-  const lanes = document.createElement('div');
-  lanes.className = 'lanes';
   const perDay = {};
-  list.forEach(p => {
-    const color = bookColor(p.b), y0 = TOP + p.lane * PITCH;
-    const single = +p.s === +p.e && !p.open;
-    if (!single) for (let r = 0; r < 6; r++) {
-      const rs = new Date(gStart.getTime() + 7 * r * DAY), re = new Date(rs.getTime() + 6 * DAY);
-      if (p.e < rs || p.s > re) continue;
-      const a = p.s > rs ? p.s : rs, z = p.e < re ? p.e : re;
-      const c0 = days(rs, a), span = days(a, z) + 1, first = +a === +p.s, last = +z === +p.e;
-      const seg = document.createElement('div');
-      // 진행 중인 막대는 진하게 두고 오늘 쪽 끝만 흐려지게 (흐린 건 매단 표지 하나)
-      seg.className = 'seg hang' + (first ? ' l' : '') + (last ? (p.open ? ' open' : ' r') : '');
-      seg.dataset.id = p.id;
-      seg.style.background = color;
-      seg.style.left = `calc(${c0} * 100% / 7 + ${first ? 4 : 0}px)`;
-      seg.style.width = `calc(${span} * 100% / 7 - ${(first ? 4 : 0) + (last ? 4 : 0)}px)`;
-      seg.style.top = `${r * rowH + y0}px`;
-      seg.style.height = '3px';
-      seg.addEventListener('mouseenter', () => barTip(seg, p));
-      seg.addEventListener('mouseleave', () => barTip(null));
-      seg.addEventListener('click', ev => { ev.stopPropagation(); window.open(p.b.url, '_blank'); });
-      lanes.appendChild(seg);
-    }
-    if (tagDay(p) > gEnd || tagDay(p) < gStart) return;
-    // 포스터: 끝나는 칸 오른쪽에, 윗변을 막대 높이에 맞춰 매단다 (윗변 3px = 그 작품 색)
-    const z = di(tagDay(p)), r = Math.floor(z / 7), c = z % 7, nth = perDay[z] = (perDay[z] || 0) + 1;
+  tagged.forEach(p => {
+    const z = days(gStart, tagDay(p)), r = Math.floor(z / 7), c = z % 7, nth = perDay[z] = (perDay[z] || 0) + 1;
     const img = document.createElement(p.b.cover ? 'img' : 'div');
-    img.className = 'hangp seg' + (p.open ? ' start' : '');
+    img.className = 'hangp seg';
     if (p.b.cover) { img.src = p.b.cover; img.alt = ''; img.loading = 'lazy'; }
     img.dataset.id = p.id;
-    img.style.cssText = `left:${p.open ? `calc(${c} * 100% / 7 + ${4 + (nth - 1) * Math.round(PW * .6)}px)` : `calc(${c + 1} * 100% / 7 - ${PW + 4 + (nth - 1) * Math.round(PW * .6)}px)`};top:${r * rowH + y0}px;width:${PW}px;height:${PH}px;border-top-color:${color}`;
-    img.style.zIndex = 2 + nth;
-    img.addEventListener('mouseenter', () => barTip(img, p));
-    img.addEventListener('mouseleave', () => barTip(null));
-    img.addEventListener('click', ev => { ev.stopPropagation(); window.open(p.b.url, '_blank'); });
+    img.style.cssText = `left:${c * cw + (cw - PW) / 2 + (nth - 1) * PW * .5}px;top:${r * rowH + TOP + p.lane * PITCH + H / 2 - LIFT}px;width:${PW}px;height:${PH}px;z-index:${2 + nth}`;
+    img.addEventListener('mouseenter', () => zoomIn(img, p.b));
     lanes.appendChild(img);
   });
   grid.appendChild(lanes);
 }
+
+// ── 표지 확대 + 메모지 ──────────────────────────────
+const zoom = document.getElementById('zoom');
+let zoomBook = null;
+const longDate = s => { const [a, b, c] = s.split('-').map(Number); return `${a}년 ${b}월 ${c}일`; };
+function zoomIn(img, b) {
+  if (!b) return;
+  barTip(null); hide();
+  zoomBook = b;
+  const r = img.getBoundingClientRect();
+  const cw = document.querySelector('.grid').clientWidth / 7;
+  const ZW = Math.round(clamp(cw * 1.4, 150, 200)), ZH = Math.round(ZW * 1.5);
+  const sticker = (b.feel || '').match(/\p{Extended_Pictographic}/u);
+  const when = b.done ? longDate(b.done) : `${longDate(b.start)} ~`;
+  zoom.innerHTML = `<img src="${esc(b.cover || '')}" alt=""><div class="note">${sticker ? `<span class="sticker">${sticker[0]}</span>` : ''}
+    <b>${esc(b.title)}</b>${b.author ? `<div>${esc(b.author.split(/[,·]/)[0].trim())}</div>` : ''}<div class="s">${when}</div></div>`;
+  // 표지 자리를 중심으로 띄우되 화면 밖으로 나가지 않게 (메모지가 오른쪽으로 18px 삐져나옴)
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const left = clamp(cx - ZW / 2, 6, innerWidth - ZW - 50), top = clamp(cy - ZH / 2, 6, innerHeight - ZH - 8);
+  Object.assign(zoom.style, { width: ZW + 'px', height: ZH + 'px', left: left + 'px', top: top + 'px', transition: 'none', opacity: 0,
+    transform: `translate(${cx - (left + ZW / 2)}px, ${cy - (top + ZH / 2)}px) scale(${r.width / ZW})` });
+  zoom.classList.add('on');
+  zoom.offsetWidth;
+  zoom.style.transition = '';
+  Object.assign(zoom.style, { opacity: 1, transform: 'none' });
+  const lanes = document.querySelector('.lanes');
+  if (lanes) { lanes.classList.add('focus'); document.querySelectorAll('.seg').forEach(e => e.classList.toggle('hl', DATA.books[e.dataset.id] === b)); }
+}
+function zoomOut() {
+  zoom.classList.remove('on'); zoomBook = null;
+  const lanes = document.querySelector('.lanes');
+  if (lanes) lanes.classList.remove('focus');
+  document.querySelectorAll('.seg.hl').forEach(e => e.classList.remove('hl'));
+}
+zoom.addEventListener('mouseleave', zoomOut);
+zoom.addEventListener('click', ev => { ev.stopPropagation(); if (zoomBook) window.open(zoomBook.url, '_blank'); zoomOut(); });
 
 const tip = document.createElement('div');
 tip.className = 'tip';
@@ -411,10 +469,8 @@ function barTip(seg, p) {
   // 해를 넘기는 기간이면 연도도 붙인다 (22.4/11–26.8/26)
   const md = d => (p.s.getFullYear() !== p.e.getFullYear() ? `${String(d.getFullYear()).slice(2)}.` : '') + `${d.getMonth() + 1}/${d.getDate()}`;
   const n = days(p.s, p.e) + 1;
-  tip.innerHTML = `<b>${esc(p.b.title)}</b> <span class="s">· ${p.open ? `${md(p.s)}부터 · ${n}일째` : `${md(p.s)}–${md(p.e)} · ${n}일`}</span>`;
-  // 표지·포스터를 함께 보여 준다 (포스터 보기의 칸 카드처럼)
-  tip.classList.toggle('rich', !!p.b.cover);
-  if (p.b.cover) tip.innerHTML = `<img src="${esc(p.b.cover)}" alt=""><div>${tip.innerHTML.replace('</b> <span class="s">· ', '</b><span class="s">')}</div>`;
+  const rest = p.open && p.last && !activeOn(p, p.e) ? ` · 마지막 기록 ${md(toDate(p.last))}` : '';
+  tip.innerHTML = `<b>${esc(p.b.title)}</b> <span class="s">· ${p.open ? `${md(p.s)}부터 · ${n}일째${rest}` : `${md(p.s)}–${md(p.e)} · ${n}일`}</span>`;
   tip.classList.add('on');
   const r = seg.getBoundingClientRect();
   tip.style.left = Math.max(4, Math.min(r.left, innerWidth - tip.offsetWidth - 4)) + 'px';
@@ -430,18 +486,24 @@ function barStats(y, m) {
   const parts = [`${m + 1}월`, `읽은 책 ${list.length}권`];
   if (started) parts.push(`새로 시작 ${started}권`);
   if (finished) parts.push(`완독 ${finished}권`);
+  const now = toDate(iso(new Date())), ref = me < now ? me : now;
+  const resting = list.filter(p => p.s <= ref && (p.open || p.e > ref) && !activeOn(p, ref)).length;
+  if (resting) parts.push(`쉬는 중 ${resting}권`);
   return parts.join(' · ');
 }
 
 function stats(y, m) {
   const pre = `${y}-${pad(m + 1)}`;
-  const days = Object.keys(byDay).filter(d => d.startsWith(pre));
-  const done = days.reduce((s, d) => s + byDay[d].done.length, 0);
-  const notes = days.reduce((s, d) => s + byDay[d].notes.length, 0);
-  const noteDays = days.filter(d => byDay[d].notes.length).length;
+  const ds = Object.keys(byDay).filter(d => d.startsWith(pre));
+  const all = ds.flatMap(d => byDay[d].notes);
+  const done = ds.reduce((n, d) => n + byDay[d].done.length, 0);
+  const stacks = all.filter(x => x.k !== 'x').length, lines = all.length - stacks;
+  const readDays = ds.filter(d => byDay[d].notes.length).length;
   const parts = [`${m + 1}월`];
   if (done) parts.push(`완독 ${done}권`);
-  if (notes) parts.push(`스택 ${notes}개`, `기록한 날 ${noteDays}일`);
+  if (readDays) parts.push(`읽은 날 ${readDays}일`);
+  if (stacks) parts.push(`스택 ${stacks}개`);
+  if (lines) parts.push(`문장 ${lines}개`);
   return parts.length > 1 ? parts.join(' · ') : `${m + 1}월 · 기록 없음`;
 }
 
@@ -465,7 +527,9 @@ function show(el) {
   }
   for (const x of e.notes) {
     const b = DATA.books[x.b];
-    html += `<a href="${esc(x.u)}" target="_blank" rel="noopener"><i class="dot" style="background:${bookColor(b)}"></i><span><span class="t">${esc(x.t)}</span><span class="s">${esc(b.title)}</span></span></a>`;
+    // 스택 노트 = 책 색 점, 표현 수집함(형광펜) = 따옴표
+    const mark = x.k === 'x' ? `<span class="q" style="color:${bookColor(b)}">❝</span>` : `<i class="dot" style="background:${bookColor(b)}"></i>`;
+    html += `<a href="${esc(x.u)}" target="_blank" rel="noopener">${mark}<span><span class="t">${esc(x.t)}</span><span class="s">${esc(b.title)}${x.k === 'x' ? ` · ${esc(x.w || '문장')}` : ''}</span></span></a>`;
   }
   pop.innerHTML = html;
   pop.classList.add('on');
@@ -484,6 +548,7 @@ function later() { clearTimeout(timer); timer = setTimeout(() => { if (!pinned) 
 pop.addEventListener('mouseenter', () => clearTimeout(timer));
 pop.addEventListener('mouseleave', () => { if (!pinned) later(); });
 document.addEventListener('click', ev => { if (!pop.contains(ev.target)) { pinned = null; hide(); } });
+addEventListener('scroll', zoomOut, true);
 
 // 테마: 자동(기기 설정을 따름) → 라이트 → 다크 순으로 바뀜. 위젯끼리 같은 값을 쓴다
 const THEME_KEY = 'widget-theme', THEMES = ['auto', 'light', 'dark'];
@@ -503,9 +568,11 @@ function toggleTheme() {
   const next = THEMES[(THEMES.indexOf(themeNow()) + 1) % THEMES.length];
   try { next === 'auto' ? localStorage.removeItem(THEME_KEY) : localStorage.setItem(THEME_KEY, next); } catch (e) {}
   applyTheme(next);
+  if (cur !== undefined) render();
 }
 applyTheme(themeNow());
-addEventListener('storage', e => { if (e.key === THEME_KEY) applyTheme(e.newValue || 'auto'); });
+addEventListener('storage', e => { if (e.key === THEME_KEY) { applyTheme(e.newValue || 'auto'); if (cur !== undefined) render(); } });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (cur !== undefined) render(); });
 
 const b64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 async function hmac(key, data) { return new Uint8Array(await crypto.subtle.sign('HMAC', key, data)); }
@@ -534,6 +601,12 @@ function notice(text) { document.getElementById('cal').innerHTML = `<p class="st
   try {
     const blob = await (await fetch('cal.enc', { cache: 'no-store' })).json();
     DATA = await decrypt(blob, b64(k));
+    // 책장 데이터(같은 열쇠)에서 저자·여운을 가져와 메모지에 쓴다. 없어도 캘린더는 그대로
+    try {
+      const sb = await decrypt(await (await fetch('../shelf/books.enc', { cache: 'no-store' })).json(), b64(k));
+      const byUrl = {}; for (const b of (Array.isArray(sb) ? sb : sb.books)) if (b.url) byUrl[b.url.replace(/\W/g, '').slice(-32)] = b;
+      for (const b of Object.values(DATA.books)) { const s = b.url && byUrl[b.url.replace(/\W/g, '').slice(-32)]; if (s) Object.assign(b, { author: s.author, feel: s.feel }); }
+    } catch (e) {}
     index(); render();
   } catch (e) { notice('캘린더를 불러오지 못했어요.'); }
 })();
