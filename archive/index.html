@@ -112,6 +112,7 @@
   .note .s { color: #6f6a60; }
   .note .rv { width: 0; min-width: 100%; white-space: normal; margin-top: 4px; color: #6f6a60; font-size: 11.5px; line-height: 1.45;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .note .st { color: #b07d1f; letter-spacing: .02em; }
   .note .sticker { position: absolute; top: -14px; right: -10px; font-size: 22px; transform: rotate(12deg); filter: drop-shadow(0 1px 1px rgba(0,0,0,.2)); }
 </style>
 </head>
@@ -165,7 +166,7 @@ const zEsc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<':
 const longDate = s => { const [a, b, c] = s.split('-').map(Number); return `${a}년 ${b}월 ${c}일`; };
 const shortDate = (from, s) => from && from.slice(0, 4) === s.slice(0, 4) ? `${+s.slice(5, 7)}월 ${+s.slice(8, 10)}일` : longDate(s);
 let zoomTimer;
-// z = { img, color, title, sub, when, review, feel }
+// z = { img, color, title, sub, stars, when, review, feel }
 function zoomIn(el, z) {
   clearTimeout(zoomTimer);
   const r = el.getBoundingClientRect();
@@ -173,7 +174,7 @@ function zoomIn(el, z) {
   const sticker = (z.feel || '').match(/\p{Extended_Pictographic}/u);
   zoom.innerHTML = `<div class="cv" style="--zc:${zEsc(z.color || '#ddd')}${z.img ? `;background-image:url('${zEsc(z.img)}')` : ''}"></div>`
     + `<div class="note">${sticker ? `<span class="sticker">${sticker[0]}</span>` : ''}<b>${zEsc(z.title)}</b>`
-    + `${z.sub ? `<div>${zEsc(z.sub)}</div>` : ''}${z.when ? `<div class="s">${zEsc(z.when)}</div>` : ''}`
+    + `${z.sub ? `<div>${zEsc(z.sub)}</div>` : ''}${z.stars ? `<div class="st">${zEsc(z.stars)}</div>` : ''}${z.when ? `<div class="s">${zEsc(z.when)}</div>` : ''}`
     + `${z.review ? `<div class="rv">${zEsc(z.review)}</div>` : ''}</div>`;
   // 책등·포스터 자리를 중심으로 띄우되 화면 밖으로 나가지 않게 (메모지가 오른쪽으로 삐져나옴)
   // 메모지가 표지보다 넓으면 왼쪽으로 삐져나오므로, 그만큼 왼쪽 여백을 더 둔다
@@ -194,7 +195,7 @@ addEventListener('scroll', () => zoom.classList.remove('on'), true);
 // 작품 → 메모지 내용: 포스터 · 제목 · 종류(게임이면 플랫폼) · 본 기간(또는 시작일 ~ 보는 중) · 여운 스티커
 function itemZoom(e) {
   const when = e.r ? `${longDate(e.s || e.d)} ~ 보는 중` : (e.s && e.s !== e.d ? `${longDate(e.s)} – ${shortDate(e.s, e.d)}` : longDate(e.d));
-  return { img: e.p, color: e.c, title: e.t, sub: e.k === 'game' && e.pf ? `게임 · ${e.pf}` : KIND[e.k], when, feel: e.f };
+  return { img: e.p, color: e.c, title: e.t, sub: e.k === 'game' && e.pf ? `게임 · ${e.pf}` : KIND[e.k], stars: e.st, when, review: e.rv, feel: e.f };
 }
 function itemTip(e) {
   const k = e.k === 'game' && e.pf ? `게임 · ${e.pf}` : KIND[e.k];
