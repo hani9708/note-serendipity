@@ -40,15 +40,22 @@
     font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif;
     font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased;
   }
-  main { padding: 12px 4px 10px; }
-  header { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+  /* 위젯 공통 틀 (12-01): 머리줄 12px → 제목 16px → 선반은 아래에 붙이고 → 통계 두 줄 → 출처.
+     나란히 놓은 위젯끼리 임베드 높이가 같으면 선반 선이 같은 높이에 온다 */
+  html, body { height: 100%; }
+  main { padding: 10px 4px 10px; }
+  body.yearview main { min-height: 100vh; display: flex; flex-direction: column; }
+  body.yearview #shelves { flex: 1; display: flex; flex-direction: column; }
+  body.yearview #shelves section { flex: 1; display: flex; flex-direction: column; }
+  body.yearview .shelf.full { margin-top: auto; }
+  header { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; margin-bottom: 10px; }
   .theme { border: 0; background: none; color: inherit; cursor: pointer; border-radius: 4px;
            width: 22px; height: 22px; display: grid; place-items: center; padding: 0; }
   .theme:hover { background: var(--hover); }
   .theme svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; }
 
   section + section { margin-top: 22px; }
-  .year { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+  .year { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.3; margin-bottom: 10px; }
   /* 선반 길이 = 책 너비 + 양옆 여유 (책이 적으면 짧은 선반). 넘치면 그해 책을 줄여 한 줄에 맞춤 */
   .shelf {
     display: inline-flex; align-items: flex-end; gap: 2px; max-width: 100%;
@@ -112,9 +119,10 @@
   }
   .tip.on { display: block; }
   .shelf.full { display: flex; width: 100%; }
+  .stats { margin-top: 8px; color: var(--muted); font-size: 12px; }
+  .stats b { color: var(--text); font-weight: 600; }
   .stats.sub { margin-top: 2px; opacity: .8; }
-  .stats { margin-top: 6px; color: var(--muted); font-size: 12px; }
-  .credit { margin-top: 18px; color: var(--muted); font-size: 11px; opacity: .8; }
+  .credit { margin-top: 10px; color: var(--muted); font-size: 11px; opacity: .8; }
 
   .pop {
     position: fixed; z-index: 10; width: 260px; display: none; gap: 10px;
@@ -127,6 +135,22 @@
   .pop .meta { color: var(--muted); font-size: 12px; margin-top: 2px; }
   .pop .review { color: var(--muted); font-size: 12px; margin-top: 6px;
                  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  /* 마우스를 올리면 표지·포스터가 크게 떠오르고 메모지가 붙는다 (캘린더와 같은 모양, 레퍼런스 방식). 클릭은 아래 책등·포스터가 받는다 */
+  .zoom { position: fixed; z-index: 20; display: none; pointer-events: none; transform-origin: center;
+    transition: transform .22s cubic-bezier(.2,.8,.2,1), opacity .18s; }
+  .zoom.on { display: block; }
+  .zoom > .cv { width: 100%; height: 100%; border-radius: 4px; background: center/cover no-repeat var(--zc, #ddd);
+    box-shadow: 0 2px 6px rgba(0,0,0,.12), 0 14px 34px rgba(0,0,0,.28); }
+  .note { position: absolute; right: -16px; bottom: 16px; min-width: 62%; max-width: 250px; white-space: nowrap; transform: rotate(-3deg);
+    background: #fbf7ef; color: #2b2925; padding: 11px 13px 10px; border-radius: 2px; font-size: 12px; line-height: 1.5;
+    box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 4px 12px rgba(0,0,0,.16); }
+  .note::before { content: ''; position: absolute; top: -9px; left: 16px; width: 50px; height: 17px;
+    background: rgba(214, 196, 158, .62); transform: rotate(-5deg); }
+  .note b { display: block; font-size: 13px; font-weight: 700; line-height: 1.35; margin-bottom: 2px; }
+  .note .s { color: #6f6a60; }
+  .note .rv { width: 0; min-width: 100%; white-space: normal; margin-top: 4px; color: #6f6a60; font-size: 11.5px; line-height: 1.45;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .note .sticker { position: absolute; top: -14px; right: -10px; font-size: 22px; transform: rotate(12deg); filter: drop-shadow(0 1px 1px rgba(0,0,0,.2)); }
 </style>
 </head>
 <body>
@@ -155,6 +179,7 @@ function lum(hex) {
   const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
   return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
 }
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function md(s) { const [y, m, d] = s.split('-'); return `${+m}/${+d}`; }
 
 // 보기: 주소에 ?view=all 이면 누적 책장(연도 칸막이, 줄바꿈), 아니면 올해 책장
@@ -177,8 +202,8 @@ function makeBook(b, k) {
     el.innerHTML = `<span class="t" style="font-size:${Math.max(8, Math.min(11, Math.round(w * .58)))}px">${b.title}</span>` +
       (b.author && w >= 11 ? `<span class="a">${b.author.split(/[,·]/)[0].trim()}</span>` : '');
   }
-  el.addEventListener('mouseenter', () => show(b, el));
-  el.addEventListener('mouseleave', hide);
+  el.addEventListener('mouseenter', () => zoomIn(el, bookZoom(b)));
+  el.addEventListener('mouseleave', zoomOut);
   el.addEventListener('click', () => window.open(b.url, '_blank'));
   return el;
 }
@@ -204,18 +229,25 @@ function renderYear() {
   sec.innerHTML = `<div class="year">${THIS_YEAR}</div><div class="shelf full"></div><div class="stats"></div><div class="stats sub"></div>`;
   const shelf = sec.querySelector('.shelf');
   box.appendChild(sec);
-  sec.querySelector('.stats').textContent = stats(list) || '아직 올해 읽은 책이 없어요.';
+  document.body.classList.add('yearview');
+  // 첫 항목(완독 n권)만 진하게 — 감상 현황 「n편」과 같은 자리. 둘째 줄은 비어도 자리를 남긴다(옆 위젯과 선반 높이 맞춤)
+  const st = stats(list);
+  if (st) { const [h, ...rest] = st.split(' · '); sec.querySelector('.stats').innerHTML = `<b>${esc(h)}</b>${rest.length ? ' · ' + esc(rest.join(' · ')) : ''}`; }
+  else sec.querySelector('.stats').textContent = '아직 올해 읽은 책이 없어요.';
   const sub = yearStats(list);
-  sec.querySelector('.stats.sub').textContent = sub;
-  if (!sub) sec.querySelector('.stats.sub').remove();
+  if (sub) sec.querySelector('.stats.sub').textContent = sub; else sec.querySelector('.stats.sub').innerHTML = '&nbsp;';
   if (!list.length) return;
   // 폭: 한 줄에 다 들어가게 / 높이: 임베드 높이 안에서 가장 큰 책이 꽉 차게 (최대 1.8배)
   const need = list.reduce((s, b) => s + Math.max(MIN_W, (b.thick || DEF.thick) * MM), 0);
   const kW = (box.clientWidth - 24 - 2 * (list.length - 1) - 2) / need;
   const tallest = Math.max(...list.map(b => (b.tall || DEF.tall) * MM));
-  const other = document.querySelector('main').offsetHeight - shelf.offsetHeight;
+  // 선반 밖 높이 = 머리줄·제목·통계 두 줄·출처·여백 (main이 화면 높이로 늘어나 있으므로 하나씩 더한다)
+  const outer = el => { const c = getComputedStyle(el); return el.offsetHeight + parseFloat(c.marginTop) + parseFloat(c.marginBottom); };
+  const mcs = getComputedStyle(document.querySelector('main'));
+  const other = parseFloat(mcs.paddingTop) + parseFloat(mcs.paddingBottom) + outer(document.querySelector('header')) + outer(document.querySelector('.credit'))
+    + [...sec.children].filter(el => el !== shelf).reduce((n, el) => n + outer(el), 0) + parseFloat(getComputedStyle(shelf).borderBottomWidth);
   const kH = (innerHeight - other - 14) / tallest;
-  const k = Math.max(.3, Math.min(kW, kH, 1.8));
+  const k = Math.max(.3, Math.min(kW, kH, 2.4));
   for (const b of list) shelf.appendChild(makeBook(b, k));
 }
 
@@ -298,6 +330,46 @@ function lift(y, d, list) {
 }
 
 const pop = document.getElementById('pop');
+// ── 표지·포스터 확대 + 메모지 (캘린더와 같은 모양) ──────────────────────────
+const zoom = document.createElement('div');
+zoom.className = 'zoom';
+document.body.appendChild(zoom);
+const zEsc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const longDate = s => { const [a, b, c] = s.split('-').map(Number); return `${a}년 ${b}월 ${c}일`; };
+const shortDate = (from, s) => from && from.slice(0, 4) === s.slice(0, 4) ? `${+s.slice(5, 7)}월 ${+s.slice(8, 10)}일` : longDate(s);
+let zoomTimer;
+// z = { img, color, title, sub, when, review, feel }
+function zoomIn(el, z) {
+  clearTimeout(zoomTimer);
+  const r = el.getBoundingClientRect();
+  const ZW = Math.round(Math.max(100, Math.min(170, (innerHeight - 16) / 1.5))), ZH = Math.round(ZW * 1.5);
+  const sticker = (z.feel || '').match(/\p{Extended_Pictographic}/u);
+  zoom.innerHTML = `<div class="cv" style="--zc:${zEsc(z.color || '#ddd')}${z.img ? `;background-image:url('${zEsc(z.img)}')` : ''}"></div>`
+    + `<div class="note">${sticker ? `<span class="sticker">${sticker[0]}</span>` : ''}<b>${zEsc(z.title)}</b>`
+    + `${z.sub ? `<div>${zEsc(z.sub)}</div>` : ''}${z.when ? `<div class="s">${zEsc(z.when)}</div>` : ''}`
+    + `${z.review ? `<div class="rv">${zEsc(z.review)}</div>` : ''}</div>`;
+  // 책등·포스터 자리를 중심으로 띄우되 화면 밖으로 나가지 않게 (메모지가 오른쪽으로 삐져나옴)
+  // 메모지가 표지보다 넓으면 왼쪽으로 삐져나오므로, 그만큼 왼쪽 여백을 더 둔다
+  Object.assign(zoom.style, { width: ZW + 'px', height: ZH + 'px', transition: 'none', opacity: 0 });
+  zoom.classList.add('on');
+  const noteOver = Math.max(0, zoom.querySelector('.note').offsetWidth - ZW - 16);
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const left = Math.max(6 + noteOver, Math.min(cx - ZW / 2, innerWidth - ZW - 50)), top = Math.max(6, Math.min(cy - ZH / 2, innerHeight - ZH - 8));
+  Object.assign(zoom.style, { left: left + 'px', top: top + 'px',
+    transform: `translate(${cx - (left + ZW / 2)}px, ${cy - (top + ZH / 2)}px) scale(${Math.min(1, r.height / ZH)})` });
+  zoom.classList.add('on');
+  zoom.offsetWidth;
+  zoom.style.transition = '';
+  Object.assign(zoom.style, { opacity: 1, transform: 'none' });
+}
+function zoomOut() { clearTimeout(zoomTimer); zoomTimer = setTimeout(() => zoom.classList.remove('on'), 60); }
+addEventListener('scroll', () => zoom.classList.remove('on'), true);
+// 책 → 메모지 내용: 앞표지 · 제목 · 저자 · 완독일(또는 시작일 ~ 읽는 중) · 한 줄 평 · 여운 스티커
+function bookZoom(b) {
+  const when = b.done ? (b.start && b.start !== b.done ? `${longDate(b.start)} – ${shortDate(b.start, b.done)}` : longDate(b.done))
+    : b.start ? `${longDate(b.start)} ~ 읽는 중` : '읽는 중';
+  return { img: b.cover, color: b.color, title: b.title, sub: (b.author || '').split(/[,·]/)[0].trim(), when, review: b.review, feel: b.feel };
+}
 function show(b, el) {
   const im = pop.querySelector('img'); im.removeAttribute('src'); if (b.cover) im.src = b.cover;
   pop.querySelector('b').textContent = b.title;
