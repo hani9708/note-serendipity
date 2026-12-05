@@ -152,6 +152,21 @@
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .note .st { color: #b07d1f; letter-spacing: .02em; }
   .note .sticker { position: absolute; top: -14px; right: -10px; font-size: 22px; transform: rotate(12deg); filter: drop-shadow(0 1px 1px rgba(0,0,0,.2)); }
+  /* ── 기기 위젯 모양 (?widget=medium|large, &bg=clear|light|dark) 2026-12-05 ──
+     맥 device-widgets/capture.py가 위젯 크기로 찍어 PNG로 만든다. 마우스·버튼 없음.
+     clear = 투명·틴티드 홈 화면용: 배경 투명, 글자·선반은 흰색, 책등은 원래 색 (읽는 중은 반투명) */
+  body.widget { background: transparent; overflow: hidden; }
+  body.widget main { padding: 15px 16px 13px; }
+  body.widget header, body.widget .credit, body.widget .stats.sub { display: none; }
+  body.widget .wtop { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+  body.widget .wtop .year { margin: 0; font-size: 15px; }
+  body.widget .wtop .stats { margin: 0; font-size: 11px; white-space: nowrap; }
+  body.widget .shelf { padding: 0 2px; min-width: 0; }
+  body.widget .book:hover { transform: none; }
+  :root[data-bg="clear"] { --text: #fff; --muted: rgba(255,255,255,.72); --shelf: rgba(255,255,255,.6); --line: rgba(255,255,255,.3); color-scheme: dark; }
+  :root[data-bg="clear"] body { background: transparent; }
+  :root[data-bg="light"] body.widget { background: #fff; }
+  :root[data-bg="dark"] body.widget { background: #1c1c1e; }
 </style>
 </head>
 <body>
@@ -186,6 +201,14 @@ function md(s) { const [y, m, d] = s.split('-'); return `${+m}/${+d}`; }
 // 보기: 주소에 ?view=all 이면 누적 책장(연도 칸막이, 줄바꿈), 아니면 올해 책장
 const VIEW = new URLSearchParams(location.search).get('view') === 'all' ? 'all' : 'year';
 const THIS_YEAR = String(new Date().getFullYear());
+// 기기 위젯: ?widget=medium 등. bg=clear(투명)·light·dark
+const QS = new URLSearchParams(location.search);
+const WIDGET = QS.get('widget'), WBG = QS.get('bg') || 'clear';
+if (WIDGET) {
+  document.documentElement.dataset.bg = WBG;
+  if (WBG !== 'clear') document.documentElement.dataset.theme = WBG;
+  document.body.classList.add('widget', 'w-' + WIDGET);
+}
 const yearOf = b => b.done ? b.done.slice(0, 4) : (b.status === '읽는 중' ? THIS_YEAR : null);
 const order = (a, b) => (a.done ? 0 : 1) - (b.done ? 0 : 1) || (a.done || a.start || '').localeCompare(b.done || b.start || '');
 
@@ -220,6 +243,12 @@ function stats(list) {
 }
 
 function render() { VIEW === 'all' ? renderAll() : renderYear(); }
+// 찍기용: 책등 그림·글꼴이 다 불러와지면 <html data-ready>
+function markReady() {
+  const imgs = [...document.querySelectorAll('.book')].map(e => (getComputedStyle(e).backgroundImage.match(/url\("(.*)"\)/) || [])[1]).filter(Boolean);
+  Promise.all([document.fonts.ready, ...imgs.map(u => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = u; }))])
+    .then(() => { document.documentElement.dataset.ready = '1'; });
+}
 
 // 올해 책장: 올해 완독 + 읽는 중만. 선반은 끝까지, 책은 임베드 높이·폭에 맞춰 키우거나 줄인다
 function renderYear() {
@@ -227,7 +256,9 @@ function renderYear() {
   const box = document.getElementById('shelves');
   box.innerHTML = '';
   const sec = document.createElement('section');
-  sec.innerHTML = `<div class="year">${THIS_YEAR}</div><div class="shelf full"></div><div class="stats"></div><div class="stats sub"></div>`;
+  sec.innerHTML = WIDGET
+    ? `<div class="wtop"><div class="year">${THIS_YEAR}</div><div class="stats"></div></div><div class="shelf full"></div><div class="stats sub"></div>`
+    : `<div class="year">${THIS_YEAR}</div><div class="shelf full"></div><div class="stats"></div><div class="stats sub"></div>`;
   const shelf = sec.querySelector('.shelf');
   box.appendChild(sec);
   document.body.classList.add('yearview');
@@ -243,13 +274,14 @@ function renderYear() {
   const kW = (box.clientWidth - 24 - 2 * (list.length - 1) - 2) / need;
   const tallest = Math.max(...list.map(b => (b.tall || DEF.tall) * MM));
   // 선반 밖 높이 = 머리줄·제목·통계 두 줄·출처·여백 (main이 화면 높이로 늘어나 있으므로 하나씩 더한다)
-  const outer = el => { const c = getComputedStyle(el); return el.offsetHeight + parseFloat(c.marginTop) + parseFloat(c.marginBottom); };
+  const outer = el => { const c = getComputedStyle(el); if (c.display === 'none') return 0; return el.offsetHeight + parseFloat(c.marginTop) + parseFloat(c.marginBottom); };
   const mcs = getComputedStyle(document.querySelector('main'));
   const other = parseFloat(mcs.paddingTop) + parseFloat(mcs.paddingBottom) + outer(document.querySelector('header')) + outer(document.querySelector('.credit'))
     + [...sec.children].filter(el => el !== shelf).reduce((n, el) => n + outer(el), 0) + parseFloat(getComputedStyle(shelf).borderBottomWidth);
-  const kH = (innerHeight - other - 14) / tallest;
+  const kH = (innerHeight - other - (WIDGET ? 3 : 14)) / tallest;
   const k = Math.max(.3, Math.min(kW, kH, 2.4));
   for (const b of list) shelf.appendChild(makeBook(b, k));
+  markReady();
 }
 
 // 연간 통계 한 줄: 가장 많이 읽은 달 · 많이 읽은 분류 · 💎 인생작 · 스택 (해당 없는 항목은 뺀다)
@@ -412,7 +444,7 @@ function toggleTheme() {
   try { next === 'auto' ? localStorage.removeItem(THEME_KEY) : localStorage.setItem(THEME_KEY, next); } catch (e) {}
   applyTheme(next);
 }
-applyTheme(themeNow());
+if (!WIDGET) applyTheme(themeNow());
 addEventListener('storage', e => { if (e.key === THEME_KEY) applyTheme(e.newValue || 'auto'); });
 
 const b64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
