@@ -114,6 +114,24 @@
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .note .st { color: #b07d1f; letter-spacing: .02em; }
   .note .sticker { position: absolute; top: -14px; right: -10px; font-size: 22px; transform: rotate(12deg); filter: drop-shadow(0 1px 1px rgba(0,0,0,.2)); }
+  /* ── 기기 위젯 모양 (?widget=medium|large, &bg=clear|light|dark, &style=A|B) 2026-12-06 ──
+     맥 device-widgets/capture.py가 위젯 크기로 찍는다. clear = 투명·틴티드 홈 화면용 (배경 투명, 글자·선반 흰색, 포스터 원래 색) */
+  body.widget { background: transparent; overflow: hidden; }
+  body.widget main { padding: 15px 16px 13px; }
+  body.widget header, body.widget .credit { display: none; }
+  body.widget .title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; font-size: 15px; }
+  body.widget .title .wst { font-size: 11px; font-weight: 400; color: var(--muted); white-space: nowrap; letter-spacing: 0; }
+  body.widget .title .wst b { color: var(--text); font-weight: 600; }
+  body.widget .row { padding: 0 2px; }
+  body.widget .item:hover { transform: none; }
+  :root[data-bg="clear"] { --text: #fff; --muted: rgba(255,255,255,.72); --faint: rgba(255,255,255,.4); --shelf: rgba(255,255,255,.6); --line: rgba(255,255,255,.3); color-scheme: dark; }
+  :root[data-bg="clear"] body { background: transparent; }
+  :root[data-bg="light"] body.widget { background: #fff; }
+  :root[data-bg="dark"] body.widget { background: #1c1c1e; }
+  body.w-large main, body.w-xlarge main { padding: 20px 22px 18px; }
+  body.w-large .wtop .year, body.w-large .title, body.w-xlarge .wtop .year, body.w-xlarge .title { font-size: 18px; }
+  body.w-large .wtop .stats, body.w-large .title .wst, body.w-xlarge .wtop .stats, body.w-xlarge .title .wst { font-size: 12.5px; }
+  body.w-large .stats.sub, body.w-xlarge .stats.sub { display: block; margin-top: 8px; font-size: 12px; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -139,6 +157,15 @@ const SCOPE = new URLSearchParams(location.search).get('view') === 'all' ? 'all'
 const STYLE_KEY = `archive-style-${SCOPE}`;
 let STYLE = SCOPE === 'all' ? 'B' : 'A';
 try { STYLE = localStorage.getItem(STYLE_KEY) || STYLE; } catch (e) {}
+// 기기 위젯: ?widget=medium 등. bg=clear(투명)·light·dark, style=A(상자)·B(책등)
+const QS = new URLSearchParams(location.search);
+const WIDGET = QS.get('widget'), WBG = QS.get('bg') || 'clear';
+if (WIDGET) {
+  STYLE = QS.get('style') || (SCOPE === 'all' ? 'B' : 'A');
+  document.documentElement.dataset.bg = WBG;
+  if (WBG !== 'clear') document.documentElement.dataset.theme = WBG;
+  document.body.classList.add('widget', 'w-' + WIDGET);
+}
 let ITEMS = [];
 const KIND = { movie: '영화', series: '시리즈', show: '예능', docu: '다큐', game: '게임', stage: '공연' };
 const PLAT = { 'Steam': '#2a475e', 'Switch 2': '#e60012', 'PS5': '#0070d1', '모바일': '#8a8a8a' };
@@ -304,20 +331,32 @@ function render() {
   document.getElementById('name').textContent = SCOPE === 'all' ? '감상 현황 · 누적' : '감상 현황';
   const list = SCOPE === 'all' ? ITEMS : ITEMS.filter(e => e.d.startsWith(NOW_Y) || e.r);
   const ys = [...new Set(list.map(e => e.d.slice(0, 4)))].sort();
-  document.getElementById('title').textContent = SCOPE === 'all' && ys.length ? `${ys[0]}–${ys[ys.length - 1]}` : NOW_Y;
+  const yt = SCOPE === 'all' && ys.length ? `${ys[0]}–${ys[ys.length - 1]}` : NOW_Y;
+  if (WIDGET) document.getElementById('title').innerHTML = `<span>${esc(yt)}</span><span class="wst">${list.length ? stats(list) : ''}</span>`;
+  else document.getElementById('title').textContent = yt;
   const box = document.getElementById('box');
   // 통계 둘째 줄은 비어도 자리를 남긴다 (옆 위젯과 선반 높이 맞춤)
-  box.innerHTML = `<div class="rows ${STYLE}" id="rows"></div><p class="stats">${list.length ? stats(list) : '아직 기록이 없어요'}</p><p class="stats sub">${(list.length && esc(subStats(list))) || '&nbsp;'}</p>`;
+  box.innerHTML = WIDGET ? `<div class="rows ${STYLE}" id="rows"></div>${WIDGET !== 'medium' && list.length ? `<p class="stats sub">${esc(subStats(list))}</p>` : ''}`
+    : `<div class="rows ${STYLE}" id="rows"></div><p class="stats">${list.length ? stats(list) : '아직 기록이 없어요'}</p><p class="stats sub">${(list.length && esc(subStats(list))) || '&nbsp;'}</p>`;
   const rowsEl = document.getElementById('rows');
   // 임베드 높이에 맞춰 크기를 고른다: 들어가는 가장 큰 크기 (누적은 최대 1.2배)
   // 올해: 선반 위 공간을 끝까지 채움 (옆 책장과 키를 맞춤, 12-01)
-  const max = SCOPE === 'all' ? 1.2 : 3, min = .5;
+  // 올해는 한 줄로 겹쳐 세움. 큰 위젯(정사각형)은 여러 줄이 더 나음
+  const SQUEEZE = SCOPE === 'year' && !(WIDGET && WIDGET !== 'medium');
+  const max = SCOPE === 'all' && !WIDGET ? 1.2 : 3, min = WIDGET ? .2 : .5;
   let k = max;
   for (; k > min; k = Math.round((k - .05) * 100) / 100) {
-    layout(rowsEl, list, k, SCOPE === 'year');
+    layout(rowsEl, list, k, SQUEEZE);
     if (document.documentElement.scrollHeight <= innerHeight) break;
   }
-  if (k <= min) layout(rowsEl, list, min, SCOPE === 'year');
+  if (k <= min) layout(rowsEl, list, min, SQUEEZE);
+  markReady();
+}
+// 찍기용: 포스터·로고 그림과 글꼴이 다 불러와지면 <html data-ready>
+function markReady() {
+  const urls = [...document.querySelectorAll('.item, .logo')].map(e => (getComputedStyle(e).backgroundImage.match(/url\("(.*)"\)/) || [])[1]).filter(Boolean);
+  Promise.all([document.fonts.ready, ...urls.map(u => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = u; }))])
+    .then(() => { document.documentElement.dataset.ready = '1'; });
 }
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => ITEMS.length && render(), 150); });
 
@@ -340,7 +379,7 @@ function toggleTheme() {
   try { next === 'auto' ? localStorage.removeItem(THEME_KEY) : localStorage.setItem(THEME_KEY, next); } catch (e) {}
   applyTheme(next);
 }
-applyTheme(themeNow());
+if (!WIDGET) applyTheme(themeNow());
 addEventListener('storage', e => { if (e.key === THEME_KEY) applyTheme(e.newValue || 'auto'); });
 
 const b64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
