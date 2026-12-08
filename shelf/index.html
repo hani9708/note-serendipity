@@ -119,6 +119,7 @@
   }
   .tip.on { display: block; }
   .shelf.full { display: flex; width: 100%; }
+  .shelf.board { gap: 1px; }
   .stats { margin-top: 8px; color: var(--muted); font-size: 12px; }
   .stats b { color: var(--text); font-weight: 600; }
   .stats.sub { margin-top: 2px; opacity: .8; }
@@ -171,6 +172,77 @@
   body.w-large .wtop .year, body.w-large .title, body.w-xlarge .wtop .year, body.w-xlarge .title { font-size: 18px; }
   body.w-large .wtop .stats, body.w-large .title .wst, body.w-xlarge .wtop .stats, body.w-xlarge .title .wst { font-size: 12.5px; }
   body.w-large .stats.sub, body.w-xlarge .stats.sub { display: block; margin-top: 8px; font-size: 12px; color: var(--muted); }
+
+  /* ── 입체(iso) 보기 2026-12-08 ── 책·케이스 하나 = 상자: 앞면(책등·포스터) + 윗면 + 오른쪽 옆면.
+     깊이 방향은 오른쪽 위 (윗면 높이 T, 옆으로 밀림 S = T/2). 오른쪽 책이 왼쪽 책의 옆면을 가린다 (DOM 순서).
+     ?iso=0 이면 예전 납작한 보기 */
+  :root { --board: rgba(55,53,47,.07); --board-edge: rgba(55,53,47,.3); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --board: rgba(255,255,255,.06); --board-edge: rgba(255,255,255,.28); } }
+  :root[data-theme="dark"] { --board: rgba(255,255,255,.06); --board-edge: rgba(255,255,255,.28); }
+  :root[data-bg="clear"] { --board: rgba(255,255,255,.14); --board-edge: rgba(255,255,255,.6); }
+  .iso { overflow: visible !important; }
+  .iso > .tp, .iso > .sd { position: absolute; pointer-events: none; }
+  .iso > .tp { left: 0; bottom: 100%; width: 100%; height: var(--T); transform-origin: 0 100%; transform: skewX(-26.565deg); }
+  .iso > .sd { left: 100%; top: 0; width: var(--S); height: 100%; transform-origin: 0 0; transform: skewY(-63.435deg);
+    background: center / 100% 100% no-repeat var(--cc, #888); filter: brightness(.6); }
+  .iso:hover { z-index: 6; }
+  /* 선반 판: 책 뒤로 들어가는 윗면 + 앞 모서리 */
+  .board { position: relative; border-bottom: 3px solid var(--board-edge) !important; }
+  .board::before { content: ''; position: absolute; left: 0; right: var(--BS); bottom: 0; height: var(--BT);
+    transform-origin: 0 100%; transform: skewX(-26.565deg); pointer-events: none;
+    background: linear-gradient(to top, var(--board), transparent); border-top: 1px solid var(--board); }
+  /* 책: 윗면 = 종이 단면(크림색 줄) + 양옆 표지 두께, 옆면 = 앞표지 */
+  .book.iso > .tp { background:
+      linear-gradient(to top, rgba(0,0,0,0), rgba(0,0,0,.14)),
+      repeating-linear-gradient(90deg, #f4eee2 0 1px, #e4dccb 1px 2px);
+    box-shadow: inset 1.5px 0 0 var(--cc), inset -1.5px 0 0 var(--cc), inset 0 -1px 0 var(--cc); }
+  .book.iso:hover { transform: translate(calc(var(--S) * -.7), -6px); }
+  .book.iso.lift { transform: translateY(-10px); }
+  .book.reading.iso { opacity: .55; }
+  .book.soft { box-shadow: inset 0 0 0 1px rgba(0,0,0,.06), inset -1px 0 0 rgba(0,0,0,.08), 3px 0 5px -1px rgba(0,0,0,.32); }
+
+  /* 그림자 (12-08 국자: 「그림자를 좀더」): 빛은 왼쪽 위에서.
+     ① 앞면 아래쪽·왼쪽 가장자리 어둡게(맞닿은 곳) ② 오른쪽 선반 위로 비스듬히 드리운 그림자 ③ 선반 앞 모서리 아래 그림자 */
+  .iso > .cs { position: absolute; left: 100%; bottom: 0; width: var(--L); height: var(--T); pointer-events: none;
+    transform-origin: 0 100%; transform: skewX(-26.565deg); filter: blur(1.5px);
+    background: linear-gradient(to right, rgba(0,0,0,.42), rgba(0,0,0,.18) 45%, transparent); }
+  .iso > .ao { position: absolute; inset: 0; pointer-events: none; z-index: 3; border-radius: inherit;
+    background: linear-gradient(to top, rgba(0,0,0,.34), rgba(0,0,0,0) calc(var(--T) * 1.4)),
+                linear-gradient(to right, rgba(0,0,0,.28), rgba(0,0,0,0) 2px); }
+  .board { box-shadow: 0 3px 5px -2px rgba(0,0,0,.35); }
+  .board::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; pointer-events: none;
+    background: linear-gradient(to top, rgba(0,0,0,.28), transparent); }
+
+  /* 마우스 올림 = 책 꺼내기 (12-08 국자 아이디어): 책등이 보이던 책이 앞으로 나오며 돌아 표지가 보이는 입체 상자.
+     앞면 = 표지, 왼쪽 = 책등, 위 = 종이 단면. 케이스(영상·게임)는 얇은 색 책등 */
+  .zoom { perspective: 1100px; }
+  .zoom > .bx { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateY(26deg) rotateX(-8deg) rotateZ(-2deg);
+    transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+  .zoom > .bx > i { position: absolute; display: block; backface-visibility: hidden; }
+  .bx .fr { inset: 0; transform: translateZ(calc(var(--d) / 2)); border-radius: 1px 3px 3px 1px;
+    background: center / cover no-repeat var(--zc, #ddd);
+    box-shadow: inset 5px 0 6px -4px rgba(0,0,0,.35), inset -1px 0 0 rgba(0,0,0,.08); }
+  .bx .lf { top: 0; height: 100%; width: var(--d); left: calc(50% - var(--d) / 2);
+    transform: rotateY(-90deg) translateZ(calc(var(--W) / 2));
+    background: center / 100% 100% no-repeat var(--sc, #888); filter: brightness(.78); overflow: hidden;
+    display: flex; justify-content: center; align-items: center; }
+  .bx .lf span { writing-mode: vertical-rl; white-space: nowrap; overflow: hidden; max-height: 92%; font-size: calc(var(--d) * .5);
+    font-family: "Noto Serif KR", "Apple Myungjo", serif; font-weight: 600; color: var(--si, #fff); }
+  .bx .tp { left: 0; width: 100%; height: var(--d); top: calc(50% - var(--d) / 2);
+    transform: rotateX(90deg) translateZ(calc(var(--H) / 2));
+    background: linear-gradient(to bottom, rgba(0,0,0,.12), rgba(0,0,0,0)), repeating-linear-gradient(0deg, #f4eee2 0 1px, #e3dbca 1px 2px);
+    box-shadow: inset 2px 0 0 var(--sc, #888), inset 0 -1.5px 0 var(--sc, #888); }
+  .bx.case .tp { background: linear-gradient(to bottom, rgba(255,255,255,.12), rgba(0,0,0,.2)), var(--sc, #444); box-shadow: none; }
+  .zoom > .sh { position: absolute; left: 4%; right: -6%; bottom: -14px; height: 22px; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(0,0,0,.5), transparent); filter: blur(3px); }
+
+  /* 평면 + 그림자 (12-08 국자 선택: 꽂힌 모양은 정면 책등, 입체는 꺼낼 때만). ?iso=1 이면 입체 선반 시안
+     빛은 왼쪽 위: ① 앞면 아래·왼쪽 가장자리 어둡게 ② 오른쪽 뒤 벽에 옅은 그림자 ③ 선반 모서리 + 그 아래 그림자 */
+  .soft { isolation: isolate; }
+  .soft > .ao { position: absolute; inset: 0; pointer-events: none; z-index: 3; border-radius: inherit;
+    background: linear-gradient(to top, rgba(0,0,0,.3), rgba(0,0,0,0) var(--aoh, 12px)),
+                linear-gradient(to right, rgba(0,0,0,.24), rgba(0,0,0,0) 2px); }
+  .board-flat { position: relative; border-bottom: 3px solid var(--board-edge) !important; box-shadow: 0 3px 5px -2px rgba(0,0,0,.35); }
 </style>
 </head>
 <body>
@@ -194,6 +266,10 @@ let BOOKS = [], STACKS = {};
 const MM = 0.68;          // 1mm = 0.68px (225mm 책 ≈ 153px)
 const MIN_W = 8;          // 너무 얇은 책도 손가락으로 집히게
 const DEF = { tall: 210, thick: 18 };
+const ISO = new URLSearchParams(location.search).get('iso') === '1';   // 꽂힌 모양 입체는 시안으로만 (12-08)
+const TOPF = .11;            // 윗면 높이 = 깊이(표지 가로 ≈ 키 × 0.68) × 0.11
+const COVER_RATIO = .68;
+const topOf = (b, k) => ISO ? (b.tall || DEF.tall) * COVER_RATIO * TOPF * MM * k : 0;
 
 function lum(hex) {
   const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
@@ -229,6 +305,23 @@ function makeBook(b, k) {
     el.style.setProperty('--rule', light ? 'rgba(30,28,24,.28)' : 'rgba(255,255,255,.35)');
     el.innerHTML = `<span class="t" style="font-size:${Math.max(8, Math.min(11, Math.round(w * .58)))}px">${b.title}</span>` +
       (b.author && w >= 11 ? `<span class="a">${b.author.split(/[,·]/)[0].trim()}</span>` : '');
+  }
+  if (ISO) {
+    const T = topOf(b, k);
+    el.classList.add('iso');
+    el.style.setProperty('--T', T.toFixed(1) + 'px'); el.style.setProperty('--S', (T / 2).toFixed(1) + 'px');
+    el.style.setProperty('--cc', b.color || '#888');
+    el.style.setProperty('--L', Math.min(T * 3, (b.tall || DEF.tall) * MM * k * .22).toFixed(1) + 'px');
+    const sd = document.createElement('i'); sd.className = 'sd';
+    if (b.cover) sd.style.backgroundImage = `url("${b.cover}")`;
+    const mk = c => Object.assign(document.createElement('i'), { className: c });
+    el.prepend(mk('cs'), mk('tp'), sd);
+    el.appendChild(mk('ao'));
+  }
+  if (!ISO) {
+    el.classList.add('soft');
+    el.style.setProperty('--aoh', (14 * k).toFixed(1) + 'px');
+    el.appendChild(Object.assign(document.createElement('i'), { className: 'ao' }));
   }
   el.addEventListener('mouseenter', () => zoomIn(el, bookZoom(b)));
   el.addEventListener('mouseleave', zoomOut);
@@ -275,8 +368,10 @@ function renderYear() {
   if (!list.length) return;
   // 폭: 한 줄에 다 들어가게 / 높이: 임베드 높이 안에서 가장 큰 책이 꽉 차게 (최대 1.8배)
   const need = list.reduce((s, b) => s + Math.max(MIN_W, (b.thick || DEF.thick) * MM), 0);
-  const kW = (box.clientWidth - 24 - 2 * (list.length - 1) - 2) / need;
-  const tallest = Math.max(...list.map(b => (b.tall || DEF.tall) * MM));
+  // 입체: 위로 윗면(T), 오른쪽으로 마지막 책 옆면(T/2)만큼 자리가 더 든다 (k=1 기준 값에 k를 곱해 비례)
+  const iso1 = b => topOf(b, 1);
+  const kW = (box.clientWidth - 24 - 2 * (list.length - 1) - 2) / (need + Math.max(0, ...list.map(iso1)) / 2);
+  const tallest = Math.max(...list.map(b => (b.tall || DEF.tall) * MM + iso1(b)));
   // 선반 밖 높이 = 머리줄·제목·통계 두 줄·출처·여백 (main이 화면 높이로 늘어나 있으므로 하나씩 더한다)
   const outer = el => { const c = getComputedStyle(el); if (c.display === 'none') return 0; return el.offsetHeight + parseFloat(c.marginTop) + parseFloat(c.marginBottom); };
   const mcs = getComputedStyle(document.querySelector('main'));
@@ -285,9 +380,17 @@ function renderYear() {
   const kH = (innerHeight - other - (WIDGET ? 3 : 14)) / tallest;
   const k = Math.max(.3, Math.min(kW, kH, 2.4));
   for (const b of list) shelf.appendChild(makeBook(b, k));
+  boardUp(shelf, Math.max(...list.map(b => topOf(b, k))));
   markReady();
 }
 
+// 선반 판 윗면: 가장 깊은 책보다 조금 더 깊게
+function boardUp(el, T) {
+  if (!ISO) { el.classList.add('board-flat'); return; }
+  if (!T) return;
+  el.classList.add('board');
+  el.style.setProperty('--BT', (T * 1.25).toFixed(1) + 'px'); el.style.setProperty('--BS', (T * .625).toFixed(1) + 'px');
+}
 // 연간 통계 한 줄: 가장 많이 읽은 달 · 많이 읽은 분류 · 💎 인생작 · 스택 (해당 없는 항목은 뺀다)
 function yearStats(list) {
   const done = list.filter(b => b.done), parts = [];
@@ -338,6 +441,7 @@ function renderAll() {
       row.appendChild(el);
     }
   }
+  document.querySelectorAll('.shelf.row').forEach(r => boardUp(r, topOf(DEF, 1)));
   const all = Object.values(years).flat();
   const ys = Object.keys(years).sort();
   const tot = document.createElement('div');
@@ -381,7 +485,13 @@ function zoomIn(el, z) {
   const r = el.getBoundingClientRect();
   const ZW = Math.round(Math.max(100, Math.min(170, (innerHeight - 16) / 1.5))), ZH = Math.round(ZW * 1.5);
   const sticker = (z.feel || '').match(/\p{Extended_Pictographic}/u);
-  zoom.innerHTML = `<div class="cv" style="--zc:${zEsc(z.color || '#ddd')}${z.img ? `;background-image:url('${zEsc(z.img)}')` : ''}"></div>`
+  // 입체 상자: 두께 d = 표지 폭 × (두께 / 표지 가로). 책등 그림이 없으면 색 + 세로 제목
+  const ZWp = Math.round(Math.max(100, Math.min(170, (innerHeight - 16) / 1.5)));
+  const d = Math.max(5, Math.min(ZWp * .4, ZWp * (z.depth || .12)));
+  const spineIn = z.spine ? '' : `<span style="--si:${z.spineInk || '#fff'}">${zEsc(z.spineText || '')}</span>`;
+  zoom.innerHTML = `<div class="sh"></div><div class="bx${z.kind === 'case' ? ' case' : ''}" style="--d:${d}px;--W:${ZWp}px;--H:${Math.round(ZWp * 1.5)}px;--zc:${zEsc(z.color || '#ddd')};--sc:${zEsc(z.spineColor || z.color || '#888')}">`
+    + `<i class="tp"></i><i class="lf"${z.spine ? ` style="background-image:url('${zEsc(z.spine)}')"` : ''}>${spineIn}</i>`
+    + `<i class="fr"${z.img ? ` style="background-image:url('${zEsc(z.img)}')"` : ''}></i></div>`
     + `<div class="note">${sticker ? `<span class="sticker">${sticker[0]}</span>` : ''}<b>${zEsc(z.title)}</b>`
     + `${z.sub ? `<div>${zEsc(z.sub)}</div>` : ''}${z.stars ? `<div class="st">${zEsc(z.stars)}</div>` : ''}${z.when ? `<div class="s">${zEsc(z.when)}</div>` : ''}`
     + `${z.review ? `<div class="rv">${zEsc(z.review)}</div>` : ''}</div>`;
@@ -391,12 +501,15 @@ function zoomIn(el, z) {
   zoom.classList.add('on');
   const noteOver = Math.max(0, zoom.querySelector('.note').offsetWidth - ZW - 16);
   const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-  const left = Math.max(6 + noteOver, Math.min(cx - ZW / 2, innerWidth - ZW - 50)), top = Math.max(6, Math.min(cy - ZH / 2, innerHeight - ZH - 8));
+  const left = Math.max(6 + noteOver + ZW * .14, Math.min(cx - ZW / 2, innerWidth - ZW - 50)), top = Math.max(6, Math.min(cy - ZH / 2, innerHeight - ZH - 8));
   Object.assign(zoom.style, { left: left + 'px', top: top + 'px',
     transform: `translate(${cx - (left + ZW / 2)}px, ${cy - (top + ZH / 2)}px) scale(${Math.min(1, r.height / ZH)})` });
   zoom.classList.add('on');
+  // 처음엔 책등이 정면(꽂혀 있던 모습) → 앞으로 나오며 돌아 표지가 보임
+  const bx = zoom.querySelector('.bx');
+  bx.style.transition = 'none'; bx.style.transform = 'rotateY(90deg)';
   zoom.offsetWidth;
-  zoom.style.transition = '';
+  zoom.style.transition = ''; bx.style.transition = ''; bx.style.transform = '';
   Object.assign(zoom.style, { opacity: 1, transform: 'none' });
 }
 function zoomOut() { clearTimeout(zoomTimer); zoomTimer = setTimeout(() => zoom.classList.remove('on'), 60); }
@@ -405,7 +518,10 @@ addEventListener('scroll', () => zoom.classList.remove('on'), true);
 function bookZoom(b) {
   const when = b.done ? (b.start && b.start !== b.done ? `${longDate(b.start)} – ${shortDate(b.start, b.done)}` : longDate(b.done))
     : b.start ? `${longDate(b.start)} ~ 읽는 중` : '읽는 중';
-  return { img: b.cover, color: b.color, title: b.title, sub: (b.author || '').split(/[,·]/)[0].trim(), stars: b.stars, when, review: b.review, feel: b.feel };
+  const light = b.color && lum(b.color) > .6;
+  return { img: b.cover, color: b.color, title: b.title, sub: (b.author || '').split(/[,·]/)[0].trim(), stars: b.stars, when, review: b.review, feel: b.feel,
+    spine: b.spine, spineColor: b.color, spineText: b.title, spineInk: light ? 'rgba(30,28,24,.85)' : 'rgba(255,255,255,.9)',
+    depth: (b.thick || DEF.thick) / ((b.tall || DEF.tall) * COVER_RATIO) };
 }
 function show(b, el) {
   const im = pop.querySelector('img'); im.removeAttribute('src'); if (b.cover) im.src = b.cover;
