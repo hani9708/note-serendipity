@@ -449,7 +449,7 @@ function render() {
   document.getElementById('name').textContent = SCOPE === 'all' ? '감상 현황 · 누적' : '감상 현황';
   const list = SCOPE === 'all' ? ITEMS : ITEMS.filter(e => e.d.startsWith(NOW_Y) || e.r);
   const ys = [...new Set(list.map(e => e.d.slice(0, 4)))].sort();
-  const yt = SCOPE === 'all' && ys.length ? `${ys[0]}–${ys[ys.length - 1]}` : NOW_Y;
+  const yt = (WIDGET && QS.get('title')) || (SCOPE === 'all' && ys.length ? `${ys[0]}–${ys[ys.length - 1]}` : NOW_Y);
   if (WIDGET) document.getElementById('title').innerHTML = `<span>${esc(yt)}</span><span class="wst">${list.length ? stats(list) : ''}</span>`;
   else document.getElementById('title').textContent = yt;
   const box = document.getElementById('box');
