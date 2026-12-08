@@ -240,9 +240,15 @@
      빛은 왼쪽 위: ① 앞면 아래·왼쪽 가장자리 어둡게 ② 오른쪽 뒤 벽에 옅은 그림자 ③ 선반 모서리 + 그 아래 그림자 */
   .soft { isolation: isolate; }
   .soft > .ao { position: absolute; inset: 0; pointer-events: none; z-index: 3; border-radius: inherit;
-    background: linear-gradient(to top, rgba(0,0,0,.3), rgba(0,0,0,0) var(--aoh, 12px)),
+    background: linear-gradient(to top, rgba(0,0,0,.16), rgba(0,0,0,0) var(--aoh, 12px)),
                 linear-gradient(to right, rgba(0,0,0,.24), rgba(0,0,0,0) 2px); }
-  .board-flat { position: relative; border-bottom: 3px solid var(--board-edge) !important; box-shadow: 0 3px 5px -2px rgba(0,0,0,.35); }
+  /* 선반 모서리 아래 그림자: 선반 상자 전체에 box-shadow를 주면 양옆·위로도 번져 「흰 상자」처럼 보임 (12-08 국자: 아래 그라데이션 어색)
+     → 모서리 바로 아래 얇은 띠만, 양끝은 흐리게 사라지게 */
+  .board-flat { position: relative; border-bottom: 3px solid var(--board-edge) !important; }
+  .board-flat::after { content: ''; position: absolute; left: 0; right: 0; bottom: -7px; height: 4px; pointer-events: none;
+    background: linear-gradient(to bottom, rgba(0,0,0,.16), rgba(0,0,0,0));
+    -webkit-mask: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+            mask: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent); }
 </style>
 </head>
 <body>
@@ -320,7 +326,7 @@ function makeBook(b, k) {
   }
   if (!ISO) {
     el.classList.add('soft');
-    el.style.setProperty('--aoh', (14 * k).toFixed(1) + 'px');
+    el.style.setProperty('--aoh', (9 * k).toFixed(1) + 'px');
     el.appendChild(Object.assign(document.createElement('i'), { className: 'ao' }));
   }
   el.addEventListener('mouseenter', () => zoomIn(el, bookZoom(b)));
