@@ -360,7 +360,7 @@ function renderYear() {
   box.innerHTML = '';
   const sec = document.createElement('section');
   sec.innerHTML = WIDGET
-    ? `<div class="wtop"><div class="year">${THIS_YEAR}</div><div class="stats"></div></div><div class="shelf full"></div><div class="stats sub"></div>`
+    ? `<div class="wtop"><div class="year">${esc(QS.get('title') || THIS_YEAR)}</div><div class="stats"></div></div><div class="shelf full"></div><div class="stats sub"></div>`
     : `<div class="year">${THIS_YEAR}</div><div class="shelf full"></div><div class="stats"></div><div class="stats sub"></div>`;
   const shelf = sec.querySelector('.shelf');
   box.appendChild(sec);
