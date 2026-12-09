@@ -149,6 +149,7 @@
   body.widget .today .n span { min-width: 15px; height: 13px; line-height: 13px; margin-left: -3px; padding: 0 3px; border-radius: 7px; }
   body.widget .covers { top: var(--ctop, 15px); bottom: 3px; }
   body.widget .seg.wb { pointer-events: none; }
+  body.widget .seg.wb.behind { opacity: .3; }
   body.widget .covers { z-index: 3; }
   body.widget .bdots { position: absolute; left: 3px; bottom: 4px; display: flex; flex-direction: column; gap: 2px; z-index: 4; }
   body.widget .bdots i { width: 5px; height: 5px; border-radius: 50%; box-shadow: 0 0 0 .5px rgba(0,0,0,.35); }
@@ -287,9 +288,12 @@ function render() {
 </div>
     <div class="week">${WDE.map(w => `<div>${w}</div>`).join('')}</div><div class="grid">`;
   const isCur = i => { const d = new Date(start); d.setDate(start.getDate() + i); return d.getMonth() === m; };
+  POSTERS = WIDGET ? posterDays() : {};
   for (let i = 0; i < N; i++) {
     const d = new Date(start); d.setDate(start.getDate() + i);
-    const key = iso(d), other = d.getMonth() !== m, e = !other && byDay[key];
+    const key = iso(d), other = d.getMonth() !== m;
+    // 위젯: 보는 중 작품은 시작한 날에 포스터 → 기록이 없는 날이라도 칸을 그린다
+    const e = !other && (byDay[key] || (WIDGET && (POSTERS[key] || []).length ? { done: [], notes: [] } : null));
     // 선은 이번 달 칸에만 (레퍼런스처럼 달의 윤곽이 보이게)
     const bb = !other && (i + 7 >= N || !isCur(i + 7));
     const cls = ['day', other ? 'other' : 'cur', bb && 'bb', key === today && 'today',
@@ -297,7 +301,7 @@ function render() {
     let inner = `<div class="n"><span>${pad(d.getDate())}</span></div>`;
     if (e && VIEW !== 'bars') {
       // 위젯 서재 캘린더 (12-09): 영상·게임을 다 본 날엔 포스터가 주인공 → 그날 책(완독·스택 노트)은 책 색 점으로 작게
-      const mDone = e.done.filter(id => !String(id).startsWith('b'));
+      const mDone = WIDGET ? (POSTERS[key] || []) : e.done.filter(id => !String(id).startsWith('b'));
       const shrink = WIDGET && mDone.length > 0;
       const coverIds = shrink ? mDone : e.done;
       if (coverIds.length && VIEW === 'dots') inner += `<div class="covers">${coverIds.slice(0, 3).map(id =>
@@ -487,6 +491,18 @@ function drawHang(grid, start) {
   grid.appendChild(lanes);
 }
 
+// 위젯 포스터 자리 (12-09 국자: 노션처럼 시작 지점에도 포스터): 다 본 작품 = 다 본 날, 보는 중 = 시작한 날
+let POSTERS = {};
+function posterDays() {
+  const out = {};
+  for (const [id, b] of Object.entries(DATA.books)) {
+    if (String(id).startsWith('b')) continue;
+    const d = b.done || (b.reading ? b.start : null);
+    if (d) (out[d] ||= []).push(id);
+  }
+  return out;
+}
+
 // 서재 캘린더 통계 (12-09): 영상·게임(다 본 작품·보는 중) + 책(완독·읽은 날·스택). 0인 항목은 뺀다
 function libStats(y, m) {
   const ms = new Date(y, m, 1), me = new Date(y, m + 1, 0), pre = `${y}-${pad(m + 1)}`;
@@ -510,7 +526,8 @@ function libStats(y, m) {
 function drawWidgetBands(grid, start) {
   const N = ROWS * 7, gStart = toDate(iso(start)), gEnd = addDays(gStart, N - 1);
   const ms = new Date(Math.floor(cur / 12), cur % 12, 1), me = new Date(Math.floor(cur / 12), cur % 12 + 1, 0);
-  const list = periods().filter(p => !String(p.id).startsWith('b') && p.s <= me && p.e >= ms).sort((a, b) => a.s - b.s);
+  // 하루 만에 다 본 작품(영화 등)은 띠 없이 포스터만 (12-09 국자)
+  const list = periods().filter(p => !String(p.id).startsWith('b') && p.s <= me && p.e >= ms && (p.open || +p.s !== +p.e)).sort((a, b) => a.s - b.s);
   if (!list.length) return;
   const n = Math.min(3, lanesFor(list, gStart, N));
   const cw = grid.clientWidth / 7, TOP = 23, PITCH = 5, H = 3;
@@ -526,12 +543,22 @@ function drawWidgetBands(grid, start) {
       const lo = Math.max(+rs, +ms), hi = Math.min(+re, +me);
       if (+p.e < lo || +p.s > hi) continue;
       const a = new Date(Math.max(+p.s, lo)), z = new Date(Math.min(+p.e, hi)), first = +a === +p.s, last = +z === +p.e;
-      const x0 = days(rs, a) * cw + (first ? 3 : 0), x1 = (days(rs, z) + 1) * cw - (last ? 3 : 0);
-      const d = document.createElement('div');
-      d.className = 'seg wb' + (last && p.open ? ' open' : '');
-      const rl = first ? 2 : 0, rr = last ? 2 : 0;
-      d.style.cssText = `background:${bookColor(p.b)};left:${x0}px;width:${Math.max(3, x1 - x0)}px;top:${r * ROWH + TOP + p.lane * PITCH}px;height:${H}px;border-radius:${rl}px ${rr}px ${rr}px ${rl}px`;
-      lanes.appendChild(d);
+      // 노션 감상 캘린더처럼 시작한 날·다 본 날 칸 가운데에서 시작·끝 → 다 본 날 포스터 뒤로 띠가 들어가 「이 띠 = 이 포스터」 (12-09 국자)
+      // 다른 작품 포스터 뒤를 지나는 칸은 흐리게 → 하루씩 끊어서 흐림 여부가 같은 날끼리 묶어 그린다
+      const ends = last && !p.open, i0 = days(rs, a), i1 = days(rs, z);
+      const foreign = i => { const ids = POSTERS[iso(addDays(rs, i))] || []; return ids.some(x => x !== p.id); };
+      for (let i = i0; i <= i1;) {
+        const dim = foreign(i); let j = i;
+        while (j < i1 && foreign(j + 1) === dim) j++;
+        const isS = first && i === i0, isE = j === i1;
+        const x0 = i * cw + (isS ? cw * .5 : 0), x1 = j * cw + (isE && ends ? cw * .5 : cw - (isE && last ? 3 : 0));
+        const d = document.createElement('div');
+        d.className = 'seg wb' + (isE && last && p.open ? ' open' : '') + (dim ? ' behind' : '');
+        const rl = isS ? 2 : 0, rr = isE && last && !ends ? 2 : 0;
+        d.style.cssText = `background:${bookColor(p.b)};left:${x0}px;width:${Math.max(3, x1 - x0)}px;top:${r * ROWH + TOP + p.lane * PITCH}px;height:${H}px;border-radius:${rl}px ${rr}px ${rr}px ${rl}px`;
+        lanes.appendChild(d);
+        i = j + 1;
+      }
     }
   });
   grid.appendChild(lanes);
