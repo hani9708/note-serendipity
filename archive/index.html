@@ -241,7 +241,7 @@
   .row:has(.divider) { margin-bottom: 24px; }
   /* 복제한 책등: 조명만 살짝 (원래 무늬·글씨가 이미 둥근 음영을 가짐) */
   .bx .lf.clone { filter: brightness(.92); background: var(--sc, #888); }
-  .bx .lf.clone .txt { transform: translateX(-1px); }   /* 12-09 국자: 꺼낸 B 케이스 책등 글자를 조금 바깥쪽(왼쪽)으로 — 비스듬히 보일 때 가운데로 맞아 보이게 */
+  .bx .lf.clone .txt { transform: translateX(-1px); }   /* 12-09 국자: 꺼낸 B 케이스 책등 글자를 조금 바깥쪽(왼쪽)으로 — 비스듬히 보일 때 가운데로 맞아 보이게 (얇은 케이스는 JS에서 폭 비율만큼) */
   .note.flip { transform: rotate(2.5deg); }
   .note[style*='--nr'] { transform: rotate(var(--nr)); }
 </style>
@@ -344,8 +344,9 @@ function zoomIn(el, z) {
   const ZWp = Math.round(Math.max(100, Math.min(170, (innerHeight - 16) / 1.5)));
   // 꽂힌 책등을 그대로 복제해 왼쪽 면에 씀 (12-09 국자: 꺼냈을 때 책등이 꽂힌 모습과 다름). 그림 책등은 같은 그림이라 그대로
   const src = el.closest('.B') ? el : null;
-  const d = src ? Math.max(5, Math.min(ZWp * .45, ZWp * 1.5 * src.offsetWidth / src.offsetHeight))
-                : Math.max(5, Math.min(ZWp * .4, ZWp * (z.depth || .12)));
+  // 두께 = 실제 케이스 비율(영화·게임 표지 폭의 10%, 시리즈 박스 16%). 꽂힌 책등은 읽히게 2.5배쯤 두껍게 그려서, 꺼낼 때는 그 비율을 따르지 않고
+  // 책등을 얇은 폭에 맞게 다시 그림 (12-09 국자: 꺼냈을 때 너무 투박, 실제 DVD·PS5·스위치 케이스는 훨씬 얇다)
+  const d = Math.max(5, Math.min(ZWp * .4, ZWp * (z.depth || .12)));
   const spineIn = z.spine ? '' : `<span style="--si:${z.spineInk || '#fff'}">${zEsc(z.spineText || '')}</span>`;
   zoom.innerHTML = `<div class="sh"></div><div class="bx${z.kind === 'case' ? ' case' : ''}" style="--d:${d}px;--W:${ZWp}px;--H:${Math.round(ZWp * 1.5)}px;--zc:${zEsc(z.color || '#ddd')};--sc:${zEsc(z.spineColor || z.color || '#888')}">`
     + `<i class="tp"></i><i class="lf"${z.spine ? ` style="background-image:url('${zEsc(z.spine)}')"` : ''}>${spineIn}</i>`
@@ -358,7 +359,20 @@ function zoomIn(el, z) {
     const c = src.cloneNode(true);
     c.querySelectorAll('.ao, .cs, .tp, .sd').forEach(x => x.remove());
     c.classList.remove('reading', 'lift', 'soft', 'iso');
-    Object.assign(c.style, { position: 'absolute', left: '50%', top: '0', margin: '0', width: src.offsetWidth + 'px', height: src.offsetHeight + 'px',
+    const wc = Math.min(src.offsetWidth, d / s), f = wc / src.offsetWidth;   // 얇아진 책등 폭(꽂힌 단위)과 줄어든 비율
+    const sp = c.querySelector('.txt span');
+    if (sp && f < 1) {   // 글자는 가로로 누르지 않고 크기를 줄여 폭 안에 (눌러 끼우면 12-09처럼 찌그러져 보임)
+      const fs = parseFloat(getComputedStyle(src.querySelector('.txt span')).fontSize);
+      sp.style.fontSize = Math.min(fs, wc * .62).toFixed(2) + 'px';
+      c.querySelector('.txt').style.transform = `translateX(${(-1 * f).toFixed(2)}px)`;
+    }
+    const lg = c.querySelector('.logo');
+    if (lg && f < 1) {   // 로고도 같은 방식: 돌린 로고의 가로(= --lh)가 새 폭 안에 들어가게 비율 그대로 줄임
+      const lh = parseFloat(lg.style.getPropertyValue('--lh')), lw = parseFloat(lg.style.getPropertyValue('--lw'));
+      const g = Math.min(1, (wc - 2.5) / lh);
+      lg.style.setProperty('--lh', (lh * g).toFixed(2) + 'px'); lg.style.setProperty('--lw', (lw * g).toFixed(2) + 'px');
+    }
+    Object.assign(c.style, { position: 'absolute', left: '50%', top: '0', margin: '0', width: wc + 'px', height: src.offsetHeight + 'px',
       transform: `translateX(-50%) scale(${s})`, transformOrigin: '50% 0', opacity: '1', transition: 'none', boxShadow: 'none' });
     const host = src.closest('.B');   // 감상 현황 B: .B 아래 규칙을 쓰므로 같은 이름의 감싸개 + 크기 변수(--k)
     let box = c;
