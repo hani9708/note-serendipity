@@ -180,8 +180,8 @@
 
   /* 마우스 올림 = 책 꺼내기 (12-08 국자 아이디어): 책등이 보이던 책이 앞으로 나오며 돌아 표지가 보이는 입체 상자.
      앞면 = 표지, 왼쪽 = 책등, 위 = 종이 단면. 케이스(영상·게임)는 얇은 색 책등 */
-  .zoom { perspective: 1100px; }
-  .zoom > .bx { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateY(26deg) rotateX(-8deg) rotateZ(-2deg);
+  .zoom { perspective: 1100px; }   /* 12-09 앞으로 숙임 -8°→-3°: 책등 글자가 시계 방향으로 기울어 책등 면과 안 맞아 보였음 (국자). 원근 3000px도 해 봤으나 책등이 얇아져 구의 증명이 더 이상해짐 → 1100 유지 */
+  .zoom > .bx { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateY(26deg) rotateX(-3deg) rotateZ(-2deg);
     transition: transform .5s cubic-bezier(.2,.8,.2,1); }
   .zoom > .bx > i { position: absolute; display: block; backface-visibility: hidden; }
   .bx .fr { inset: 0; transform: translateZ(calc(var(--d) / 2)); border-radius: 1px 3px 3px 1px;
@@ -191,7 +191,8 @@
     transform: rotateY(-90deg) translateZ(calc(var(--W) / 2));
     background: center / 100% 100% no-repeat var(--sc, #888); filter: brightness(.78); overflow: hidden;
     display: flex; justify-content: center; align-items: center; }
-  .bx .lf span { writing-mode: vertical-rl; white-space: nowrap; overflow: hidden; max-height: 92%; font-size: calc(var(--d) * .5);
+  .bx .lf > span {   /* > : 복제한 책등 안의 글자(span)는 건드리지 않게 (12-09 과호흡 책등 글자가 크게·흰색으로 나옴) */
+   writing-mode: vertical-rl; white-space: nowrap; overflow: hidden; max-height: 92%; font-size: calc(var(--d) * .5);
     font-family: "Noto Serif KR", "Apple Myungjo", serif; font-weight: 600; color: var(--si, #fff); }
   .bx .tp { left: 0; width: 100%; height: var(--d); top: calc(50% - var(--d) / 2);
     transform: rotateX(90deg) translateZ(calc(var(--H) / 2));
@@ -240,6 +241,7 @@
   .row:has(.divider) { margin-bottom: 24px; }
   /* 복제한 책등: 조명만 살짝 (원래 무늬·글씨가 이미 둥근 음영을 가짐) */
   .bx .lf.clone { filter: brightness(.92); background: var(--sc, #888); }
+  .bx .lf.clone .txt { transform: translateX(-1px); }   /* 12-09 국자: 꺼낸 B 케이스 책등 글자를 조금 바깥쪽(왼쪽)으로 — 비스듬히 보일 때 가운데로 맞아 보이게 */
   .note.flip { transform: rotate(2.5deg); }
   .note[style*='--nr'] { transform: rotate(var(--nr)); }
 </style>
