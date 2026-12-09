@@ -147,10 +147,14 @@
   body.widget .day { padding: 2px 3px; }
   body.widget .n { font-size: 9.5px; line-height: 13px; }
   body.widget .today .n span { min-width: 15px; height: 13px; line-height: 13px; margin-left: -3px; padding: 0 3px; border-radius: 7px; }
-  body.widget .covers { top: 15px; bottom: 3px; }
+  body.widget .covers { top: var(--ctop, 15px); bottom: 3px; }
+  body.widget .seg.wb { pointer-events: none; }
+  body.widget .covers { z-index: 3; }
+  body.widget .bdots { position: absolute; left: 3px; bottom: 4px; display: flex; flex-direction: column; gap: 2px; z-index: 4; }
+  body.widget .bdots i { width: 5px; height: 5px; border-radius: 50%; box-shadow: 0 0 0 .5px rgba(0,0,0,.35); }
   body.widget .covers img { border-radius: 2px; box-shadow: 0 0 0 .5px rgba(0,0,0,.1), 0 2px 4px rgba(0,0,0,.25); }
   body.widget .minis { left: 2px; bottom: 2px; gap: 2px; }
-  body.widget .mini { width: 10px; height: 15px; border-radius: 1px; }
+  body.widget .mini { width: 14px; height: 21px; border-radius: 1.5px; }
   body.widget .mini i, body.widget .more { display: none; }
   body.widget .stats { margin-top: 5px; font-size: 10.5px; }
   :root[data-bg="clear"] { --text: #fff; --muted: rgba(255,255,255,.72); --faint: rgba(255,255,255,.35); --line: rgba(255,255,255,.14);
@@ -292,9 +296,16 @@ function render() {
       e && (VIEW === 'dots' || (VIEW === 'both' && e.notes.length)) && 'has'].filter(Boolean).join(' ');
     let inner = `<div class="n"><span>${pad(d.getDate())}</span></div>`;
     if (e && VIEW !== 'bars') {
-      if (e.done.length && VIEW === 'dots') inner += `<div class="covers">${e.done.slice(0, 3).map(id =>
+      // 위젯 서재 캘린더 (12-09): 영상·게임을 다 본 날엔 포스터가 주인공 → 그날 책(완독·스택 노트)은 책 색 점으로 작게
+      const mDone = e.done.filter(id => !String(id).startsWith('b'));
+      const shrink = WIDGET && mDone.length > 0;
+      const coverIds = shrink ? mDone : e.done;
+      if (coverIds.length && VIEW === 'dots') inner += `<div class="covers">${coverIds.slice(0, 3).map(id =>
         `<img src="${esc(DATA.books[id].cover)}" alt="" ${WIDGET ? '' : 'loading="lazy"'} data-id="${esc(id)}">`).join('')}</div>`;
-      if (e.notes.length) {
+      if (shrink) {
+        const bids = [...new Set([...e.done.filter(id => String(id).startsWith('b')), ...e.notes.map(x => x.b)])];
+        if (bids.length) inner += `<div class="bdots">${bids.slice(0, 3).map(id => `<i style="background:${bookColor(DATA.books[id])}"></i>`).join('')}</div>`;
+      } else if (e.notes.length) {
         // 스택 노트를 쓴 날: 그 책 표지를 작게 (같은 책 노트가 여럿이면 숫자)
         const per = {}; for (const x of e.notes) per[x.b] = (per[x.b] || 0) + 1;
         const ids = Object.keys(per), show = ids.slice(0, 3);
@@ -305,13 +316,14 @@ function render() {
     }
     html += `<div class="${cls}" data-d="${key}">${inner}</div>`;
   }
-  html += `</div><p class="stats">${VIEW === 'dots' ? stats(y, m) : barStats(y, m)}</p>`;
+  html += `</div><p class="stats">${WIDGET && QS.get('with') === 'books' ? libStats(y, m) : VIEW === 'dots' ? stats(y, m) : barStats(y, m)}</p>`;
   const box = document.getElementById('cal');
   box.innerHTML = html;
   fitHeight(box);
   const grid = box.querySelector('.grid');
   if (VIEW === 'bars') drawBars(grid, start);
   if (VIEW === 'both') drawHang(grid, start);
+  if (WIDGET && QS.get('bands') !== '0') drawWidgetBands(grid, start);
   if (WIDGET) markReady();
   box.querySelectorAll('.covers img').forEach(img => {
     const id = img.dataset.id, b = DATA.books[id];
@@ -332,7 +344,10 @@ function render() {
 // 칸 높이: 임베드 높이 안에 들어오게 (칸 폭의 1.12배까지). 띠·표지가 많아 모자라면 그달만 길어진다
 function fitHeight(box) {
   const grid = box.querySelector('.grid'), g = grid.getBoundingClientRect();
-  const foot = document.documentElement.scrollHeight - (g.bottom + scrollY);
+  // 위젯: 문서 높이가 화면 높이로 잡혀 있어 아래 여백을 실제 통계 줄 + 아래 안쪽 여백으로 계산 (12-09)
+  const stEl = box.querySelector('.stats'), cs = stEl && getComputedStyle(stEl);
+  const foot = WIDGET && stEl ? stEl.offsetHeight + parseFloat(cs.marginTop) + parseFloat(getComputedStyle(document.querySelector('main')).paddingBottom)
+    : document.documentElement.scrollHeight - (g.bottom + scrollY);
   const avail = innerHeight - (g.top + scrollY) - foot - 2;
   ROWH = WIDGET ? Math.floor(avail / ROWS) : Math.round(clamp(avail / ROWS, 88, grid.clientWidth / 7 * 1.12));
   grid.querySelectorAll('.day').forEach(d => { d.style.aspectRatio = 'auto'; d.style.height = ROWH + 'px'; });
@@ -468,6 +483,56 @@ function drawHang(grid, start) {
     img.style.cssText = `left:${c * cw + (cw - PW) / 2 + (nth - 1) * PW * .5}px;top:${r * rowH + TOP + p.lane * PITCH + H / 2 - LIFT}px;width:${PW}px;height:${PH}px;z-index:${2 + nth}`;
     img.addEventListener('mouseenter', () => zoomIn(img, p.b));
     lanes.appendChild(img);
+  });
+  grid.appendChild(lanes);
+}
+
+// 서재 캘린더 통계 (12-09): 영상·게임(다 본 작품·보는 중) + 책(완독·읽은 날·스택). 0인 항목은 뺀다
+function libStats(y, m) {
+  const ms = new Date(y, m, 1), me = new Date(y, m + 1, 0), pre = `${y}-${pad(m + 1)}`;
+  const media = periods().filter(p => !String(p.id).startsWith('b') && p.s <= me && p.e >= ms);
+  const fin = media.filter(p => !p.open && p.e <= me).length, watching = media.filter(p => p.open).length;
+  const ds = Object.keys(byDay).filter(d => d.startsWith(pre));
+  const bookDone = ds.reduce((n, d) => n + byDay[d].done.filter(id => String(id).startsWith('b')).length, 0);
+  const notes = ds.flatMap(d => byDay[d].notes), stacks = notes.filter(x => x.k !== 'x').length;
+  const readDays = ds.filter(d => byDay[d].notes.length).length;
+  const parts = [`${m + 1}월`];
+  if (fin) parts.push(`다 본 작품 ${fin}편`);
+  if (watching) parts.push(`보는 중 ${watching}편`);
+  if (bookDone) parts.push(`완독 ${bookDone}권`);
+  if (readDays) parts.push(`읽은 날 ${readDays}일`);
+  if (stacks) parts.push(`스택 ${stacks}개`);
+  return parts.length > 1 ? parts.join(' · ') : `${m + 1}월 · 기록 없음`;
+}
+
+// ── 기기 위젯: 영상·게임만 본 기간 띠 (12-09, 국자 요청). 날짜 아래 얇게, 포스터·표지는 그 아래 ──────
+// 책(id가 b로 시작)은 여러 권을 몇 달씩 겹쳐 읽어서 띠를 그리지 않는다 (독서 캘린더 12-01 결정과 같음)
+function drawWidgetBands(grid, start) {
+  const N = ROWS * 7, gStart = toDate(iso(start)), gEnd = addDays(gStart, N - 1);
+  const ms = new Date(Math.floor(cur / 12), cur % 12, 1), me = new Date(Math.floor(cur / 12), cur % 12 + 1, 0);
+  const list = periods().filter(p => !String(p.id).startsWith('b') && p.s <= me && p.e >= ms).sort((a, b) => a.s - b.s);
+  if (!list.length) return;
+  const n = Math.min(3, lanesFor(list, gStart, N));
+  const cw = grid.clientWidth / 7, TOP = 23, PITCH = 5, H = 3;
+  // 노션 감상 캘린더처럼 포스터가 띠에 걸쳐 매달림 (띠 위로 조금 솟게)
+  grid.style.setProperty('--ctop', (TOP - 4) + 'px');
+  const lanes = document.createElement('div'); lanes.className = 'lanes';
+  list.forEach(p => {
+    if (p.lane >= 3) return;
+    for (let r = 0; r < ROWS; r++) {
+      const rs = addDays(gStart, 7 * r), re = addDays(rs, 6);
+      if (p.e < rs || p.s > re) continue;
+      // 이번 달 칸 안에서만 (앞뒤 달 흐린 칸엔 안 그림)
+      const lo = Math.max(+rs, +ms), hi = Math.min(+re, +me);
+      if (+p.e < lo || +p.s > hi) continue;
+      const a = new Date(Math.max(+p.s, lo)), z = new Date(Math.min(+p.e, hi)), first = +a === +p.s, last = +z === +p.e;
+      const x0 = days(rs, a) * cw + (first ? 3 : 0), x1 = (days(rs, z) + 1) * cw - (last ? 3 : 0);
+      const d = document.createElement('div');
+      d.className = 'seg wb' + (last && p.open ? ' open' : '');
+      const rl = first ? 2 : 0, rr = last ? 2 : 0;
+      d.style.cssText = `background:${bookColor(p.b)};left:${x0}px;width:${Math.max(3, x1 - x0)}px;top:${r * ROWH + TOP + p.lane * PITCH}px;height:${H}px;border-radius:${rl}px ${rr}px ${rr}px ${rl}px`;
+      lanes.appendChild(d);
+    }
   });
   grid.appendChild(lanes);
 }
