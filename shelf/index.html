@@ -79,8 +79,8 @@
   .book.plain::before {
     content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
     background:
-      linear-gradient(to bottom, transparent 5px, var(--rule) 5px, var(--rule) 6px, transparent 6px,
-                      transparent calc(100% - 6px), var(--rule) calc(100% - 6px), var(--rule) calc(100% - 5px), transparent calc(100% - 5px)),
+      linear-gradient(to bottom, transparent var(--r1, 5px), var(--rule) var(--r1, 5px), var(--rule) var(--r2, 6px), transparent var(--r2, 6px),
+                      transparent calc(100% - var(--r2, 6px)), var(--rule) calc(100% - var(--r2, 6px)), var(--rule) calc(100% - var(--r1, 5px)), transparent calc(100% - var(--r1, 5px))),
       linear-gradient(90deg, rgba(0,0,0,.16) 0%, rgba(255,255,255,.14) 22%, rgba(255,255,255,0) 50%, rgba(0,0,0,.05) 78%, rgba(0,0,0,.2) 100%);
   }
   .book.plain .t, .book.plain .a {
@@ -329,6 +329,11 @@ if (WIDGET) {
 const yearOf = b => b.done ? b.done.slice(0, 4) : (b.status === '읽는 중' ? THIS_YEAR : null);
 const order = (a, b) => (a.done ? 0 : 1) - (b.done ? 0 : 1) || (a.done || a.start || '').localeCompare(b.done || b.start || '');
 
+// 책등 그림 없는 책의 위젯용 글씨 (책등 그림이 있는 책들처럼 제목이 폭의 절반쯤)
+function plainSize(w) {
+  return { t: +Math.max(4, Math.min(11, w * .46)).toFixed(1), a: w >= 7 ? +Math.max(3.5, w * .3).toFixed(1) : 0,
+           gap: +(w * .59).toFixed(1), top: +(w * .81).toFixed(1), bot: +(w * .66).toFixed(1), r1: +(w * .37).toFixed(1), r2: +(w * .37 + Math.max(.6, w * .074)).toFixed(2) };
+}
 function makeBook(b, k) {
   const el = document.createElement('div');
   el.className = 'book' + (b.spine ? '' : ' plain') + (b.done ? '' : ' reading');
@@ -340,8 +345,11 @@ function makeBook(b, k) {
     el.style.setProperty('--c', b.color);
     el.style.setProperty('--ink', light ? 'rgba(30,28,24,.82)' : 'rgba(255,255,255,.9)');
     el.style.setProperty('--rule', light ? 'rgba(30,28,24,.28)' : 'rgba(255,255,255,.35)');
-    el.innerHTML = `<span class="t" style="font-size:${Math.max(8, Math.min(11, Math.round(w * .58)))}px">${b.title}</span>` +
-      (b.author && w >= 11 ? `<span class="a">${b.author.split(/[,·]/)[0].trim()}</span>` : '');
+    // 12-09 국자: 위젯에서 책등 그림 없는 책(구의 증명) 제목이 너무 큼 → 위젯에선 글씨·여백을 책등 폭에 비례 (8px 하한 없앰), 저자도 작게
+    const P = WIDGET ? plainSize(w) : null;
+    el.innerHTML = `<span class="t" style="font-size:${P ? P.t : Math.max(8, Math.min(11, Math.round(w * .58)))}px">${b.title}</span>` +
+      (b.author && (P ? P.a : w >= 11) ? `<span class="a"${P ? ` style="font-size:${P.a}px;margin-top:${P.gap}px"` : ''}>${b.author.split(/[,·]/)[0].trim()}</span>` : '');
+    if (P) { el.style.padding = `${P.top}px 0 ${P.bot}px`; el.style.setProperty('--r1', P.r1 + 'px'); el.style.setProperty('--r2', P.r2 + 'px'); }   // 12-09 국자: 띠와 글자 간격을 노션 책장 비율대로
   }
   if (ISO) {
     const T = topOf(b, k);
