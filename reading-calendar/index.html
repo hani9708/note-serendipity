@@ -150,7 +150,7 @@
   body.widget .covers { top: 15px; bottom: 3px; }
   body.widget .covers img { border-radius: 2px; box-shadow: 0 0 0 .5px rgba(0,0,0,.1), 0 2px 4px rgba(0,0,0,.25); }
   body.widget .minis { left: 2px; bottom: 2px; gap: 2px; }
-  body.widget .mini { width: 10px; height: 15px; border-radius: 1px; }
+  body.widget .mini { width: 14px; height: 21px; border-radius: 1.5px; }
   body.widget .mini i, body.widget .more { display: none; }
   body.widget .stats { margin-top: 5px; font-size: 10.5px; }
   :root[data-bg="clear"] { --text: #fff; --muted: rgba(255,255,255,.72); --faint: rgba(255,255,255,.35); --line: rgba(255,255,255,.14);
@@ -330,7 +330,10 @@ function render() {
 // 칸 높이: 임베드 높이 안에 들어오게 (칸 폭의 1.12배까지). 띠·표지가 많아 모자라면 그달만 길어진다
 function fitHeight(box) {
   const grid = box.querySelector('.grid'), g = grid.getBoundingClientRect();
-  const foot = document.documentElement.scrollHeight - (g.bottom + scrollY);
+  // 위젯: 문서 높이가 화면 높이로 잡혀 있어 아래 여백을 실제 통계 줄 + 아래 안쪽 여백으로 계산 (12-09)
+  const stEl = box.querySelector('.stats'), cs = stEl && getComputedStyle(stEl);
+  const foot = WIDGET && stEl ? stEl.offsetHeight + parseFloat(cs.marginTop) + parseFloat(getComputedStyle(document.querySelector('main')).paddingBottom)
+    : document.documentElement.scrollHeight - (g.bottom + scrollY);
   const avail = innerHeight - (g.top + scrollY) - foot - 2;
   ROWH = WIDGET ? Math.floor(avail / ROWS) : Math.round(clamp(avail / ROWS, 88, grid.clientWidth / 7 * 1.12));
   grid.querySelectorAll('.day').forEach(d => { d.style.aspectRatio = 'auto'; d.style.height = ROWH + 'px'; });
