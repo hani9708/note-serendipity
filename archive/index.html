@@ -103,16 +103,19 @@
   .zoom.on { display: block; }
   .zoom > .cv { width: 100%; height: 100%; border-radius: 4px; background: center/cover no-repeat var(--zc, #ddd);
     box-shadow: 0 2px 6px rgba(0,0,0,.12), 0 14px 34px rgba(0,0,0,.28); }
-  .note { position: absolute; bottom: 12px; min-width: 62%; max-width: 250px; white-space: nowrap; transform: rotate(-3deg);
-    background: #fbf7ef; color: #2b2925; padding: 11px 13px 10px; border-radius: 2px; font-size: 12px; line-height: 1.5;
+  .note { position: absolute; bottom: 12px; width: 160px; white-space: normal; word-break: keep-all; transform: rotate(-3deg);
+    background: var(--paper, #fbf7ef); color: #2b2925; padding: 11px 13px 10px; border-radius: 2px; font-size: 12px; line-height: 1.5;
     box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 4px 12px rgba(0,0,0,.16); }
-  .note::before { content: ''; position: absolute; top: -9px; left: 16px; width: 50px; height: 17px;
-    background: var(--tape, rgba(214, 196, 158, .62)); transform: rotate(-5deg); }
+  .note::before { content: ''; position: absolute; top: -9px; left: var(--tl, 16px); width: var(--tw, 50px); height: 17px;
+    background: var(--tape, rgba(214, 196, 158, .62)); transform: rotate(var(--tr, -5deg)); }
   .note b { display: block; font-size: 13px; font-weight: 700; line-height: 1.35; margin-bottom: 2px; }
   .note .s { color: #6f6a60; }
   .note .rv { width: 0; min-width: 100%; white-space: normal; margin-top: 4px; color: #6f6a60; font-size: 11.5px; line-height: 1.45;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .note .st { color: #b07d1f; letter-spacing: .02em; }
+  .note .st { color: var(--ink, #6f6a60); }
+  /* 별점 스티커 (12-09 텀블벅 레퍼런스: 메모지 바깥쪽 가장자리에 책 색 별을 흩어 붙임) */
+  .note .star { position: absolute; width: 17px; height: 17px; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.22)); }
+  .note .star svg { display: block; width: 100%; height: 100%; overflow: visible; }
   .note .sticker { position: absolute; top: -14px; right: -10px; font-size: 22px; transform: rotate(12deg); filter: drop-shadow(0 1px 1px rgba(0,0,0,.2)); }
   /* ── 기기 위젯 모양 (?widget=medium|large, &bg=clear|light|dark, &style=A|B) 2026-12-06 ──
      맥 device-widgets/capture.py가 위젯 크기로 찍는다. clear = 투명·틴티드 홈 화면용 (배경 투명, 글자·선반 흰색, 포스터 원래 색) */
@@ -238,6 +241,7 @@
   /* 복제한 책등: 조명만 살짝 (원래 무늬·글씨가 이미 둥근 음영을 가짐) */
   .bx .lf.clone { filter: brightness(.92); background: var(--sc, #888); }
   .note.flip { transform: rotate(2.5deg); }
+  .note[style*='--nr'] { transform: rotate(var(--nr)); }
 </style>
 </head>
 <body>
@@ -301,7 +305,18 @@ const shortDate = (from, s) => from && from.slice(0, 4) === s.slice(0, 4) ? `${+
 let zoomTimer;
 // z = { img, color, title, sub, stars, when, review, feel }
 // 메모지 테이프 색 = 책·작품 대표색을 마스킹테이프처럼 옅고 반투명하게 (12-09 국자 요청)
-function tapeColor(hex) {
+// 별점 줄 「★★★☆ 3.5 · 괜찮음 · 스토리가 끌어올림」 → 별 개수(★ 1, ☆ 0.5)와 뒷말(숫자 뺀 판정·이유)
+function starCount(t) { const m = /^[★☆]+/.exec(t || ''); return m ? [...m[0]].reduce((a, c) => a + (c === '★' ? 1 : .5), 0) : 0; }
+function starWords(t) { return (t || '').replace(/^[★☆\s]+/, '').replace(/^\d+(\.\d+)?\s*(·\s*)?/, '').trim(); }
+const STAR_PATH = 'M12 1.8l2.9 6.6 7.2.7-5.4 4.8 1.6 7.1L12 17.3l-6.3 3.7 1.6-7.1L1.9 9.1l7.2-.7z';
+function starSvg(fill, half, id) {
+  if (!half) return `<svg viewBox="0 0 24 24"><path d="${STAR_PATH}" fill="${fill}" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke"/></svg>`;
+  return `<svg viewBox="0 0 24 24"><defs><clipPath id="${id}"><rect x="0" y="0" width="12" height="24"/></clipPath></defs>`
+    + `<path d="${STAR_PATH}" fill="#fff" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/>`
+    + `<path d="${STAR_PATH}" fill="${fill}" clip-path="url(#${id})"/>`
+    + `<path d="${STAR_PATH}" fill="none" stroke="${fill}" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
+}
+function tapeColor(hex, kind) {
   // 12-09 국자: 표지 색과 거의 같아도 반투명이면 좋음, 연한 색은 더 진하게 → 색은 그대로, 너무 밝으면(명도 72% 넘음) 72%로 내림
   const m = /^#?([0-9a-f]{6})$/i.exec(hex || '');
   if (!m) return '';
@@ -313,7 +328,10 @@ function tapeColor(hex) {
     h = mx === r ? ((g - b) / dd) % 6 : mx === g ? (b - r) / dd + 2 : (r - g) / dd + 4;
     h = (h * 60 + 360) % 360;
   }
-  return `hsla(${Math.round(h)}, ${Math.round(s * 100)}%, ${Math.round(Math.min(l, .72) * 100)}%, .8)`;
+  if (kind === 'ink') return `hsl(${Math.round(h)}, ${Math.round(Math.min(s, .7) * 100)}%, ${Math.round(Math.max(.3, Math.min(l, .4)) * 100)}%)`;
+  if (kind === 'star') return `hsl(${Math.round(h)}, ${Math.round(Math.min(s, .8) * 100)}%, ${Math.round(Math.max(.4, Math.min(l, .55)) * 100)}%)`;
+  if (kind === 'paper') return `hsl(${Math.round(h)}, ${Math.round(Math.min(s * .75, .65) * 100)}%, ${s > .5 ? 90 : 92}%)`;
+  return `hsla(${Math.round(h)}, ${Math.round(s * 100)}%, ${Math.round(Math.max(.5, Math.min(l, .72)) * 100)}%, .8)`;   // 어두운 표지도 테이프는 중간 밝기로 (레퍼런스 테이프는 모두 중간 톤)
 }
 function zoomIn(el, z) {
   clearTimeout(zoomTimer);
@@ -331,7 +349,7 @@ function zoomIn(el, z) {
     + `<i class="tp"></i><i class="lf"${z.spine ? ` style="background-image:url('${zEsc(z.spine)}')"` : ''}>${spineIn}</i>`
     + `<i class="fr"${z.img ? ` style="background-image:url('${zEsc(z.img)}')"` : ''}></i></div>`
     + `<div class="note">${sticker ? `<span class="sticker">${sticker[0]}</span>` : ''}<b>${zEsc(z.title)}</b>`
-    + `${z.sub ? `<div>${zEsc(z.sub)}</div>` : ''}${z.stars ? `<div class="st">${zEsc(z.stars)}</div>` : ''}${z.when ? `<div class="s">${zEsc(z.when)}</div>` : ''}`
+    + `${z.sub ? `<div>${zEsc(z.sub)}</div>` : ''}${starWords(z.stars) ? `<div class="st">${zEsc(starWords(z.stars))}</div>` : ''}${z.when ? `<div class="s">${zEsc(z.when).replace(/(\d+[년월일]) (?=\d)/g, '$1\u00a0').replace(/(읽는|보는) 중/g, '$1\u00a0중').replace(/ ~ /g, ' ~\u00a0').replace(/ ~$/, '\u00a0~')}</div>` : ''}`
     + `${z.review ? `<div class="rv">${zEsc(z.review)}</div>` : ''}</div>`;
   if (src) {
     const lf = zoom.querySelector('.lf'), s = (ZWp * 1.5) / src.offsetHeight;
@@ -347,6 +365,11 @@ function zoomIn(el, z) {
   }
   const tape = tapeColor(z.color);
   if (tape) zoom.querySelector('.note').style.setProperty('--tape', tape);
+  const paper = tapeColor(z.color, 'paper');   // 메모지 종이도 책 색을 아주 옅게 (12-09 국자: 레퍼런스는 메모지 색도 책마다 다름)
+  if (paper) zoom.querySelector('.note').style.setProperty('--paper', paper);
+  const starC = tapeColor(z.color, 'star'), ink = tapeColor(z.color, 'ink');   // 별 스티커·생각 구름 = 같은 색, 판정 글씨는 같은 색을 조금 진하게
+  if (starC) zoom.querySelector('.note').style.setProperty('--star', starC);
+  if (ink) zoom.querySelector('.note').style.setProperty('--ink', ink);
   // 책등·포스터 자리를 중심으로 띄우되 화면 밖으로 나가지 않게 (메모지가 오른쪽으로 삐져나옴)
   // 메모지가 표지보다 넓으면 왼쪽으로 삐져나오므로, 그만큼 왼쪽 여백을 더 둔다
   Object.assign(zoom.style, { width: ZW + 'px', height: ZH + 'px', transition: 'none', opacity: 0 });
@@ -361,6 +384,29 @@ function zoomIn(el, z) {
   }
   note.style.left = (side === 'r' ? R : Lf - nw) + 'px';
   note.classList.toggle('flip', side === 'l');
+  // 테이프 길이·위치·각도와 메모지 기울기를 책마다 조금씩 다르게 (12-09 텀블벅 레퍼런스: 테이프가 메모지 폭의 40~70%, 거의 수평)
+  // 제목으로 정해지는 값이라 같은 책은 늘 같은 모양
+  let hs = 2166136261; for (const ch of String(z.title || '')) hs = Math.imul(hs ^ ch.codePointAt(0), 16777619);
+  const rnd = k => ((hs >>> (k * 5)) & 1023) / 1023;
+  const tw = Math.round(nw * (.4 + .3 * rnd(0)));
+  note.style.setProperty('--tw', tw + 'px');
+  note.style.setProperty('--tl', Math.round((nw - tw) / 2 + (rnd(1) - .55) * 40) + 'px');
+  note.style.setProperty('--tr', (rnd(2) * 5 - 3).toFixed(1) + 'deg');
+  note.style.setProperty('--nr', ((side === 'l' ? 1 : -1) * (1.2 + 2.3 * rnd(3))).toFixed(1) + 'deg');
+  // 별 스티커: 바깥쪽 가장자리(오른쪽 메모지면 오른쪽, 왼쪽이면 왼쪽)에 위에서 아래로 흩어 붙임. 🏆 같은 여운 스티커는 오른쪽 위 그대로라 별은 위 30% 아래부터
+  const sc = starCount(z.stars);
+  if (sc) {
+    const fill = tapeColor(z.color, 'star') || '#c79a3a', n = Math.ceil(sc), nh = note.offsetHeight;
+    const y0 = nh * .32, gap = n > 1 ? Math.min(26, (nh - 14 - y0) / (n - 1)) : 0;
+    let html = '';
+    for (let i = 0; i < n; i++) {
+      const half = i === n - 1 && sc % 1 !== 0, j = rnd((i + 4) % 6) - .5;
+      const sz = Math.round(17 + 4 * rnd((i + 2) % 6)), x = -sz / 2 + j * 13, rot = Math.round((rnd((i + 1) % 6) - .5) * (half ? 16 : 60));
+      const y = y0 + i * gap + (rnd((i + 3) % 6) - .5) * gap * .45 - sz / 2;
+      html += `<span class="star" style="width:${sz}px;height:${sz}px;top:${Math.round(y)}px;${side === 'l' ? 'left' : 'right'}:${x.toFixed(1)}px;transform:rotate(${rot}deg)">${starSvg(fill, half, 'hs' + i)}</span>`;
+    }
+    note.insertAdjacentHTML('beforeend', html);
+  }
   const top = Math.max(6, Math.min(cy - ZH / 2, innerHeight - ZH - 8));
   Object.assign(zoom.style, { left: left + 'px', top: top + 'px',
     transform: `translate(${cx - (left + ZW / 2)}px, ${cy - (top + ZH / 2)}px) scale(${Math.min(1, r.height / ZH)})` });
@@ -376,7 +422,7 @@ function zoomOut() { clearTimeout(zoomTimer); zoomTimer = setTimeout(() => zoom.
 addEventListener('scroll', () => zoom.classList.remove('on'), true);
 // 작품 → 메모지 내용: 포스터 · 제목 · 종류(게임이면 플랫폼) · 본 기간(또는 시작일 ~ 보는 중) · 여운 스티커
 function itemZoom(e) {
-  const when = e.r ? `${longDate(e.s || e.d)} ~ 보는 중` : (e.s && e.s !== e.d ? `${longDate(e.s)} – ${shortDate(e.s, e.d)}` : longDate(e.d));
+  const when = e.r ? `${longDate(e.s || e.d)} ~` : (e.s && e.s !== e.d ? `${longDate(e.s)} – ${shortDate(e.s, e.d)}` : longDate(e.d));
   return { img: e.p, color: e.c, title: e.t, sub: e.k === 'game' && e.pf ? `게임 · ${e.pf}` : KIND[e.k], stars: e.st, when, review: e.rv, feel: e.f,
     kind: 'case', spineColor: e.c, spineText: short(e.t), spineInk: e.ink, depth: e.k === 'series' ? .16 : .1 };
 }
