@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>책 속 문장</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  /* 노션 기본 색 — 책장·독서 캘린더 위젯과 같은 값 */
+  :root {
+    --bg: #ffffff; --text: rgb(40, 38, 36); --muted: rgba(55, 53, 47, 0.5); --faint: rgba(55, 53, 47, 0.28);
+    --line: rgba(55, 53, 47, 0.09); --rule: rgba(55, 53, 47, 0.7); --hover: rgba(55, 53, 47, 0.05);
+    /* 형광펜: 밀리에서 칠한 색 — 문장 보라 · 흐름 빨강 · 대표 문장 노랑(늘 칠해 둠) */
+    --hl-s: rgba(167, 112, 214, .30); --hl-f: rgba(226, 96, 86, .26); --hl-b: rgba(242, 201, 40, .42);
+    --qm: rgba(55, 53, 47, .62);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #191919; --text: rgba(255,255,255,.86); --muted: rgba(255,255,255,.45); --faint: rgba(255,255,255,.22);
+      --line: rgba(255,255,255,.08); --rule: rgba(255,255,255,.55); --hover: rgba(255,255,255,.05);
+      --hl-s: rgba(170, 120, 230, .36); --hl-f: rgba(232, 102, 92, .34); --hl-b: rgba(226, 186, 60, .34);
+      --qm: rgba(255,255,255,.58);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #191919; --text: rgba(255,255,255,.86); --muted: rgba(255,255,255,.45); --faint: rgba(255,255,255,.22);
+    --line: rgba(255,255,255,.08); --rule: rgba(255,255,255,.55); --hover: rgba(255,255,255,.05);
+    --hl-s: rgba(170, 120, 230, .36); --hl-f: rgba(232, 102, 92, .34); --hl-b: rgba(226, 186, 60, .34);
+    --qm: rgba(255,255,255,.58);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { overflow: hidden; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif;
+    font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+  }
+  main { padding: 10px 4px 10px; }
+  header { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; margin-bottom: 14px; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; border-radius: 4px; padding: 0; }
+  button:hover:not(:disabled) { background: var(--hover); }
+  .theme { width: 22px; height: 22px; display: grid; place-items: center; }
+  .theme svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+  a { color: inherit; text-decoration: none; }
+  .serif { font-family: "Noto Serif KR", serif; }
+
+  .sec { border-top: 1px solid var(--rule); padding-top: 9px; }
+  .sech { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); margin-bottom: 16px; }
+  .sech .more { width: 22px; height: 22px; display: grid; place-items: center; }
+  .sech .more svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+  .sech .right { margin-left: auto; font-size: 11.5px; }
+
+  /* 형광펜 — 평소엔 안 보이고, 마우스를 올리면 왼쪽부터 칠해짐. 대표 문장은 늘 */
+  .mk { background-image: linear-gradient(var(--c), var(--c)); background-repeat: no-repeat; background-size: 0% 52%; background-position: 0 78%;
+        -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-size .45s cubic-bezier(.3,.7,.2,1); padding: 0 1px; }
+  .mk.s { --c: var(--hl-s); } .mk.f { --c: var(--hl-f); } .mk.b { --c: var(--hl-b); background-size: 100% 52%; }
+  .q:hover .mk { background-size: 100% 52%; }
+  .tags { opacity: 0; transition: opacity .3s; }
+  .q:hover .tags { opacity: 1; }
+
+  .today { margin-bottom: 30px; }
+  .today .q { position: relative; padding-left: 26px; display: block; }
+  .today .qm { position: absolute; left: 0; top: 9px; font-size: 22px; line-height: 1; color: var(--qm);
+               font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", sans-serif; }
+  .today .txt { font-size: 20px; line-height: 1.95; }
+  .cap { font-size: 12px; color: var(--muted); margin-top: 10px; }
+  .cap b { font-weight: 600; color: var(--text); }
+
+  .group { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 20px; margin-bottom: 22px; }
+  .cover { width: 56px; height: 81px; object-fit: cover; border-radius: 2px; display: block; background: var(--line);
+           box-shadow: 0 0 0 1px rgba(0,0,0,.06), 0 2px 6px rgba(0,0,0,.14); }
+  .bk { font-size: 11.5px; color: var(--muted); margin-top: 7px; line-height: 1.35; word-break: keep-all; }
+  .bk b { font-weight: 600; color: var(--text); display: block; }
+  .list { border-left: 1px solid var(--rule); padding-left: 18px; }
+  .list .q { display: block; padding: 1px 0 13px; }
+  .list .txt { font-size: 14.5px; line-height: 1.9; }
+  .list .sub { font-size: 11.5px; color: var(--faint); margin-top: 1px; transition: color .3s; }
+  .list .q:hover .sub { color: var(--muted); }
+  .list .rest { font-size: 11.5px; color: var(--muted); padding-bottom: 4px; }
+
+  footer { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 9px; }
+  .sw { display: inline-block; width: 16px; height: 7px; border-radius: 2px; vertical-align: 1px; margin-right: 4px; }
+  .notice { font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <header><span>책 속 문장</span><button class="theme" onclick="toggleTheme()"></button></header>
+  <div id="app"></div>
+</main>
+<script>
+// 데이터는 quotes.enc (맥 lounge-sync가 매시간 만들어 올림): 표현 수집함 중 책에 연결된 문장 + 그 책의 제목·저자·표지.
+// 주소 # 뒤의 열쇠(k=…)로 브라우저 안에서만 푼다. 열쇠는 서버로 전송되지 않는다. 책장·캘린더와 같은 열쇠.
+// DATA = { books: { id: {title, author, cover, url} }, quotes: [ {t, u:'문장'|'흐름', best, tags:[], d:'YYYY-MM-DD', url, book} ] }
+let DATA = { books: {}, quotes: [] };
+let pick = 0;                     // 오늘의 문장: 날짜로 고르고, ↻로 다음
+
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const md = d => d ? `${+d.slice(5, 7)}/${+d.slice(8, 10)}` : '';
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const kind = q => q.best ? 'b' : (q.u === '흐름' ? 'f' : 's');
+const link = (url, inner, cls = '') => url ? `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener">${inner}</a>` : `<div class="${cls}">${inner}</div>`;
+
+// 날짜마다 같은 문장 (하루 종일 그대로). 대표 문장을 조금 더 자주
+function dayIndex() {
+  const qs = DATA.quotes; if (!qs.length) return 0;
+  const pool = qs.flatMap((q, i) => q.best ? [i, i] : [i]);
+  let h = 2166136261; for (const c of today()) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+  return pool[(h >>> 0) % pool.length];
+}
+
+function todayHTML() {
+  const q = DATA.quotes[pick], b = DATA.books[q.book] || {};
+  const tags = (q.tags || []).length ? ' · ' + q.tags.map(esc).join(' · ') : '';
+  return `<section class="sec today">
+    <div class="sech"><span>오늘의 문장</span>
+      ${DATA.quotes.length > 1 ? `<button class="more" onclick="next()" title="다른 문장 보기" aria-label="다른 문장 보기"><svg viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.5-3.6"/><path d="M13 2.5v2.8h-2.8"/></svg></button>` : ''}
+    </div>
+    ${link(q.url, `<span class="qm" aria-hidden="true">❝</span><div class="txt serif"><span class="mk ${kind(q)}">${esc(q.t)}</span></div>
+      <div class="cap"><b>${esc(b.title)}</b> · ${esc(b.author)} · ${md(q.d)}<span class="tags">${tags}</span></div>`, 'q')}
+  </section>`;
+}
+
+// 책별로 묶기: 최근 칠한 책부터, 책 안에서는 최근 칠한 문장부터
+function groups() {
+  const by = {};
+  for (const q of DATA.quotes) (by[q.book] ||= []).push(q);
+  return Object.entries(by).map(([id, qs]) => [id, qs.sort((a, b) => (b.d || '').localeCompare(a.d || ''))])
+    .sort((a, b) => (b[1][0].d || '').localeCompare(a[1][0].d || ''));
+}
+
+function listHTML(limit) {
+  let shown = 0;
+  const gs = groups().map(([id, qs]) => {
+    const b = DATA.books[id] || {};
+    const items = [];
+    for (const q of qs) {
+      if (shown >= limit) break;
+      const tags = (q.tags || []).length ? ' · ' + q.tags.map(esc).join(' · ') : '';
+      items.push(link(q.url, `<div class="txt serif"><span class="mk ${kind(q)}">${esc(q.t)}</span></div><div class="sub">${md(q.d)}<span class="tags">${tags}</span></div>`, 'q'));
+      shown++;
+    }
+    if (!items.length) return '';
+    const rest = qs.length - items.length;
+    return `<div class="group">
+      <div>${link(b.url, `${b.cover ? `<img class="cover" src="${esc(b.cover)}" alt="" loading="lazy">` : '<div class="cover"></div>'}<div class="bk serif"><b>${esc(b.title)}</b>${esc(b.author)}</div>`)}</div>
+      <div class="list">${items.join('')}${rest > 0 ? `<div class="rest">${rest}개 더 · 노션 표현 수집함에서</div>` : ''}</div>
+    </div>`;
+  }).join('');
+  return { html: gs, shown };
+}
+
+function footHTML() {
+  const qs = DATA.quotes, n = k => qs.filter(q => kind(q) === k).length;
+  const parts = [['b', '대표 문장'], ['s', '문장'], ['f', '흐름']].filter(([k]) => n(k))
+    .map(([k, name]) => `<span class="sw" style="background:var(--hl-${k})"></span>${name} ${n(k)}`);
+  return `<footer><span>${parts.join(' · ')} · 책 ${groups().length}권</span><span>표지 교보문고·YES24</span></footer>`;
+}
+
+// 임베드 높이에 맞춤: 모은 문장을 넘치지 않을 만큼만 보여 준다 (스크롤 막대가 생기지 않게)
+function render() {
+  const app = document.getElementById('app');
+  if (!DATA.quotes.length) { app.innerHTML = `<p class="notice">책에 연결된 문장이 아직 없어요.</p>`; return; }
+  let limit = DATA.quotes.length;
+  for (;;) {
+    const L = listHTML(limit);
+    app.innerHTML = todayHTML() + `<section class="sec">
+      <div class="sech"><span>모은 문장 · ${DATA.quotes.length}</span><span class="right">최근 칠한 순</span></div>${L.html}</section>` + footHTML();
+    if (document.documentElement.scrollHeight <= innerHeight + 1 || limit <= 1) break;
+    limit--;
+  }
+}
+function next() { pick = (pick + 1) % DATA.quotes.length; render(); }
+addEventListener('resize', () => { if (DATA.quotes.length) render(); });
+
+// ── 테마: 자동 → 라이트 → 다크 (모든 위젯이 같은 저장 키를 씀) ──────────────
+const THEME_KEY = 'widget-theme', THEMES = ['auto', 'light', 'dark'];
+const THEME_ICON = {
+  auto: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg>',
+  light: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.8M8 12.7v1.8M1.5 8h1.8M12.7 8h1.8M3.4 3.4l1.3 1.3M11.3 11.3l1.3 1.3M3.4 12.6l1.3-1.3M11.3 4.7l1.3-1.3"/></svg>',
+  dark: '<svg viewBox="0 0 16 16"><path d="M13 9.8A5.5 5.5 0 0 1 6.2 3a5.5 5.5 0 1 0 6.8 6.8z"/></svg>',
+};
+const THEME_NAME = { auto: '테마: 자동 (기기 설정)', light: '테마: 라이트', dark: '테마: 다크' };
+function themeNow() { try { return localStorage.getItem(THEME_KEY) || 'auto'; } catch (e) { return 'auto'; } }
+function applyTheme(t) {
+  const root = document.documentElement;
+  if (t === 'light' || t === 'dark') root.dataset.theme = t; else delete root.dataset.theme;
+  document.querySelectorAll('.theme').forEach(b => { b.innerHTML = THEME_ICON[t] || THEME_ICON.auto; b.title = THEME_NAME[t]; b.setAttribute('aria-label', THEME_NAME[t]); });
+}
+function toggleTheme() {
+  const nextT = THEMES[(THEMES.indexOf(themeNow()) + 1) % THEMES.length];
+  try { nextT === 'auto' ? localStorage.removeItem(THEME_KEY) : localStorage.setItem(THEME_KEY, nextT); } catch (e) {}
+  applyTheme(nextT);
+}
+applyTheme(themeNow());
+addEventListener('storage', e => { if (e.key === THEME_KEY) applyTheme(e.newValue || 'auto'); });
+
+// ── 복호화: 책장·캘린더와 같은 방식 (HMAC-SHA256 카운터 키스트림 + 16바이트 태그) ──
+const b64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+async function hmac(key, data) { return new Uint8Array(await crypto.subtle.sign('HMAC', key, data)); }
+function cat(...parts) {
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0)); let i = 0;
+  for (const p of parts) { out.set(p, i); i += p.length; } return out;
+}
+async function decrypt(blob, rawKey) {
+  const key = await crypto.subtle.importKey('raw', rawKey, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const n = b64(blob.n), c = b64(blob.c), t = b64(blob.t);
+  const tag = (await hmac(key, cat(new TextEncoder().encode('tag'), n, c))).slice(0, 16);
+  if (tag.length !== t.length || tag.some((x, i) => x !== t[i])) throw new Error('열쇠가 맞지 않아요');
+  const out = new Uint8Array(c.length);
+  for (let i = 0, ctr = 0; i < c.length; i += 32, ctr++) {
+    const cb = new Uint8Array(4); new DataView(cb.buffer).setUint32(0, ctr);
+    const ks = await hmac(key, cat(n, cb));
+    for (let j = 0; j < 32 && i + j < c.length; j++) out[i + j] = c[i + j] ^ ks[j];
+  }
+  return JSON.parse(new TextDecoder().decode(out));
+}
+function notice(text) { document.getElementById('app').innerHTML = `<p class="notice">${text}</p>`; }
+(async () => {
+  if (window.PREVIEW_DATA) { DATA = window.PREVIEW_DATA; pick = dayIndex(); await document.fonts.ready; return render(); }
+  const k = new URLSearchParams(location.hash.slice(1)).get('k');
+  if (!k) return notice('주소에 열쇠가 없어요.');
+  try {
+    DATA = await decrypt(await (await fetch('quotes.enc', { cache: 'no-store' })).json(), b64(k));
+    pick = dayIndex();
+    await document.fonts.ready;
+    render();
+  } catch (e) { notice('문장을 불러오지 못했어요.'); }
+})();
+</script>
+</body>
+</html>
