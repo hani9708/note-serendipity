@@ -156,11 +156,30 @@
   body.widget .covers { z-index: 3; }
   body.widget .bdots { position: absolute; left: 3px; bottom: 4px; display: flex; flex-direction: column; gap: 2px; z-index: 4; }
   body.widget .bdots i { width: 5px; height: 5px; border-radius: 50%; box-shadow: 0 0 0 .5px rgba(0,0,0,.35); }
+  body.widget .covers { gap: 2px; }
+  body.widget .covers img + img { margin-left: 0; }   /* 12-10 국자: 겹친 표지 별로 → 나란히 */
   body.widget .covers img { border-radius: 2px; box-shadow: 0 0 0 .5px rgba(0,0,0,.1), 0 2px 4px rgba(0,0,0,.25); }
   body.widget .minis { left: 2px; bottom: 2px; gap: 2px; }
   body.widget .mini { width: 14px; height: 21px; border-radius: 1.5px; }
   body.widget .mini i, body.widget .more { display: none; }
   body.widget .stats { margin-top: 5px; font-size: 10.5px; }
+  /* 12-10: 칸마다 표지 하나 + 숫자 · 기록만 남긴 날은 흐리게 · 다 본 날 날짜 옆 스티커 */
+  body.widget .covers.one { top: 15px; bottom: 2px; }   /* 12-10 국자: 표지는 날짜 바로 아래부터 칸 아래까지, 가운데 (띠보다 위에서 시작해 크게) */
+  body.widget .covers.one img { display: block; }
+  body.widget .covers.faint img { opacity: .5; box-shadow: none; }
+  body.widget .n { position: relative; z-index: 5; }
+  body.widget .covers .cnt { position: absolute; right: 2px; bottom: 2px; min-width: 13px; height: 13px; padding: 0 3px; border-radius: 7px;
+    background: var(--text); color: #1c1c1e; font: 700 8.5px/13px -apple-system, "Apple SD Gothic Neo", sans-serif; text-align: center; font-style: normal;
+    box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+  :root[data-bg="light"] body.widget .covers .cnt { color: #fff; }
+  body.widget .day .cstar { position: absolute; z-index: 6; pointer-events: none; filter: drop-shadow(0 .5px 1px rgba(0,0,0,.35)); }
+  body.widget .day .cstar svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  body.widget .n .stk { display: inline-block; vertical-align: middle; margin-left: 2px; line-height: 1; font-weight: normal; font-style: normal; }
+  /* dot = 플래너 동그라미 스티커(작품 색 + 흰 테두리) / star = 금색 별 스티커 / stamp = 빨간 확인 도장 */
+  body.widget .n .stk.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sc); box-shadow: 0 0 0 1.5px #fff, 0 1px 2px 1px rgba(0,0,0,.35); transform: translateY(-1px); }
+  body.widget .n .stk.star { font-size: 12px; color: #f2c14e; -webkit-text-stroke: .6px #fff; transform: rotate(-12deg) translateY(-1px); filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
+  body.widget .n .stk.stamp { width: 12px; height: 12px; border-radius: 50%; border: 1.3px solid #e5484d; color: #e5484d; font: 700 8px/9.5px -apple-system, sans-serif; text-align: center;
+    transform: rotate(-14deg) translateY(-1px); opacity: .9; }
   :root[data-bg="clear"] { --text: #fff; --muted: rgba(255,255,255,.72); --faint: rgba(255,255,255,.35); --line: rgba(255,255,255,.14);
     --rule: rgba(255,255,255,.32); --vline: rgba(255,255,255,.09); --hover: transparent; color-scheme: dark; }
   :root[data-bg="clear"] body { background: transparent; }
@@ -289,7 +308,7 @@ function render() {
   const N = ROWS * 7, today = iso(new Date());
   // 조작 버튼은 모두 왼쪽에: 오른쪽 위는 노션 임베드 도구 막대가 덮는 자리
   let html = `<div class="bar">
-    <button class="month" onclick="go(0)" title="이번 달">${WEEKS ? weeksTitle(start) : `${MON[m]} ${y}`}</button>
+    <button class="month" onclick="go(0)" title="이번 달">${MON[m]} ${y}</button>
     <button class="nav" onclick="go(-1)" ${cur <= minYM ? 'disabled' : ''} aria-label="이전 달">‹</button>
     <button class="nav" onclick="go(1)" ${cur >= maxYM ? 'disabled' : ''} aria-label="다음 달">›</button>
 </div>
@@ -305,13 +324,27 @@ function render() {
     const bb = !other && (i + 7 >= N || !isCur(i + 7));
     const cls = ['day', other ? 'other' : 'cur', bb && 'bb', key === today && 'today',
       e && (VIEW === 'dots' || (VIEW === 'both' && e.notes.length)) && 'has'].filter(Boolean).join(' ');
-    let inner = `<div class="n"><span>${WEEKS && (d.getDate() === 1 || i === 0) ? `${d.getMonth() + 1}/${d.getDate()}` : pad(d.getDate())}</span></div>`;
-    if (e && VIEW !== 'bars') {
+    let inner = `<div class="n"${WEEKS && d.getMonth() !== m ? ' style="color:var(--faint)"' : ''}><span>${pad(d.getDate())}</span></div>`;
+    if (e && VIEW !== 'bars' && WIDGET && VIEW === 'dots') {
+      // 12-10 국자: 칸마다 표지는 하나만(크게), 두 개 이상이면 숫자 · 다 본/다 읽은 날은 표지 진하게 + 날짜에 스티커, 기록만 남긴 날은 표지 흐리게
+      const fin = e.done.filter(id => DATA.books[id]);
+      const startOpen = (POSTERS[key] || []).filter(id => !fin.includes(id));
+      const noteB = e.notes.map(x => x.b);
+      const isB = id => String(id).startsWith('b');
+      const all = [...new Set([...fin.filter(id => !isB(id)), ...fin.filter(isB), ...startOpen, ...noteB])].filter(id => DATA.books[id]);
+      const main = all.find(id => DATA.books[id].cover);
+      if (main) {
+        const done = fin.includes(main);
+        // 12-10 국자: 「노션처럼 표지마다 별 스티커」 → 다 본·다 읽은 표지에 별점만큼 별 (노션 메모지 별과 같은 모양·색)
+        const mb = DATA.books[main], sc = done ? starCount(mb.stars) : 0;
+        inner += `<div class="covers one${done ? '' : ' faint'}"${sc ? ` data-sc="${sc}" data-fill="${tapeColor(mb.color, 'star') || '#c79a3a'}" data-t="${esc(mb.title || '')}"` : ''}><img src="${esc(mb.cover)}" alt="" data-id="${esc(main)}">${all.length > 1 ? `<i class="cnt">${all.length}</i>` : ''}</div>`;
+      }
+    } else if (e && VIEW !== 'bars') {
       // 위젯 서재 캘린더 (12-09): 영상·게임을 다 본 날엔 포스터가 주인공 → 그날 책(완독·스택 노트)은 책 색 점으로 작게
       const mDone = WIDGET ? (POSTERS[key] || []) : e.done.filter(id => !String(id).startsWith('b'));
       const shrink = WIDGET && mDone.length > 0;
       const coverIds = shrink ? mDone : e.done;
-      if (coverIds.length && VIEW === 'dots') inner += `<div class="covers">${coverIds.slice(0, 3).map(id =>
+      if (coverIds.length && VIEW === 'dots') inner += `<div class="covers">${coverIds.slice(0, WIDGET ? 2 : 3).map(id =>
         `<img src="${esc(DATA.books[id].cover)}" alt="" ${WIDGET ? '' : 'loading="lazy"'} data-id="${esc(id)}">`).join('')}</div>`;
       if (shrink) {
         const bids = [...new Set([...e.done.filter(id => String(id).startsWith('b')), ...e.notes.map(x => x.b)])];
@@ -319,7 +352,7 @@ function render() {
       } else if (e.notes.length && WIDGET && !coverIds.length && VIEW === 'dots') {
         // 12-10 국자: 아이패드 미니에서 스택 노트 작은 표지(14×21)가 안 보임 → 위젯에선 노트만 쓴 날도 표지를 제 크기로 (완독 표지처럼)
         const ids = [...new Set(e.notes.map(x => x.b))].filter(id => (DATA.books[id] || {}).cover);
-        if (ids.length) inner += `<div class="covers nt">${ids.slice(0, 3).map(id =>
+        if (ids.length) inner += `<div class="covers nt">${ids.slice(0, 2).map(id =>
           `<img src="${esc(DATA.books[id].cover)}" alt="" data-id="${esc(id)}">`).join('')}</div>`;
       } else if (e.notes.length) {
         // 스택 노트를 쓴 날: 그 책 표지를 작게 (같은 책 노트가 여럿이면 숫자)
@@ -341,8 +374,29 @@ function render() {
   if (VIEW === 'both') drawHang(grid, start);
   if (WIDGET && QS.get('bands') !== '0') drawWidgetBands(grid, start);
   // 위젯: 칸이 높아지면(&weeks) 표지가 칸 폭보다 넓어져 옆 칸을 덮음 → 칸 폭 안으로 (12-10)
-  if (WIDGET) { const mh = (grid.clientWidth / 7 - 8) * 1.5;
-    grid.querySelectorAll('.covers').forEach(c => { if (c.clientHeight > mh) { c.style.bottom = 'auto'; c.style.height = mh + 'px'; } }); }
+  if (WIDGET) { const cw = grid.clientWidth / 7;
+    grid.querySelectorAll('.covers').forEach(c => { const n = c.querySelectorAll('img').length;
+      const wMax = c.classList.contains('one') ? cw * (WEEKS ? .62 : .9) : n > 1 ? (cw - 6 - 2 * (n - 1)) / n : cw * (WEEKS ? .6 : .82);
+      const n2 = c.querySelectorAll('img').length; if (n2 !== n) { /* .cnt 숫자는 표지 수에서 뺌 */ }
+      const mh = wMax * 1.5;
+      if (c.clientHeight > mh) { c.style.bottom = 'auto'; c.style.height = mh + 'px'; } });
+    // 별 스티커 (12-10 국자: 「달력에 직접 붙이듯 칸 안에 퍼뜨려서」): 별점만큼, 칸 안(날짜 아래) 여기저기에 — 위치·크기·각도는 제목마다 정해짐(매시간 같은 자리)
+    grid.querySelectorAll('.covers[data-sc]').forEach((c, ci) => {
+      const day = c.closest('.day'), W = day.clientWidth, H = day.clientHeight;
+      const sc = +c.dataset.sc, n = Math.ceil(sc), fill = c.dataset.fill;
+      let hs = 2166136261; for (const ch of c.dataset.t) hs = Math.imul(hs ^ ch.codePointAt(0), 16777619);
+      let seed = hs >>> 0; const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+      const base = Math.max(8, Math.min(13, W * .2)), top = 15;
+      let html = '';
+      for (let i = 0; i < n; i++) {
+        const half = i === n - 1 && sc % 1 !== 0, sz = Math.round(base * (.85 + .35 * rnd()));
+        // 세로는 n칸으로 나눠 한 칸씩(몰리지 않게), 가로는 칸 전체에서 아무 데나 — 반은 표지 위, 반은 빈 곳에 붙음
+        const y = top + (H - top - sz - 2) * ((i + .15 + .7 * rnd()) / n), x = 1 + (W - sz - 2) * rnd();
+        const rot = Math.round((rnd() - .5) * (half ? 20 : 70));
+        html += `<span class="cstar" style="width:${sz}px;height:${sz}px;top:${y.toFixed(1)}px;left:${x.toFixed(1)}px;transform:rotate(${rot}deg)">${starSvg(fill, half, 'cs' + ci + '-' + i)}</span>`;
+      }
+      day.insertAdjacentHTML('beforeend', html);
+    }); }
   if (WIDGET) markReady();
   box.querySelectorAll('.covers img').forEach(img => {
     const id = img.dataset.id, b = DATA.books[id];
@@ -845,6 +899,12 @@ function notice(text) { document.getElementById('cal').innerHTML = `<p class="st
         const rb = await decrypt(await (await fetch('../reading-calendar/cal.enc', { cache: 'no-store' })).json(), b64(k));
         for (const [id, b] of Object.entries(rb.books || {})) DATA.books['b' + id] = Object.assign({}, b, { k: 'book', sub: '책' });
         DATA.notes = (rb.notes || []).map(x => Object.assign({}, x, { b: 'b' + x.b }));
+        try {
+          const sb = await decrypt(await (await fetch('../shelf/books.enc', { cache: 'no-store' })).json(), b64(k));
+          const key32 = u => (u || '').replace(/\W/g, '').slice(-32), byUrl = {};
+          for (const x of (Array.isArray(sb) ? sb : (sb.books || []))) byUrl[key32(x.url)] = x;
+          for (const [id, b] of Object.entries(DATA.books)) if (String(id).startsWith('b')) { const x = byUrl[key32(b.url)]; if (x) Object.assign(b, { stars: x.stars, feel: x.feel }); }
+        } catch (e) {}
       } catch (e) {}
     }
     index(); render();
