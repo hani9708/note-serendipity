@@ -290,6 +290,7 @@ function notice(text) { document.getElementById('app').innerHTML = `<p class="no
   try {
     DATA = await decrypt(await (await fetch('quotes.enc', { cache: 'no-store' })).json(), b64(k));
     pick = dayIndex();
+    if (WIDGET && QS.get('q') != null) pick = Math.min(+QS.get('q') || 0, DATA.quotes.length - 1);   // 시안용: &q=번호
     await document.fonts.ready;
     WIDGET ? renderWidget() : render();
   } catch (e) { notice('문장을 불러오지 못했어요.'); }
