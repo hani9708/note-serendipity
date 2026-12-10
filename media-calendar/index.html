@@ -168,10 +168,10 @@
   body.widget .covers.one img { display: block; }
   body.widget .covers.faint img { opacity: .5; box-shadow: none; }
   body.widget .n { position: relative; z-index: 5; }
-  body.widget .covers .cnt { position: absolute; right: 2px; bottom: 2px; min-width: 13px; height: 13px; padding: 0 3px; border-radius: 7px;
+  body.widget .day > .cnt { position: absolute; z-index: 7; right: 3px; top: 2px; min-width: 13px; height: 13px; padding: 0 3px; border-radius: 7px;
     background: var(--text); color: #1c1c1e; font: 700 8.5px/13px -apple-system, "Apple SD Gothic Neo", sans-serif; text-align: center; font-style: normal;
     box-shadow: 0 1px 2px rgba(0,0,0,.3); }
-  :root[data-bg="light"] body.widget .covers .cnt { color: #fff; }
+  :root[data-bg="light"] body.widget .day > .cnt { color: #fff; }
   body.widget .day .cstar { position: absolute; z-index: 6; pointer-events: none; filter: drop-shadow(0 .5px 1px rgba(0,0,0,.35)); }
   body.widget .day .cstar svg { display: block; width: 100%; height: 100%; overflow: visible; }
   body.widget .n .stk { display: inline-block; vertical-align: middle; margin-left: 2px; line-height: 1; font-weight: normal; font-style: normal; }
@@ -337,7 +337,7 @@ function render() {
         const done = fin.includes(main);
         // 12-10 국자: 「노션처럼 표지마다 별 스티커」 → 다 본·다 읽은 표지에 별점만큼 별 (노션 메모지 별과 같은 모양·색)
         const mb = DATA.books[main], sc = done ? starCount(mb.stars) : 0;
-        inner += `<div class="covers one${done ? '' : ' faint'}"${sc ? ` data-sc="${sc}" data-fill="${tapeColor(mb.color, 'star') || '#c79a3a'}" data-t="${esc(mb.title || '')}"` : ''}><img src="${esc(mb.cover)}" alt="" data-id="${esc(main)}">${all.length > 1 ? `<i class="cnt">${all.length}</i>` : ''}</div>`;
+        inner += `<div class="covers one${done ? '' : ' faint'}"${sc ? ` data-sc="${sc}" data-fill="${tapeColor(mb.color, 'star') || '#c79a3a'}" data-t="${esc(mb.title || '')}"` : ''}><img src="${esc(mb.cover)}" alt="" data-id="${esc(main)}"></div>${all.length > 1 ? `<i class="cnt">${all.length}</i>` : ''}`;   // 12-10 국자: 숫자는 칸 오른쪽 위에 고정
       }
     } else if (e && VIEW !== 'bars') {
       // 위젯 서재 캘린더 (12-09): 영상·게임을 다 본 날엔 포스터가 주인공 → 그날 책(완독·스택 노트)은 책 색 점으로 작게
@@ -379,7 +379,12 @@ function render() {
       const wMax = c.classList.contains('one') ? cw * (WEEKS ? .62 : .9) : n > 1 ? (cw - 6 - 2 * (n - 1)) / n : cw * (WEEKS ? .6 : .82);
       const n2 = c.querySelectorAll('img').length; if (n2 !== n) { /* .cnt 숫자는 표지 수에서 뺌 */ }
       const mh = wMax * 1.5;
-      if (c.clientHeight > mh) { c.style.bottom = 'auto'; c.style.height = mh + 'px'; } });
+      if (c.clientHeight > mh) {
+        const avail = c.clientHeight, t0 = c.offsetTop;
+        c.style.bottom = 'auto'; c.style.height = mh + 'px';
+        // 12-10 국자: 3주 보기처럼 칸이 넉넉하면 표지가 날짜에 붙지 않게 날짜 아래 남는 자리의 가운데로
+        if (c.classList.contains('one')) c.style.top = (t0 + (avail - mh) / 2) + 'px';
+      } });
     // 별 스티커 (12-10 국자: 「달력에 직접 붙이듯 칸 안에 퍼뜨려서」): 별점만큼, 칸 안(날짜 아래) 여기저기에 — 위치·크기·각도는 제목마다 정해짐(매시간 같은 자리)
     grid.querySelectorAll('.covers[data-sc]').forEach((c, ci) => {
       const day = c.closest('.day'), W = day.clientWidth, H = day.clientHeight;
