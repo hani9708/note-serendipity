@@ -86,6 +86,31 @@
   footer { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 9px; }
   .sw { display: inline-block; width: 16px; height: 7px; border-radius: 2px; vertical-align: 1px; margin-right: 4px; }
   .notice { font-size: 12px; color: var(--muted); }
+
+  /* ── 기기 위젯 모양 (?widget=medium|large&bg=clear|light|dark) 2026-12-10 ──
+     맥 device-widgets/capture.py가 찍는다. 오늘의 문장 하나만, 매시간 다른 문장 (국자). 버튼·목록·출처 없음 */
+  body.widget { background: transparent; }
+  :root[data-bg="light"] body.widget { background: #fff; }
+  :root[data-bg="dark"] body.widget { background: #1c1c1e; }
+  :root[data-bg="clear"] { --text: #fff; --muted: rgba(255,255,255,.72); --faint: rgba(255,255,255,.4); --rule: rgba(255,255,255,.6);
+    --qm: rgba(255,255,255,.7); --hl-b: rgba(242, 201, 40, .45); color-scheme: dark; }
+  body.widget main { height: 100vh; padding: 16px 18px 14px; display: flex; flex-direction: column; }
+  body.widget header { display: none; }
+  .wq { flex: 1; min-height: 0; display: flex; gap: 14px; }
+  .wq .body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+  .wq .q { position: relative; padding-left: 22px; }
+  .wq .qm { position: absolute; left: 0; top: .32em; font-size: 18px; line-height: 1; color: var(--qm);
+            font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; }
+  .wq .txt { line-height: 1.75; word-break: keep-all; }
+  .wq .cap { margin-top: 8px; padding-left: 22px; font-size: 11px; }
+  .wq .cover { flex: none; align-self: flex-end; }
+  body.w-medium .wq .cover { width: 40px; height: 58px; }
+  body.w-large main { padding: 22px 22px 20px; }
+  body.w-large .wq { flex-direction: column; gap: 0; }
+  body.w-large .wq .foot { display: flex; align-items: flex-end; gap: 12px; border-top: 1px solid var(--rule); padding-top: 12px; }
+  body.w-large .wq .foot .cover { width: 46px; height: 67px; }
+  body.w-large .wq .foot .cap { margin: 0; padding: 0; font-size: 12px; line-height: 1.5; }
+  body.w-large .wq .foot .cap b { display: block; }
 </style>
 </head>
 <body>
@@ -99,6 +124,8 @@
 // DATA = { books: { id: {title, author, cover, url} }, quotes: [ {t, u:'문장'|'흐름', best, tags:[], d:'YYYY-MM-DD', url, book} ] }
 let DATA = { books: {}, quotes: [] };
 let pick = 0;                     // 오늘의 문장: 날짜로 고르고, ↻로 다음
+const QS = new URLSearchParams(location.search), WIDGET = QS.get('widget');
+if (WIDGET) { document.documentElement.dataset.bg = QS.get('bg') || 'clear'; document.body?.classList.add('widget', 'w-' + WIDGET); }
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const pad = n => String(n).padStart(2, '0');
@@ -111,7 +138,9 @@ const link = (url, inner, cls = '') => url ? `<a class="${cls}" href="${esc(url)
 function dayIndex() {
   const qs = DATA.quotes; if (!qs.length) return 0;
   const pool = qs.flatMap((q, i) => q.best ? [i, i] : [i]);
-  let h = 2166136261; for (const c of today()) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+  // 기기 위젯은 매시간 다른 문장 (12-10 국자) — 날짜 + 시
+  const seed = today() + (WIDGET ? ' ' + new Date().getHours() : '');
+  let h = 2166136261; for (const c of seed) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
   return pool[(h >>> 0) % pool.length];
 }
 
@@ -177,7 +206,31 @@ function render() {
   }
 }
 function next() { pick = (pick + 1) % DATA.quotes.length; render(); }
-addEventListener('resize', () => { if (DATA.quotes.length) render(); });
+
+// 기기 위젯: 문장 하나 + 책 (글자는 칸에 들어갈 때까지 줄임)
+function renderWidget() {
+  document.body.classList.add('widget', 'w-' + WIDGET);
+  const app = document.getElementById('app');
+  if (!DATA.quotes.length) { app.innerHTML = `<p class="notice">책에 연결된 문장이 아직 없어요.</p>`; return markReady(); }
+  const q = DATA.quotes[pick], b = DATA.books[q.book] || {};
+  const cover = b.cover ? `<img class="cover" src="${esc(b.cover)}" alt="">` : '';
+  const quote = `<div class="q"><span class="qm" aria-hidden="true">❝</span><div class="txt serif"><span class="mk ${kind(q)}">${esc(q.t)}</span></div></div>`;
+  app.style.cssText = 'flex:1;min-height:0;display:flex';
+  app.innerHTML = WIDGET === 'large'
+    ? `<div class="wq"><div class="body">${quote}</div><div class="foot">${cover}<div class="cap"><b>${esc(b.title)}</b>${esc(b.author)}</div></div></div>`
+    : `<div class="wq"><div class="body">${quote}<div class="cap"><b>${esc(b.title)}</b> · ${esc(b.author)}</div></div>${cover}</div>`;
+  const body = app.querySelector('.body'), txt = app.querySelector('.txt');
+  for (let fs = WIDGET === 'large' ? 20 : 16; fs >= 10; fs -= .5) {
+    txt.style.fontSize = fs + 'px';
+    if (body.scrollHeight <= body.clientHeight + 1) break;
+  }
+  markReady();
+}
+function markReady() {
+  const imgs = [...document.querySelectorAll('img')].map(i => i.complete ? null : new Promise(r => { i.onload = i.onerror = r; })).filter(Boolean);
+  Promise.all([document.fonts.ready, ...imgs]).then(() => { document.documentElement.dataset.ready = '1'; });
+}
+addEventListener('resize', () => { if (DATA.quotes.length && !WIDGET) render(); });
 
 // ── 테마: 자동 → 라이트 → 다크 (모든 위젯이 같은 저장 키를 씀) ──────────────
 const THEME_KEY = 'widget-theme', THEMES = ['auto', 'light', 'dark'];
@@ -230,7 +283,7 @@ function notice(text) { document.getElementById('app').innerHTML = `<p class="no
     DATA = await decrypt(await (await fetch('quotes.enc', { cache: 'no-store' })).json(), b64(k));
     pick = dayIndex();
     await document.fonts.ready;
-    render();
+    WIDGET ? renderWidget() : render();
   } catch (e) { notice('문장을 불러오지 못했어요.'); }
 })();
 </script>
