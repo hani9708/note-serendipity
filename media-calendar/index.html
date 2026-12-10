@@ -276,32 +276,36 @@ function index() {
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WDE = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 let ROWS = 6, ROWH = 100;
+// 12-10 아이패드 미니: 한 달 전체(5~6줄)면 칸이 너무 작아 표지가 안 보임 → &weeks=N 이면 이번 주까지 N주만 (칸이 커짐)
+const WEEKS = WIDGET ? Math.max(0, Math.min(6, +QS.get('weeks') || 0)) : 0;
 function render() {
   zoomOut();
   assignColors();
   const y = Math.floor(cur / 12), m = cur % 12;
-  const first = new Date(y, m, 1), start = new Date(y, m, 1 - first.getDay());
+  const first = new Date(y, m, 1);
+  let start = new Date(y, m, 1 - first.getDay());
   ROWS = Math.ceil((first.getDay() + new Date(y, m + 1, 0).getDate()) / 7);
+  if (WEEKS) { const t = new Date(); start = new Date(t.getFullYear(), t.getMonth(), t.getDate() - t.getDay() - 7 * (WEEKS - 1)); ROWS = WEEKS; }
   const N = ROWS * 7, today = iso(new Date());
   // 조작 버튼은 모두 왼쪽에: 오른쪽 위는 노션 임베드 도구 막대가 덮는 자리
   let html = `<div class="bar">
-    <button class="month" onclick="go(0)" title="이번 달">${MON[m]} ${y}</button>
+    <button class="month" onclick="go(0)" title="이번 달">${WEEKS ? weeksTitle(start) : `${MON[m]} ${y}`}</button>
     <button class="nav" onclick="go(-1)" ${cur <= minYM ? 'disabled' : ''} aria-label="이전 달">‹</button>
     <button class="nav" onclick="go(1)" ${cur >= maxYM ? 'disabled' : ''} aria-label="다음 달">›</button>
 </div>
     <div class="week">${WDE.map(w => `<div>${w}</div>`).join('')}</div><div class="grid">`;
-  const isCur = i => { const d = new Date(start); d.setDate(start.getDate() + i); return d.getMonth() === m; };
+  const isCur = i => { const d = new Date(start); d.setDate(start.getDate() + i); return WEEKS ? i < N : d.getMonth() === m; };
   POSTERS = WIDGET ? posterDays() : {};
   for (let i = 0; i < N; i++) {
     const d = new Date(start); d.setDate(start.getDate() + i);
-    const key = iso(d), other = d.getMonth() !== m;
+    const key = iso(d), other = WEEKS ? false : d.getMonth() !== m;
     // 위젯: 보는 중 작품은 시작한 날에 포스터 → 기록이 없는 날이라도 칸을 그린다
     const e = !other && (byDay[key] || (WIDGET && (POSTERS[key] || []).length ? { done: [], notes: [] } : null));
     // 선은 이번 달 칸에만 (레퍼런스처럼 달의 윤곽이 보이게)
     const bb = !other && (i + 7 >= N || !isCur(i + 7));
     const cls = ['day', other ? 'other' : 'cur', bb && 'bb', key === today && 'today',
       e && (VIEW === 'dots' || (VIEW === 'both' && e.notes.length)) && 'has'].filter(Boolean).join(' ');
-    let inner = `<div class="n"><span>${pad(d.getDate())}</span></div>`;
+    let inner = `<div class="n"><span>${WEEKS && (d.getDate() === 1 || i === 0) ? `${d.getMonth() + 1}/${d.getDate()}` : pad(d.getDate())}</span></div>`;
     if (e && VIEW !== 'bars') {
       // 위젯 서재 캘린더 (12-09): 영상·게임을 다 본 날엔 포스터가 주인공 → 그날 책(완독·스택 노트)은 책 색 점으로 작게
       const mDone = WIDGET ? (POSTERS[key] || []) : e.done.filter(id => !String(id).startsWith('b'));
@@ -312,6 +316,11 @@ function render() {
       if (shrink) {
         const bids = [...new Set([...e.done.filter(id => String(id).startsWith('b')), ...e.notes.map(x => x.b)])];
         if (bids.length) inner += `<div class="bdots">${bids.slice(0, 3).map(id => `<i style="background:${bookColor(DATA.books[id])}"></i>`).join('')}</div>`;
+      } else if (e.notes.length && WIDGET && !coverIds.length && VIEW === 'dots') {
+        // 12-10 국자: 아이패드 미니에서 스택 노트 작은 표지(14×21)가 안 보임 → 위젯에선 노트만 쓴 날도 표지를 제 크기로 (완독 표지처럼)
+        const ids = [...new Set(e.notes.map(x => x.b))].filter(id => (DATA.books[id] || {}).cover);
+        if (ids.length) inner += `<div class="covers nt">${ids.slice(0, 3).map(id =>
+          `<img src="${esc(DATA.books[id].cover)}" alt="" data-id="${esc(id)}">`).join('')}</div>`;
       } else if (e.notes.length) {
         // 스택 노트를 쓴 날: 그 책 표지를 작게 (같은 책 노트가 여럿이면 숫자)
         const per = {}; for (const x of e.notes) per[x.b] = (per[x.b] || 0) + 1;
@@ -331,6 +340,9 @@ function render() {
   if (VIEW === 'bars') drawBars(grid, start);
   if (VIEW === 'both') drawHang(grid, start);
   if (WIDGET && QS.get('bands') !== '0') drawWidgetBands(grid, start);
+  // 위젯: 칸이 높아지면(&weeks) 표지가 칸 폭보다 넓어져 옆 칸을 덮음 → 칸 폭 안으로 (12-10)
+  if (WIDGET) { const mh = (grid.clientWidth / 7 - 8) * 1.5;
+    grid.querySelectorAll('.covers').forEach(c => { if (c.clientHeight > mh) { c.style.bottom = 'auto'; c.style.height = mh + 'px'; } }); }
   if (WIDGET) markReady();
   box.querySelectorAll('.covers img').forEach(img => {
     const id = img.dataset.id, b = DATA.books[id];
@@ -526,9 +538,13 @@ function libStats(y, m) {
 
 // ── 기기 위젯: 영상·게임만 본 기간 띠 (12-09, 국자 요청). 날짜 아래 얇게, 포스터·표지는 그 아래 ──────
 // 책(id가 b로 시작)은 여러 권을 몇 달씩 겹쳐 읽어서 띠를 그리지 않는다 (독서 캘린더 12-01 결정과 같음)
+function weeksTitle(start) {
+  const e = new Date(start); e.setDate(start.getDate() + WEEKS * 7 - 1);
+  return start.getMonth() === e.getMonth() ? `${MON[e.getMonth()]} ${e.getFullYear()}` : `${MON[start.getMonth()]} – ${MON[e.getMonth()]} ${e.getFullYear()}`;
+}
 function drawWidgetBands(grid, start) {
   const N = ROWS * 7, gStart = toDate(iso(start)), gEnd = addDays(gStart, N - 1);
-  const ms = new Date(Math.floor(cur / 12), cur % 12, 1), me = new Date(Math.floor(cur / 12), cur % 12 + 1, 0);
+  const ms = WEEKS ? gStart : new Date(Math.floor(cur / 12), cur % 12, 1), me = WEEKS ? gEnd : new Date(Math.floor(cur / 12), cur % 12 + 1, 0);
   // 하루 만에 다 본 작품(영화 등)은 띠 없이 포스터만 (12-09 국자)
   const list = periods().filter(p => !String(p.id).startsWith('b') && p.s <= me && p.e >= ms && (p.open || +p.s !== +p.e)).sort((a, b) => a.s - b.s);
   if (!list.length) return;
