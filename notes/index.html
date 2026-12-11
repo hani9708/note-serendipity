@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>스택 노트</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  /* 스택 노트 기기 위젯 (2026-12-11 국자: A안 — 책 속 문장 위젯과 짝, 매시간 무작위 한 장)
+     맥 device-widgets/capture.py가 ?widget=medium|large&bg=clear|light|dark 로 찍는다.
+     본문은 자르지 않는다: 큰 위젯은 글자를 줄여 통째로, 중간 위젯은 들어가는 만큼 '온전한 문장'만 */
+  :root { --bg: #fff; --text: rgb(40, 38, 36); --muted: rgba(55, 53, 47, .62); --faint: rgba(55, 53, 47, .4); --rule: rgba(55, 53, 47, .6); color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root:not([data-bg="light"]) { --bg: #191919; --text: rgba(255,255,255,.9); --muted: rgba(255,255,255,.66); --faint: rgba(255,255,255,.4); --rule: rgba(255,255,255,.55); color-scheme: dark; } }
+  :root[data-bg="dark"] { --bg: #1c1c1e; --text: rgba(255,255,255,.92); --muted: rgba(255,255,255,.7); --faint: rgba(255,255,255,.42); --rule: rgba(255,255,255,.55); color-scheme: dark; }
+  :root[data-bg="clear"] { --bg: transparent; --text: #fff; --muted: rgba(255,255,255,.72); --faint: rgba(255,255,255,.42); --rule: rgba(255,255,255,.6); color-scheme: dark; }
+  :root[data-bg="light"] { --bg: #fff; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body { background: var(--bg); color: var(--text); word-break: keep-all; -webkit-font-smoothing: antialiased;
+    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+  .serif { font-family: "Noto Serif KR", serif; }
+  main { height: 100vh; padding: 16px 18px 14px; display: flex; }
+  .ic { width: 15px; height: 15px; opacity: .75; flex: none; margin-top: .3em; }
+  .col { flex: 1; min-width: 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: center; }
+  .head { display: flex; gap: 8px; }
+  .tt { font-weight: 700; line-height: 1.5; }
+  .bd { color: var(--muted); line-height: 1.75; padding-left: 23px; }
+  .cov { flex: none; object-fit: cover; border-radius: 2px; box-shadow: 0 1px 4px rgba(0,0,0,.25); background: var(--faint); }
+  /* 중간 */
+  .w-medium .wrap { flex: 1; min-width: 0; display: flex; gap: 14px; }
+  .w-medium .tt { font-size: 14.5px; }
+  .w-medium .bd { font-size: 10.5px; line-height: 1.7; margin-top: 5px; padding-left: 23px; }
+  .w-medium .cov { align-self: flex-end; width: 40px; height: 58px; }
+  .w-medium .cov.square { width: 56px; height: 56px; }
+  /* 큰 */
+  .w-large main { padding: 22px 22px 20px; }
+  .w-large .wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .w-large .col { gap: 14px; }
+  .w-large .tt { font-size: 19px; }
+  .w-large .bd { line-height: 1.85; }
+  .w-large .foot { display: flex; align-items: flex-end; gap: 12px; border-top: 1px solid var(--rule); padding-top: 12px; margin-top: 12px; font-size: 12px; line-height: 1.5; }
+  .w-large .foot .cov { width: 46px; height: 67px; }
+  .w-large .foot .cov.square { width: 60px; height: 60px; }
+  .w-large .foot .by { color: var(--muted); }
+  .w-large .foot .d { margin-left: auto; color: var(--faint); font-size: 11px; white-space: nowrap; }
+  .notice { margin: auto; color: var(--faint); font-size: 12px; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+// 데이터는 notes.enc (맥 lounge-sync가 매시간 만들어 올림): 노트 DB의 스택 노트 — 제목·본문·출처(책 표지 또는 글 대표 그림).
+// 주소 # 뒤의 열쇠(k=…)로 브라우저 안에서만 푼다. 열쇠는 서버로 전송되지 않는다. 책장·문장 위젯과 같은 열쇠.
+// DATA = { notes: [ {t, q, d:'YYYY-MM-DD', src:{title, by, img, shape:'book'|'square'}} ] }
+let DATA = { notes: [] };
+const QS = new URLSearchParams(location.search), WIDGET = QS.get('widget') || 'large';
+document.documentElement.dataset.bg = QS.get('bg') || '';
+document.body.classList.add('w-' + WIDGET);
+const ICON = 'https://s3-us-west-2.amazonaws.com/public.notion-static.com/9ec7b103-1553-4a2a-b093-ab61c8088259/stacknote.png';
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const kd = d => d ? `${+d.slice(5, 7)}월 ${+d.slice(8, 10)}일` : '';
+
+// 매시간 다른 노트 (12-11 국자: 매시간 무작위) — 날짜 + 시로 고름
+function hourIndex() {
+  const n = DATA.notes.length, d = new Date();
+  const seed = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${d.getHours()} note`;
+  let h = 2166136261; for (const c of seed) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+  return (h >>> 0) % n;
+}
+// 문장 조각: 마침표·물음표·느낌표 뒤, 또는 줄바꿈(문단·목록)에서 자르고, 사이의 공백·줄바꿈은 그대로 둔다
+const pieces = q => q.split(/(\n+|(?<=[.?!…”"’])[ \t]+)/);
+const html = s => esc(s).replace(/\n/g, '<br>');
+
+function render(i) {
+  const app = document.getElementById('app');
+  if (!DATA.notes.length) { app.innerHTML = '<p class="notice">스택 노트가 아직 없어요.</p>'; return markReady(); }
+  const n = DATA.notes[i], s = n.src || {};
+  const cov = s.img ? `<img class="cov ${s.shape === 'square' ? 'square' : ''}" src="${esc(s.img)}" alt="">` : '';
+  const head = `<div class="head"><img class="ic" src="${ICON}" alt=""><div class="tt">${esc(n.t)}</div></div>`;
+  const bd = n.q ? '<div class="bd serif"></div>' : '';
+  app.innerHTML = WIDGET === 'large'
+    ? `<div class="wrap"><div class="col">${head}${bd}</div>
+        <div class="foot">${cov}<div>${s.title ? `<b>${esc(s.title)}</b><br><span class="by">${esc(s.by)}</span>` : ''}</div><div class="d">${kd(n.d)} 쌓음</div></div></div>`
+    : `<div class="wrap"><div class="col">${head}${bd}</div>${cov}</div>`;
+  fit(n);
+  markReady();
+}
+
+function fit(n) {
+  const col = document.querySelector('.col'), tt = document.querySelector('.tt'), bd = document.querySelector('.bd');
+  const over = () => col.scrollHeight > col.clientHeight + 1;
+  const big = WIDGET === 'large';
+  const tts = big ? [19, 18, 17, 16, 15] : [14.5, 13.5, 12.5];
+  const bds = big ? [14, 13.5, 13, 12.5, 12, 11.5, 11, 10.5] : [10.5];
+  if (!bd) { for (const t of tts) { tt.style.fontSize = t + 'px'; if (!over()) break; } return; }
+  const ps = pieces(n.q);
+  // 1) 본문 전체: 본문 글자 → 제목 글자 순서로 줄여 본다
+  bd.innerHTML = html(n.q);
+  for (const t of tts) {
+    tt.style.fontSize = t + 'px';
+    for (const b of bds) { bd.style.fontSize = b + 'px'; if (!over()) return; }
+  }
+  // 2) 그래도 넘치면 '온전한 문장'만: 뒤 문장부터 뺀다 (문장 중간에서 자르지 않음). 제목은 큰 글자부터
+  bd.style.fontSize = (big ? 12.5 : 10.5) + 'px';
+  for (const t of tts) {
+    tt.style.fontSize = t + 'px';
+    for (let k = ps.length; k >= 1; k -= 2) {
+      bd.innerHTML = html(ps.slice(0, k).join('').trim());
+      if (!over()) return;
+    }
+  }
+  // 3) 첫 문장도 안 들어가면 그때만 말줄임
+  bd.style.cssText += ';display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden';
+}
+
+function markReady() {
+  const imgs = [...document.querySelectorAll('img')].map(i => i.complete ? null : new Promise(r => { i.onload = i.onerror = r; })).filter(Boolean);
+  Promise.all([document.fonts.ready, ...imgs]).then(() => {
+    // 그림이 늦게 뜨면 자리가 바뀌므로 다 뜬 뒤 한 번 더 맞춤
+    if (DATA.notes.length) fit(DATA.notes[cur]);
+    document.documentElement.dataset.ready = '1';
+  });
+}
+
+// ── 복호화: 책장·캘린더와 같은 방식 (HMAC-SHA256 카운터 키스트림 + 16바이트 태그) ──
+const b64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+async function hmac(key, data) { return new Uint8Array(await crypto.subtle.sign('HMAC', key, data)); }
+function cat(...parts) {
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0)); let i = 0;
+  for (const p of parts) { out.set(p, i); i += p.length; } return out;
+}
+async function decrypt(blob, rawKey) {
+  const key = await crypto.subtle.importKey('raw', rawKey, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const n = b64(blob.n), c = b64(blob.c), t = b64(blob.t);
+  const tag = (await hmac(key, cat(new TextEncoder().encode('tag'), n, c))).slice(0, 16);
+  if (tag.length !== t.length || tag.some((x, i) => x !== t[i])) throw new Error('열쇠가 맞지 않아요');
+  const out = new Uint8Array(c.length);
+  for (let i = 0, ctr = 0; i < c.length; i += 32, ctr++) {
+    const cb = new Uint8Array(4); new DataView(cb.buffer).setUint32(0, ctr);
+    const ks = await hmac(key, cat(n, cb));
+    for (let j = 0; j < 32 && i + j < c.length; j++) out[i + j] = c[i + j] ^ ks[j];
+  }
+  return JSON.parse(new TextDecoder().decode(out));
+}
+function notice(text) { document.getElementById('app').innerHTML = `<p class="notice">${text}</p>`; }
+let cur = 0;
+(async () => {
+  if (window.PREVIEW_DATA) DATA = window.PREVIEW_DATA;
+  else {
+    const k = new URLSearchParams(location.hash.slice(1)).get('k');
+    if (!k) return notice('주소에 열쇠가 없어요.');
+    try { DATA = await decrypt(await (await fetch('notes.enc', { cache: 'no-store' })).json(), b64(k)); }
+    catch (e) { return notice('노트를 불러오지 못했어요.'); }
+  }
+  cur = DATA.notes.length ? hourIndex() : 0;
+  if (QS.get('n') != null) cur = Math.min(+QS.get('n') || 0, DATA.notes.length - 1);   // 시안용: &n=번호
+  await document.fonts.ready;
+  render(cur);
+})();
+</script>
+</body>
+</html>
