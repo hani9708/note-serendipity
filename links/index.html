@@ -66,12 +66,18 @@ const pad = n => String(n).padStart(2, '0');
 const md = d => d ? `${+d.slice(5,7)}월 ${+d.slice(8,10)}일` : '';
 const short = t => String(t||'').replace(/^\[.*?\]\s*/, '').split(' — ')[0];
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; };
+// 라이트 배경에서 너무 옅은 책 색(예: 크림색 표지)은 어둡게 — 고리·실이 안 보여서
+const bcol = c => { const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c||''); if (!m) return LIGHT ? '#888' : (c||'#bbb');
+  const v = [1,2,3].map(i => parseInt(m[i],16)), lum = (.299*v[0]+.587*v[1]+.114*v[2])/255;
+  if (LIGHT && lum > .62) return `rgb(${v.map(x => Math.round(x*.5)).join(',')})`;
+  if (!LIGHT && lum < .3) return `rgb(${v.map(x => Math.round(x*.55+255*.25)).join(',')})`;
+  return c; };
 const areaOf = id => { const n = DATA.nodes.find(x => x.id === id); return (n?.area || []).find(a => AREA[a]) || ''; };
 
 function graphSVG(W, H) {
   const D = DATA;
   const nodes = D.nodes.map(n => ({...n, a:(n.area||[]).find(x => AREA[x]) || ''})), byId = Object.fromEntries(nodes.map(n => [n.id, n]));
-  D.books.forEach(b => { const n = {id:'b'+b.id, t:b.t, kind:'book', c:b.c}; nodes.push(n); byId[n.id] = n; });
+  D.books.forEach(b => { const n = {id:'b'+b.id, t:b.t, kind:'book', c:bcol(b.c)}; nodes.push(n); byId[n.id] = n; });
   const links = D.edges.map(([a,b]) => ({source:a, target:b, k:'n'}));
   D.nodes.forEach(n => { if (n.book && byId['b'+n.book]) links.push({source:n.id, target:'b'+n.book, k:'b'}); });
   const deg = {}; links.forEach(l => { deg[l.source] = (deg[l.source]||0)+1; deg[l.target] = (deg[l.target]||0)+1; });
