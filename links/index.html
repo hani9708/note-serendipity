@@ -169,10 +169,16 @@ function render() {
   if (!DATA || !DATA.nodes.length) { app.innerHTML = '<p class="notice">노트가 아직 없어요.</p>'; return markReady(); }
   const P = DATA.pairs || [];
   if (WIDGET === 'xlarge') {
-    const W = 478, H = innerHeight - 30 - 16;
+    // 아이패드 미니 아주 큰(635×306, 12-11 국자: 프로 그림을 줄이면 글씨가 너무 작음) → 거미줄을 좁히고 조합 칸을 넓힘
+    const MINI = innerWidth < 700;
+    if (MINI) { app.style.padding = '12px 14px 10px'; }
+    const W = MINI ? 285 : 478, H = innerHeight - (MINI ? 22 : 30) - 16;
     const side = P.length ? `<div class="side"><div class="hd">이번 주 조합 · ${md(DATA.week)} 주</div>${P.map((p,i) => `<div class="pr"><div class="ab"><span class="num">${i+1}</span><div>${esc(short(p.a.title))} <span class="x">↔</span> ${esc(short(p.b.title))}</div></div><div class="q serif">${esc(p.q)}</div></div>`).join('')}</div>` : '';
     app.innerHTML = `<div class="gw">${graphSVG(W, H)}</div>${side}`;
-    const sd = app.querySelector('.side'); if (sd) { sd.style.overflow = 'hidden'; fitText(sd, [['.ab',1],['.q',.96]], [11.5,11,10.5,10,9.5]); }
+    const sd = app.querySelector('.side');
+    if (sd) { sd.style.overflow = 'hidden';
+      if (MINI) { sd.style.paddingLeft = '14px'; sd.style.marginLeft = '4px'; sd.style.gap = '9px'; sd.querySelectorAll('.q').forEach(q => q.style.marginTop = '2px'); }
+      fitText(sd, [['.ab',1],['.q',.96]], MINI ? [12,11.5,11,10.5,10] : [11.5,11,10.5,10,9.5]); }
   } else if (WIDGET === 'large') {
     app.innerHTML = `<div class="col" style="overflow:hidden"><div class="hd">이번 주 조합 · ${md(DATA.week)} 주</div>${P.map(p => pairHTML(p, true)).join('')}</div>`;
     app.querySelectorAll('.pp .q').forEach(q => { q.style.marginTop = '7px'; q.style.paddingTop = '6px'; });
