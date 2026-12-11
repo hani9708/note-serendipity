@@ -121,15 +121,28 @@ function graphSVG(W, H) {
     svg += `<circle cx="${mx}" cy="${my}" r="6" fill="var(--gold)"/><text x="${mx}" y="${my+3.1}" font-size="8.5" font-weight="700" text-anchor="middle" fill="#2b2925">${i+1}</text>`; });
   const lab = c => { const m = /^#?(..)(..)(..)$/.exec(c||''); if (!m) return 'var(--muted)';
     const f = i => Math.round(parseInt(m[i],16)*(LIGHT ? .75 : .4) + (LIGHT ? 0 : 255*.6)); return `rgb(${f(1)},${f(2)},${f(3)})`; };
+  // 이름표 자리: 위·아래·오른쪽·왼쪽 네 후보 중 점·실·다른 이름표와 가장 덜 겹치는 곳 (그 책 노트들이 몰린 반대쪽을 먼저)
   const placed = [];
+  const segHit = (bx, l) => { const a = l.source, b = l.target; for (let t = 0; t <= 1; t += .1) { const x = a.x + (b.x-a.x)*t, y = a.y + (b.y-a.y)*t;
+      if (x > bx[0] && x < bx[2] && y > bx[1] && y < bx[3]) return 1; } return 0; };
   web.filter(n => n.kind==='book' && n.t).forEach(n => {
-    const t = n.t.length > 10 ? n.t.slice(0,9)+'…' : n.t, w = t.length*8.4;
-    const kids = links.filter(l => l.k==='b' && l.target===n).map(l => l.source), cy = kids.length ? kids.reduce((a,k) => a+k.y, 0)/kids.length : n.y-1;
-    let y = cy > n.y+2 ? n.y-n.r-5 : n.y+n.r+12;
-    const bx = [n.x-w/2, y-10, n.x+w/2, y+2];
-    if (placed.some(p => !(bx[2]<p[0] || bx[0]>p[2] || bx[3]<p[1] || bx[1]>p[3]))) y = (y < n.y ? n.y+n.r+12 : n.y-n.r-5);
-    placed.push(bx);
-    svg += `<text x="${n.x}" y="${y}" font-size="9" text-anchor="middle" fill="${lab(n.c)}" paint-order="stroke" stroke="var(--ring)" stroke-width="3">${esc(t)}</text>`; });
+    const t = n.t.length > 10 ? n.t.slice(0,9)+'…' : n.t, w = t.length*8.4, h = 11;
+    const kids = links.filter(l => l.k==='b' && l.target===n).map(l => l.source), cy = kids.length ? kids.reduce((a,k) => a+k.y, 0)/kids.length : n.y+1;
+    const up = cy > n.y + 2;
+    const cands = [
+      {x:n.x, y:n.y-n.r-5, anchor:'middle', bx:[n.x-w/2, n.y-n.r-5-h, n.x+w/2, n.y-n.r-3], pref: up ? 0 : 1},
+      {x:n.x, y:n.y+n.r+12, anchor:'middle', bx:[n.x-w/2, n.y+n.r+2, n.x+w/2, n.y+n.r+14], pref: up ? 1 : 0},
+      {x:n.x+n.r+5, y:n.y+3.5, anchor:'start', bx:[n.x+n.r+4, n.y-7, n.x+n.r+6+w, n.y+5], pref: 2},
+      {x:n.x-n.r-5, y:n.y+3.5, anchor:'end', bx:[n.x-n.r-6-w, n.y-7, n.x-n.r-4, n.y+5], pref: 2}];
+    const cost = c => { const bx = c.bx; let k = c.pref * .5;
+      if (bx[0] < 2 || bx[2] > W-2 || bx[1] < 2 || bx[3] > H-2) k += 50;
+      nodes.forEach(m => { if (m !== n && m.x+m.r+1 > bx[0] && m.x-m.r-1 < bx[2] && m.y+m.r+1 > bx[1] && m.y-m.r-1 < bx[3]) k += 10; });
+      placed.forEach(p => { if (!(bx[2]<p[0] || bx[0]>p[2] || bx[3]<p[1] || bx[1]>p[3])) k += 30; });
+      links.forEach(l => { if (l.source !== n && l.target !== n) k += segHit(bx, l) * 2; });
+      return k; };
+    const best = cands.map(c => [cost(c), c]).sort((a,b) => a[0]-b[0])[0][1];
+    placed.push(best.bx);
+    svg += `<text x="${best.x}" y="${best.y}" font-size="9" text-anchor="${best.anchor}" fill="${lab(n.c)}" paint-order="stroke" stroke="var(--ring)" stroke-width="3">${esc(t)}</text>`; });
   svg += '</svg>';
   const think = D.nodes.filter(n => n.kind!=='scrap').length, alone = D.nodes.filter(n => n.kind!=='scrap' && !deg[n.id]).length;
   const used = Object.keys(AREA).filter(k => D.nodes.some(n => (n.area||[])[0]===k)).slice(0,3);
