@@ -427,6 +427,7 @@ function render() {
     }); }
   // 12-12: 표지 크기·자리를 정한 뒤에 띠를 그림 (띠 끝 = 표지 가운데)
   if (WIDGET && QS.get('bands') !== '0') drawWidgetBands(grid, start);
+  if (!WIDGET) { const over = document.documentElement.scrollHeight - innerHeight; if (over > 0 && FIT_EXTRA < 80) { FIT_EXTRA += over; return render(); } }
   if (WIDGET) markReady();
   box.querySelectorAll('.covers img').forEach(img => {
     const id = img.dataset.id, b = DATA.books[id];
@@ -451,12 +452,14 @@ function fitHeight(box) {
   const stEl = box.querySelector('.stats'), cs = stEl && getComputedStyle(stEl);
   const foot = WIDGET && stEl ? stEl.offsetHeight + parseFloat(cs.marginTop) + parseFloat(getComputedStyle(document.querySelector('main')).paddingBottom)
     : document.documentElement.scrollHeight - (g.bottom + scrollY);
-  const avail = innerHeight - (g.top + scrollY) - foot - 2;
-  ROWH = WIDGET ? Math.floor(avail / ROWS) : Math.round(clamp(avail / ROWS, 88, grid.clientWidth / 7 * 1.12));
+  const avail = innerHeight - (g.top + scrollY) - foot - 2 - (WIDGET ? 0 : FIT_EXTRA);
+  ROWH = WIDGET ? Math.floor(avail / ROWS) : Math.round(clamp(avail / ROWS, 64, grid.clientWidth / 7 * 1.12));   // 12-12: 최소 88 → 64 (임베드가 낮아도 스크롤 바 없이)
   grid.querySelectorAll('.day').forEach(d => { d.style.aspectRatio = 'auto'; d.style.height = ROWH + 'px'; });
 }
 let fitTimer;
-addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(() => { if (cur !== undefined) render(); }, 150); });
+// 12-12 국자: 노션 임베드에 스크롤 바가 생김(문서가 9px 넘침) → 그린 뒤 넘치면 그만큼 칸을 줄여 다시 그림
+let FIT_EXTRA = 0;
+addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(() => { if (cur !== undefined) { FIT_EXTRA = 0; render(); } }, 150); });
 
 let VIEW = 'both';
 let BANCH;   // 띠 끝 위치(칸 안 px). drawHang이 정함
@@ -569,7 +572,8 @@ function drawHang(grid, start) {
   // 표지는 칸 안에 들어오는 만큼 크게 (띠 위로 22% 솟음)
   const low = Math.max(0, ...tagged.map(p => p.lane));
   const PH = Math.round(clamp((rowH - 8 - (TOP + low * PITCH + H / 2)) / .78, 39, cw * .44 * 1.5)), PW = Math.round(PH / 1.5), LIFT = Math.round(PH * .22);
-  const need = Math.max(TOP + n * PITCH + 8, ...tagged.map(p => TOP + p.lane * PITCH + H / 2 - LIFT + PH + 10));
+  // 12-12: 포스터는 칸 크기에 맞춰 그리므로(QH) 칸이 커져야 하는 건 띠가 많을 때뿐 (포스터 최소 높이 30px)
+  const need = Math.max(TOP + n * PITCH + 8, tagged.length ? 34 + 30 + 8 : 0);
   // 12-12 국자: 독서 캘린더와 같은 정돈 — 포스터는 칸 왼쪽(날짜 숫자와 같은 선)에 한 줄, 하루 최대 2편(둘이면 칸 폭에 맞춰 나란히), 그 이상은 「+n」
   const PADL = 8, GAPP = 6;
   // 포스터는 띠 줄(lane)과 상관없이 칸마다 같은 자리·같은 크기: 날짜 숫자 아래(34px)부터 칸 아래 8px까지 (독서 캘린더와 같음). 띠는 포스터 뒤로 지나감
