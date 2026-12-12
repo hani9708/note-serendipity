@@ -57,6 +57,7 @@
     background: center/cover no-repeat var(--line); box-shadow: 0 0 0 1px var(--line), 0 6px 16px rgba(0,0,0,.18); transition: transform .2s; }
   .frame::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--mc); }
   a.frame:hover { transform: translateY(-3px); }
+  .slots.fit .frame { aspect-ratio: auto; height: var(--fh); width: calc(var(--fh) * 2 / 3); max-width: 100%; }
   .plate { margin-top: 10px; }
   .plate b { display: block; font-family: "Noto Serif KR", "Apple Myungjo", serif; font-weight: 600; font-size: 14px; line-height: 1.35;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -170,7 +171,22 @@ function render() {
     a.addEventListener('mouseenter', () => showTip(a, `<b>${esc(short(e.t))}</b><span class="s"> · ${e.d.slice(5).replace('-', '/')}${e.f ? ' · ' + esc(e.f) : ''}</span>`));
     a.addEventListener('mouseleave', () => tip.classList.remove('on'));
   });
+  fitSlots();
 }
+
+// 12-12 국자: 노션 임베드 높이보다 길어 스크롤 바가 생김 → 넘치는 만큼 포스터 높이만 줄임(폭 = 높이 × 2/3, 칸 왼쪽).
+// 칸 폭은 그대로라 제목·이유 글자는 줄바꿈이 늘지 않음
+function fitSlots() {
+  const sl = document.querySelector('.slots'); if (!sl) return;
+  sl.style.removeProperty('--fh'); sl.classList.remove('fit');
+  const fr = sl.querySelector('.frame'); if (!fr) return;
+  const over = document.documentElement.scrollHeight - innerHeight;
+  if (over <= 0) return;
+  const rows = Math.round(sl.getBoundingClientRect().height / (fr.getBoundingClientRect().height + 60)) || 1;
+  const h = Math.max(90, fr.getBoundingClientRect().height - over / rows - 1);
+  sl.style.setProperty('--fh', h.toFixed(1) + 'px'); sl.classList.add('fit');
+}
+let fitT; addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(fitSlots, 120); });
 
 // 테마: 자동(기기 설정을 따름) → 라이트 → 다크. 위젯끼리 같은 값을 쓴다
 const THEME_KEY = 'widget-theme', THEMES = ['auto', 'light', 'dark'];
