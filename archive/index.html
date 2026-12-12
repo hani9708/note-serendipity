@@ -110,8 +110,12 @@
     background: var(--tape, rgba(214, 196, 158, .62)); transform: rotate(var(--tr, -5deg)); }
   .note b { display: block; font-size: 13px; font-weight: 700; line-height: 1.35; margin-bottom: 2px; }
   .note .s { color: #6f6a60; }
-  .note .rv { width: 0; min-width: 100%; white-space: normal; margin-top: 4px; color: #6f6a60; font-size: 11.5px; line-height: 1.45;
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  /* 12-12 Library 메모지와 같게: 제목 옆 종류(작가 자리)·감상 안 자르고 작고 진하게 */
+  .note .rv { width: 0; min-width: 100%; white-space: normal; margin-top: 4px; color: #3f3b35; font-size: 10.5px; line-height: 1.5; }
+  .note .hd { margin-bottom: 2px; line-height: 1.35; }
+  .note .hd b { display: inline; font-size: 13.5px; margin: 0; }
+  .note .hd .au { font-size: 11px; color: #6f6a60; margin-left: 5px; white-space: nowrap; }
+  .note.wide { width: 190px; }
   .note .st { color: var(--ink, #6f6a60); }
   /* 별점 스티커 (12-09 텀블벅 레퍼런스: 메모지 바깥쪽 가장자리에 책 색 별을 흩어 붙임) */
   .note .star { position: absolute; width: 17px; height: 17px; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.22)); }
@@ -307,6 +311,9 @@ zoom.className = 'zoom';
 document.body.appendChild(zoom);
 const zEsc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const longDate = s => { const [a, b, c] = s.split('-').map(Number); return `${a}년 ${b}월 ${c}일`; };
+// 12-12: 해를 넘긴 기간은 「25년 12월 13일 – 3월 14일」 (메모지 한 줄에 들어가게)
+const rangeDate = (s, d) => s.slice(0, 4) === d.slice(0, 4) ? `${longDate(s)} – ${+d.slice(5, 7)}월 ${+d.slice(8, 10)}일`
+  : `${s.slice(2, 4)}년 ${+s.slice(5, 7)}월 ${+s.slice(8, 10)}일 – ${+d.slice(5, 7)}월 ${+d.slice(8, 10)}일`;
 const shortDate = (from, s) => from && from.slice(0, 4) === s.slice(0, 4) ? `${+s.slice(5, 7)}월 ${+s.slice(8, 10)}일` : longDate(s);
 let zoomTimer;
 // z = { img, color, title, sub, stars, when, review, feel }
@@ -361,8 +368,8 @@ function zoomIn(el, z) {
   zoom.innerHTML = `<div class="sh"></div><div class="bx${z.kind === 'case' ? ' case' : ''}${STYLE === 'A' ? ' flat' : ''}" style="--d:${d}px;--W:${ZWp}px;--H:${Math.round(ZWp * 1.5)}px;--zc:${zEsc(z.color || '#ddd')};--sc:${zEsc(z.spineColor || z.color || '#888')}">`
     + `<i class="tp"></i><i class="lf"${z.spine ? ` style="background-image:url('${zEsc(z.spine)}')"` : ''}>${spineIn}</i>`
     + `<i class="fr"${z.img ? ` style="background-image:url('${zEsc(z.img)}')"` : ''}></i></div>`
-    + `<div class="note">${sticker ? `<span class="sticker">${sticker[0]}</span>` : ''}<b>${zEsc(z.title)}</b>`
-    + `${z.sub ? `<div>${zEsc(z.sub)}</div>` : ''}${starWords(z.stars) ? `<div class="st">${zEsc(starWords(z.stars))}</div>` : ''}${z.when ? `<div class="s">${zEsc(z.when).replace(/(\d+[년월일]) (?=\d)/g, '$1\u00a0').replace(/(읽는|보는) 중/g, '$1\u00a0중').replace(/ ~ /g, ' ~\u00a0').replace(/ ~$/, '\u00a0~')}</div>` : ''}`
+    + `<div class="note">${sticker ? `<span class="sticker">${sticker[0]}</span>` : ''}<div class="hd"><b>${zEsc(z.title)}</b>${z.sub ? `<span class="au">${zEsc(z.sub)}</span>` : ''}</div>`
+    + `${starWords(z.stars) ? `<div class="st">${zEsc(starWords(z.stars))}</div>` : ''}${z.when ? `<div class="s">${zEsc(z.when).replace(/(\d+[년월일]) (?=\d)/g, '$1\u00a0').replace(/(읽는|보는) 중/g, '$1\u00a0중').replace(/ ~ /g, ' ~\u00a0').replace(/ ~$/, '\u00a0~')}</div>` : ''}`
     + `${z.review ? `<div class="rv">${zEsc(z.review)}</div>` : ''}</div>`;
   if (src) {
     const lf = zoom.querySelector('.lf'), s = (ZWp * 1.5) / src.offsetHeight;
@@ -402,6 +409,7 @@ function zoomIn(el, z) {
   zoom.classList.add('on');
   const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
   // 메모지는 표지의 오른쪽(자리가 없으면 왼쪽) 4분의 1만 덮고 바깥으로 나오게 (12-09 국자: 메모지가 표지를 다 가림)
+  if ((z.review || '').length > 70) zoom.querySelector('.note').classList.add('wide');
   const note = zoom.querySelector('.note'), nw = note.offsetWidth, R = ZW * .74, Lf = ZW * .26, spine = ZW * .14;
   let left = Math.max(6 + spine, Math.min(cx - ZW / 2, innerWidth - ZW - 6)), side = 'r';
   if (left + R + nw > innerWidth - 6) {
@@ -448,7 +456,7 @@ function zoomOut() { clearTimeout(zoomTimer); zoomTimer = setTimeout(() => { zoo
 addEventListener('scroll', () => zoom.classList.remove('on'), true);
 // 작품 → 메모지 내용: 포스터 · 제목 · 종류(게임이면 플랫폼) · 본 기간(또는 시작일 ~ 보는 중) · 여운 스티커
 function itemZoom(e) {
-  const when = e.r ? `${longDate(e.s || e.d)} ~` : (e.s && e.s !== e.d ? `${longDate(e.s)} – ${shortDate(e.s, e.d)}` : longDate(e.d));
+  const when = e.r ? `${longDate(e.s || e.d)} ~` : (e.s && e.s !== e.d ? rangeDate(e.s, e.d) : longDate(e.d));
   return { img: e.p, color: e.c, title: e.t, sub: e.k === 'game' && e.pf ? `게임 · ${e.pf}` : KIND[e.k], stars: e.st, when, review: e.rv, feel: e.f,
     kind: 'case', spineColor: e.c, spineText: short(e.t), spineInk: e.ink, depth: e.k === 'series' ? .16 : .1 };
 }
