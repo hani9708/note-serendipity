@@ -695,7 +695,7 @@ function zoomIn(img, b, extra) {
   const ZW = Math.round(clamp(cw * 1.4, 150, 200)), ZH = Math.round(ZW * 1.5);
   const sticker = (b.feel || '').match(/\p{Extended_Pictographic}/u);
   const md2 = (a, z) => a.slice(0, 4) === z.slice(0, 4) ? `${+z.slice(5, 7)}월 ${+z.slice(8)}일` : longDate(z);
-  const when = b.done ? (b.k !== 'book' && b.start && b.start !== b.done ? rangeDate(b.start, b.done) : longDate(b.done)) : `${longDate(b.start)} ~`;
+  const when = b.done ? longDate(b.done)   /* 12-12 국자: 다 본 날만 — 기간은 띠가 보여 줌 */ : `${longDate(b.start)} ~`;
   zoom.innerHTML = `<img src="${esc(b.cover || '')}" alt=""><div class="note">${sticker ? `<span class="sticker">${sticker[0]}</span>` : ''}
     <div class="hd"><b>${esc(b.title)}</b>${(b.k === 'book' && b.author ? b.author.split(/[,·]/)[0].trim() : b.sub) ? `<span class="au">${esc(b.k === 'book' && b.author ? b.author.split(/[,·]/)[0].trim() : b.sub)}</span>` : ''}</div>${starWords(b.stars) ? `<div class="st">${esc(starWords(b.stars))}</div>` : ''}<div class="s">${esc(extra || when).replace(/(\d+[년월일]) (?=\d)/g, '$1\u00a0').replace(/ ~ /g, ' ~\u00a0').replace(/ ~$/, '\u00a0~')}</div>${b.review ? `<div class="rv">${esc(b.review)}</div>` : ''}</div>`;
   // 표지 자리를 중심으로 띄우되 화면 밖으로 나가지 않게 (메모지가 오른쪽으로 18px 삐져나옴)
