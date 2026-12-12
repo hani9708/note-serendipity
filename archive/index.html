@@ -456,7 +456,7 @@ function zoomOut() { clearTimeout(zoomTimer); zoomTimer = setTimeout(() => { zoo
 addEventListener('scroll', () => zoom.classList.remove('on'), true);
 // 작품 → 메모지 내용: 포스터 · 제목 · 종류(게임이면 플랫폼) · 본 기간(또는 시작일 ~ 보는 중) · 여운 스티커
 function itemZoom(e) {
-  const when = e.r ? `${longDate(e.s || e.d)} ~` : (e.s && e.s !== e.d ? rangeDate(e.s, e.d) : longDate(e.d));
+  const when = e.r ? `${longDate(e.s || e.d)} ~` : longDate(e.d)   /* 12-12 국자: 다 본 날만 (텀블벅 레퍼런스·Library처럼, 기간은 감상 캘린더 띠가 보여 줌) */;
   return { img: e.p, color: e.c, title: e.t, sub: e.k === 'game' && e.pf ? `게임 · ${e.pf}` : KIND[e.k], stars: e.st, when, review: e.rv, feel: e.f,
     kind: 'case', spineColor: e.c, spineText: short(e.t), spineInk: e.ink, depth: e.k === 'series' ? .16 : .1 };
 }
