@@ -187,6 +187,10 @@
   .bx .fr { inset: 0; transform: translateZ(calc(var(--d) / 2)); border-radius: 1px 3px 3px 1px;
     background: center / cover no-repeat var(--zc, #ddd);
     box-shadow: inset 5px 0 6px -4px rgba(0,0,0,.35), inset -1px 0 0 rgba(0,0,0,.08); }
+  /* 12-12 국자: 포스터 전시(A)에서 꺼낼 때 책등이 이상함 → 포스터는 종이라 두께 없이 평평하게 떠오름 (캘린더와 같은 방식) */
+  .zoom > .bx.flat { transform: rotateZ(-1.5deg); }
+  .bx.flat .lf, .bx.flat .tp { display: none; }
+  .bx.flat .fr { transform: none; border-radius: 3px; box-shadow: 0 2px 6px rgba(0,0,0,.12), 0 14px 34px rgba(0,0,0,.28); }
   .bx .lf { top: 0; height: 100%; width: var(--d); left: calc(50% - var(--d) / 2);
     transform: rotateY(-90deg) translateZ(calc(var(--W) / 2));
     background: center / 100% 100% no-repeat var(--sc, #888); filter: brightness(.78); overflow: hidden;
@@ -335,20 +339,26 @@ function tapeColor(hex, kind) {
   if (kind === 'paper') return `hsl(${Math.round(h)}, ${Math.round(Math.min(s * .75, .65) * 100)}%, ${s > .5 ? 90 : 92}%)`;
   return `hsla(${Math.round(h)}, ${Math.round(s * 100)}%, ${Math.round(Math.max(.5, Math.min(l, .72)) * 100)}%, .8)`;   // 어두운 표지도 테이프는 중간 밝기로 (레퍼런스 테이프는 모두 중간 톤)
 }
+let zoomSrc = null;   // 12-12: 포스터 전시(A)에선 떠오른 포스터 뒤로 원래 포스터 가장자리가 비쳐 겹쳐 보임 → 떠 있는 동안 원래 것을 숨김
 function zoomIn(el, z) {
   clearTimeout(zoomTimer);
+  if (zoomSrc && zoomSrc !== el) zoomSrc.style.opacity = '';
+  zoomSrc = STYLE === 'A' ? el : null;
+  if (zoomSrc) zoomSrc.style.opacity = '0';
   const r = el.getBoundingClientRect();
-  const ZW = Math.round(Math.max(100, Math.min(170, (innerHeight - 16) / 1.5))), ZH = Math.round(ZW * 1.5);
+  // 12-12: 포스터 전시(A)는 포스터가 이미 커서(위젯 높이 가득) 170px 상한이면 안 커지고 원래 포스터와 어긋나 겹쳐 보임 → 원래보다 12% 크게(화면 안에서)
+  const capA = STYLE === 'A' ? Math.min((innerHeight - 16) / 1.5, r.height * 1.12 / 1.5) : 0;
+  const ZW = Math.round(Math.max(100, capA || Math.min(170, (innerHeight - 16) / 1.5))), ZH = Math.round(ZW * 1.5);
   const sticker = (z.feel || '').match(/\p{Extended_Pictographic}/u);
   // 입체 상자: 두께 d = 표지 폭 × (두께 / 표지 가로). 책등 그림이 없으면 색 + 세로 제목
-  const ZWp = Math.round(Math.max(100, Math.min(170, (innerHeight - 16) / 1.5)));
+  const ZWp = ZW;
   // 꽂힌 책등을 그대로 복제해 왼쪽 면에 씀 (12-09 국자: 꺼냈을 때 책등이 꽂힌 모습과 다름). 그림 책등은 같은 그림이라 그대로
   const src = el.closest('.B') ? el : null;
   // 두께 = 실제 케이스 비율(영화·게임 표지 폭의 10%, 시리즈 박스 16%). 꽂힌 책등은 읽히게 2.5배쯤 두껍게 그려서, 꺼낼 때는 그 비율을 따르지 않고
   // 책등을 얇은 폭에 맞게 다시 그림 (12-09 국자: 꺼냈을 때 너무 투박, 실제 DVD·PS5·스위치 케이스는 훨씬 얇다)
   const d = Math.max(5, Math.min(ZWp * .4, ZWp * (z.depth || .12)));
   const spineIn = z.spine ? '' : `<span style="--si:${z.spineInk || '#fff'}">${zEsc(z.spineText || '')}</span>`;
-  zoom.innerHTML = `<div class="sh"></div><div class="bx${z.kind === 'case' ? ' case' : ''}" style="--d:${d}px;--W:${ZWp}px;--H:${Math.round(ZWp * 1.5)}px;--zc:${zEsc(z.color || '#ddd')};--sc:${zEsc(z.spineColor || z.color || '#888')}">`
+  zoom.innerHTML = `<div class="sh"></div><div class="bx${z.kind === 'case' ? ' case' : ''}${STYLE === 'A' ? ' flat' : ''}" style="--d:${d}px;--W:${ZWp}px;--H:${Math.round(ZWp * 1.5)}px;--zc:${zEsc(z.color || '#ddd')};--sc:${zEsc(z.spineColor || z.color || '#888')}">`
     + `<i class="tp"></i><i class="lf"${z.spine ? ` style="background-image:url('${zEsc(z.spine)}')"` : ''}>${spineIn}</i>`
     + `<i class="fr"${z.img ? ` style="background-image:url('${zEsc(z.img)}')"` : ''}></i></div>`
     + `<div class="note">${sticker ? `<span class="sticker">${sticker[0]}</span>` : ''}<b>${zEsc(z.title)}</b>`
@@ -429,12 +439,12 @@ function zoomIn(el, z) {
   zoom.classList.add('on');
   // 처음엔 책등이 정면(꽂혀 있던 모습) → 앞으로 나오며 돌아 표지가 보임
   const bx = zoom.querySelector('.bx');
-  bx.style.transition = 'none'; bx.style.transform = 'rotateY(90deg)';
+  bx.style.transition = 'none'; bx.style.transform = STYLE === 'A' ? 'rotateZ(0deg)' : 'rotateY(90deg)';
   zoom.offsetWidth;
   zoom.style.transition = ''; bx.style.transition = ''; bx.style.transform = '';
   Object.assign(zoom.style, { opacity: 1, transform: 'none' });
 }
-function zoomOut() { clearTimeout(zoomTimer); zoomTimer = setTimeout(() => zoom.classList.remove('on'), 60); }
+function zoomOut() { clearTimeout(zoomTimer); zoomTimer = setTimeout(() => { zoom.classList.remove('on'); if (zoomSrc) { zoomSrc.style.opacity = ''; zoomSrc = null; } }, 60); }
 addEventListener('scroll', () => zoom.classList.remove('on'), true);
 // 작품 → 메모지 내용: 포스터 · 제목 · 종류(게임이면 플랫폼) · 본 기간(또는 시작일 ~ 보는 중) · 여운 스티커
 function itemZoom(e) {
