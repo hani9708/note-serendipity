@@ -197,7 +197,18 @@
   body:not(.widget) .hangp { border-radius: 2px; box-shadow: 0 0 0 .5px rgba(0,0,0,.12), 0 2px 6px rgba(0,0,0,.3); }
   body:not(.widget) .hangp.faint { opacity: .45; box-shadow: none; }
   body:not(.widget) .hangp.faint:hover { opacity: 1; }
+  body:not(.widget) .seg.behind { opacity: .3; }
+  body:not(.widget) .lanes.focus .seg.behind.hl { opacity: 1; }
   body:not(.widget) .hmore { position: absolute; font-size: 10.5px; color: var(--muted); pointer-events: none; }
+
+  /* ── 12-12 노션 캘린더와 같은 정돈 (기기 위젯) ── 모든 칸 같은 선 · 표지 칸 왼쪽(날짜와 같은 선) · 숫자 배지는 차분하게 오른쪽 아래 */
+  body.widget .day { border-top: 1px solid var(--rule); }
+  body.widget .day.bb { border-bottom: 0; }
+  body.widget .grid { border-bottom: 1px solid var(--rule); }
+  body.widget .covers, body.widget .covers.one { left: 3px; transform: none; }
+  body.widget .covers .cnt { top: auto; bottom: -4px; right: -5px; background: rgba(30,30,32,.9); color: rgba(255,255,255,.78);
+    font-weight: 600; box-shadow: 0 0 0 1px rgba(255,255,255,.22); }
+  :root[data-bg="light"] body.widget .covers .cnt { background: #fff; color: rgba(55,53,47,.65); box-shadow: 0 0 0 1px rgba(55,53,47,.2); }
 </style>
 </head>
 <body>
@@ -385,7 +396,6 @@ function render() {
   const grid = box.querySelector('.grid');
   if (VIEW === 'bars') drawBars(grid, start);
   if (VIEW === 'both') drawHang(grid, start);
-  if (WIDGET && QS.get('bands') !== '0') drawWidgetBands(grid, start);
   // 위젯: 칸이 높아지면(&weeks) 표지가 칸 폭보다 넓어져 옆 칸을 덮음 → 칸 폭 안으로 (12-10)
   if (WIDGET) { const cw = grid.clientWidth / 7;
     grid.querySelectorAll('.covers').forEach(c => { const n = c.querySelectorAll('img').length;
@@ -415,6 +425,8 @@ function render() {
       }
       day.insertAdjacentHTML('beforeend', html);
     }); }
+  // 12-12: 표지 크기·자리를 정한 뒤에 띠를 그림 (띠 끝 = 표지 가운데)
+  if (WIDGET && QS.get('bands') !== '0') drawWidgetBands(grid, start);
   if (WIDGET) markReady();
   box.querySelectorAll('.covers img').forEach(img => {
     const id = img.dataset.id, b = DATA.books[id];
@@ -448,6 +460,7 @@ addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout
 
 let VIEW = 'both';
 let BANCH;   // 띠 끝 위치(칸 안 px). drawHang이 정함
+let HANG_AT = null;   // dayNum → 그날 칸에 걸린 포스터 id들 (띠 흐림용, drawHang이 정함)
 if (WIDGET) VIEW = QS.get('view') || 'dots';  // 감상은 한 편씩 차례로 봐서 기간이 짧고 겹치지 않음 → 띠 + 매단 포스터 (레퍼런스와 같은 모양)
 function setView(v) { VIEW = v; try { localStorage.setItem('cal-view', v); } catch (e) {} pinned = null; hide(); zoomOut(); render(); }
 const toDate = s => { const [a, b, c] = s.split('-').map(Number); return new Date(a, b - 1, c); };
@@ -479,14 +492,17 @@ const activeOn = (p, d) => p.act.some(([s, e]) => dayNum(d) >= s && dayNum(d) <=
 function drawPieces(lanes, p, r, rowH, y0, rs, a, z, first, trimEnd, cw, H, fadeEnd) {
   const n0 = dayNum(a), n1 = dayNum(z), base = days(rs, a) * cw;
   const on = n => p.act.some(([s, e]) => n >= s && n <= e);
+  // 12-12 국자: 「띠가 어떤 띠인지 모르겠다」 → 다른 작품 포스터 뒤를 지나는 날은 흐리게 (위젯 12-09와 같은 규칙)
+  const fr = n => !!HANG_AT && (HANG_AT[n] || []).some(x => x !== p.id);
+  const st = n => (on(n) ? 1 : 0) + (fr(n) ? 2 : 0);
   for (let k = n0; k <= n1;) {
-    const act = on(k); let j = k;
-    while (j < n1 && on(j + 1) === act) j++;
+    const s0 = st(k), act = on(k), dim = fr(k); let j = k;
+    while (j < n1 && st(j + 1) === s0) j++;
     const isFirst = first && k === n0, isLast = j === n1;
     const anc = typeof BANCH === 'number' ? BANCH : cw * .5;   // 12-12: 띠 끝 = 포스터 가운데(포스터가 칸 왼쪽이면 왼쪽)
     const x0 = base + (k - n0) * cw + (isFirst ? anc : 0);
     const x1 = base + (j - n0 + 1) * cw - (isLast && trimEnd ? cw - anc : 0);
-    segment(lanes, p, r, rowH, y0, x0, x1, (act ? '' : 'idle') + (isLast && fadeEnd ? ' open' : ''), H);
+    segment(lanes, p, r, rowH, y0, x0, x1, (act ? '' : 'idle') + (dim ? ' behind' : '') + (isLast && fadeEnd ? ' open' : ''), H);
     k = j + 1;
   }
 }
@@ -560,6 +576,10 @@ function drawHang(grid, start) {
   const QH = rowH - 34 - 8, QW = Math.min(QH / 1.5, cw - PADL * 2);
   BANCH = PADL + QW / 2;
   if (need > rowH) { rowH = need; grid.querySelectorAll('.day').forEach(d => { d.style.aspectRatio = 'auto'; d.style.height = rowH + 'px'; }); }
+  // 포스터가 걸리는 날(하루 최대 2편, 다 본 작품 먼저) — 띠가 그 뒤를 지나면 흐리게
+  tagged.sort((a, b) => (a.open - b.open));
+  HANG_AT = {};
+  tagged.forEach(p => { const k = dayNum(tagDay(p)); (HANG_AT[k] ||= []); if (HANG_AT[k].length < 2) HANG_AT[k].push(p.id); });
   const lanes = document.createElement('div'); lanes.className = 'lanes';
   list.forEach(p => {
     const y0 = TOP + p.lane * PITCH;
@@ -590,6 +610,7 @@ function drawHang(grid, start) {
     lanes.appendChild(img);
   });
   grid.appendChild(lanes);
+  HANG_AT = null;
 }
 
 // 위젯 포스터 자리 (12-09 국자: 노션처럼 시작 지점에도 포스터): 다 본 작품 = 다 본 날, 보는 중 = 시작한 날
@@ -629,6 +650,9 @@ function weeksTitle(start) {
   return start.getMonth() === e.getMonth() ? `${MON[e.getMonth()]} ${e.getFullYear()}` : `${MON[start.getMonth()]} – ${MON[e.getMonth()]} ${e.getFullYear()}`;
 }
 function drawWidgetBands(grid, start) {
+  // 12-12: 표지가 칸 왼쪽으로 → 띠 시작·끝 = 표지 가운데 (모든 칸 표지 크기 같음)
+  const c1 = grid.querySelector('.covers.one');
+  const WANCH = c1 ? c1.offsetLeft + c1.offsetWidth / 2 : grid.clientWidth / 14;
   const N = ROWS * 7, gStart = toDate(iso(start)), gEnd = addDays(gStart, N - 1);
   const ms = WEEKS ? gStart : new Date(Math.floor(cur / 12), cur % 12, 1), me = WEEKS ? gEnd : new Date(Math.floor(cur / 12), cur % 12 + 1, 0);
   // 하루 만에 다 본 작품(영화 등)은 띠 없이 포스터만 (12-09 국자)
@@ -651,12 +675,15 @@ function drawWidgetBands(grid, start) {
       // 노션 감상 캘린더처럼 시작한 날·다 본 날 칸 가운데에서 시작·끝 → 다 본 날 포스터 뒤로 띠가 들어가 「이 띠 = 이 포스터」 (12-09 국자)
       // 다른 작품 포스터 뒤를 지나는 칸은 흐리게 → 하루씩 끊어서 흐림 여부가 같은 날끼리 묶어 그린다
       const ends = last && !p.open, i0 = days(rs, a), i1 = days(rs, z);
-      const foreign = i => { const ids = POSTERS[iso(addDays(rs, i))] || []; return ids.some(x => x !== p.id); };
+      // 12-12: 책 표지(완독·읽은 날) 뒤를 지날 때도 흐리게 — 반투명 표지 뒤로 띠가 비쳐 지저분했음
+      const foreign = i => { const ids = POSTERS[iso(addDays(rs, i))] || []; const cell = grid.children[r * 7 + i];
+        const cov = cell ? [...cell.querySelectorAll('.covers img')].map(x => x.dataset.id) : [];
+        return ids.some(x => x !== p.id) || cov.some(x => x !== String(p.id)); };
       for (let i = i0; i <= i1;) {
         const dim = foreign(i); let j = i;
         while (j < i1 && foreign(j + 1) === dim) j++;
         const isS = first && i === i0, isE = j === i1;
-        const x0 = i * cw + (isS ? cw * .5 : 0), x1 = j * cw + (isE && ends ? cw * .5 : cw - (isE && last ? 3 : 0));
+        const x0 = i * cw + (isS ? WANCH : 0), x1 = j * cw + (isE && ends ? WANCH : cw - (isE && last ? 3 : 0));
         const d = document.createElement('div');
         d.className = 'seg wb' + (isE && last && p.open ? ' open' : '') + (dim ? ' behind' : '');
         const rl = isS ? 2 : 0, rr = isE && last && !ends ? 2 : 0;
