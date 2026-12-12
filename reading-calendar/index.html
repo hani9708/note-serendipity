@@ -184,6 +184,19 @@
   body:not(.widget) .mini:hover img { opacity: 1; }
   body:not(.widget) .mini i, body:not(.widget) .covers .cv i { top: auto; bottom: -5px; right: -6px; min-width: 14px; height: 14px; line-height: 14px;
     font-size: 8.5px; font-weight: 600; background: var(--bg); color: var(--muted); box-shadow: 0 0 0 1px var(--rule); }
+
+  /* 큰 표지 한 줄 (stackCovers) */
+  body:not(.widget) .stk { position: absolute; left: 8px; right: 8px; top: 34px; bottom: 8px; pointer-events: none; }
+  body:not(.widget) .stk > * { position: absolute; bottom: 0; pointer-events: auto; cursor: pointer; border-radius: 2px; }
+  body:not(.widget) .stk img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 2px; aspect-ratio: auto; }
+  body:not(.widget) .stk .cv { box-shadow: 0 0 0 .5px rgba(0,0,0,.12), 0 2px 6px rgba(0,0,0,.3); }
+  body:not(.widget) .stk .cv img { box-shadow: none; }
+  body:not(.widget) .stk .mini { box-shadow: none; background: transparent !important; }
+  body:not(.widget) .stk .mini img { opacity: .45; transition: opacity .15s; }
+  body:not(.widget) .stk .mini:hover img { opacity: 1; }
+  body:not(.widget) .stk i { position: absolute; bottom: -5px; right: -6px; top: auto; min-width: 14px; height: 14px; padding: 0 3px; line-height: 14px; border-radius: 7px;
+    font-size: 8.5px; font-weight: 600; font-style: normal; text-align: center; background: var(--bg); color: var(--muted); box-shadow: 0 0 0 1px var(--rule); z-index: 1; }
+  body:not(.widget) .stk .more { right: 0; left: auto; font-size: 10.5px; line-height: 1; color: var(--muted); cursor: default; }
 </style>
 </head>
 <body>
@@ -350,9 +363,36 @@ function render() {
     el.addEventListener('mouseenter', ev => { ev.stopPropagation(); zoomIn(el, DATA.books[id], dayLine(d, id)); });
   });
   box.querySelectorAll('.day.has').forEach(el => {
-    el.addEventListener('mouseenter', ev => { if (!pinned && !ev.target.closest('.covers')) show(el); });
+    el.addEventListener('mouseenter', ev => { if (!pinned && !ev.target.closest('.covers, .stk > *')) show(el); });
     el.addEventListener('mouseleave', () => { if (!pinned) later(); });
     el.addEventListener('click', ev => { ev.stopPropagation(); pinned = pinned === el ? null : el; pinned ? show(el) : hide(); });
+  });
+  stackCovers(box);
+}
+
+// 12-12 국자: 표지 크기가 들쑥날쑥해 지저분 → 노션 임베드에선 칸마다 큰 표지 한 줄(최대 2권), 칸 왼쪽 아래.
+// 완독 = 또렷하게, 읽은 날 = 반투명. 두 권이면 칸 폭에 맞춰 나란히(한 권일 때와 높이 차이 ~10%), 세 권 이상은 2권 + 「+n」.
+// 앞 순서: 완독한 책 → 그날 기록이 많은 책. 기기 위젯(WIDGET)은 예전 배치 그대로
+function stackCovers(box) {
+  if (WIDGET) return;
+  box.querySelectorAll('.grid .day').forEach(d => {
+    const done = [...d.querySelectorAll('.covers .cv')];
+    const cnt = el => +((el.querySelector('i') || {}).textContent || 1);
+    const minis = [...d.querySelectorAll('.minis .mini')].sort((a, b) => cnt(b) - cnt(a));
+    const items = [...done, ...minis];
+    if (!items.length) return;
+    const more = d.querySelector('.minis .more');
+    const total = items.length + (more ? parseInt(more.textContent.replace('+', ''), 10) || 0 : 0);
+    const st = document.createElement('div'); st.className = 'stk'; d.appendChild(st);
+    const W = st.clientWidth, H = st.clientHeight, GAP = 6;
+    const show = items.slice(0, 2);
+    const w = show.length > 1 ? Math.min((W - GAP) / 2, H * 2 / 3) : Math.min(W, H * 2 / 3);
+    show.forEach((it, i) => {
+      it.style.width = w.toFixed(1) + 'px'; it.style.height = (w * 1.5).toFixed(1) + 'px'; it.style.left = (i * (w + GAP)).toFixed(1) + 'px';
+      st.appendChild(it);
+    });
+    if (total > 2) st.insertAdjacentHTML('beforeend', `<span class="more">+${total - 2}</span>`);
+    d.querySelectorAll('.covers, .minis').forEach(x => x.remove());
   });
 }
 
