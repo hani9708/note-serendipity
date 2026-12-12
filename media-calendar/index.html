@@ -111,8 +111,12 @@
     background: var(--tape, rgba(214, 196, 158, .62)); transform: rotate(var(--tr, -5deg)); }
   .note b { display: block; font-size: 13px; font-weight: 700; line-height: 1.35; margin-bottom: 2px; }
   .note .s { color: #6f6a60; }
-  .note .rv { width: 0; min-width: 100%; white-space: normal; margin-top: 4px; color: #6f6a60; font-size: 11.5px; line-height: 1.45;
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  /* 12-12 Library 메모지와 같게: 제목 옆 종류(작가 자리)·감상 안 자르고 작고 진하게 */
+  .note .rv { width: 0; min-width: 100%; white-space: normal; margin-top: 4px; color: #3f3b35; font-size: 10.5px; line-height: 1.5; }
+  .note .hd { margin-bottom: 2px; line-height: 1.35; }
+  .note .hd b { display: inline; font-size: 13.5px; margin: 0; }
+  .note .hd .au { font-size: 11px; color: #6f6a60; margin-left: 5px; white-space: nowrap; }
+  .note.wide { width: 190px; }
   .note .st { color: var(--ink, #6f6a60); }
   /* 별점 스티커 (12-09 책장·감상 현황과 같게: 텀블벅 레퍼런스처럼 메모지 오른쪽 가장자리에 책 색 별) */
   .note .star { position: absolute; width: 17px; height: 17px; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.22)); }
@@ -646,6 +650,9 @@ function drawWidgetBands(grid, start) {
 const zoom = document.getElementById('zoom');
 let zoomBook = null;
 const longDate = s => { const [a, b, c] = s.split('-').map(Number); return `${a}년 ${b}월 ${c}일`; };
+// 12-12: 해를 넘긴 기간은 「25년 12월 13일 – 3월 14일」 (메모지 한 줄에 들어가게)
+const rangeDate = (s, d) => s.slice(0, 4) === d.slice(0, 4) ? `${longDate(s)} – ${+d.slice(5, 7)}월 ${+d.slice(8, 10)}일`
+  : `${s.slice(2, 4)}년 ${+s.slice(5, 7)}월 ${+s.slice(8, 10)}일 – ${+d.slice(5, 7)}월 ${+d.slice(8, 10)}일`;
 function dayLine(d, id) {
   const ns = (byDay[d] || { notes: [] }).notes.filter(x => x.b === id);
   const st = ns.filter(x => x.k !== 'x').length, ln = ns.length - st;
@@ -688,14 +695,15 @@ function zoomIn(img, b, extra) {
   const ZW = Math.round(clamp(cw * 1.4, 150, 200)), ZH = Math.round(ZW * 1.5);
   const sticker = (b.feel || '').match(/\p{Extended_Pictographic}/u);
   const md2 = (a, z) => a.slice(0, 4) === z.slice(0, 4) ? `${+z.slice(5, 7)}월 ${+z.slice(8)}일` : longDate(z);
-  const when = b.done ? (b.start && b.start !== b.done ? `${longDate(b.start)} – ${md2(b.start, b.done)}` : longDate(b.done)) : `${longDate(b.start)} ~`;
+  const when = b.done ? (b.k !== 'book' && b.start && b.start !== b.done ? rangeDate(b.start, b.done) : longDate(b.done)) : `${longDate(b.start)} ~`;
   zoom.innerHTML = `<img src="${esc(b.cover || '')}" alt=""><div class="note">${sticker ? `<span class="sticker">${sticker[0]}</span>` : ''}
-    <b>${esc(b.title)}</b>${b.sub ? `<div>${esc(b.sub)}</div>` : ''}${starWords(b.stars) ? `<div class="st">${esc(starWords(b.stars))}</div>` : ''}<div class="s">${esc(extra || when).replace(/(\d+[년월일]) (?=\d)/g, '$1\u00a0').replace(/ ~ /g, ' ~\u00a0').replace(/ ~$/, '\u00a0~')}</div>${b.review ? `<div class="rv">${esc(b.review)}</div>` : ''}</div>`;
+    <div class="hd"><b>${esc(b.title)}</b>${(b.k === 'book' && b.author ? b.author.split(/[,·]/)[0].trim() : b.sub) ? `<span class="au">${esc(b.k === 'book' && b.author ? b.author.split(/[,·]/)[0].trim() : b.sub)}</span>` : ''}</div>${starWords(b.stars) ? `<div class="st">${esc(starWords(b.stars))}</div>` : ''}<div class="s">${esc(extra || when).replace(/(\d+[년월일]) (?=\d)/g, '$1\u00a0').replace(/ ~ /g, ' ~\u00a0').replace(/ ~$/, '\u00a0~')}</div>${b.review ? `<div class="rv">${esc(b.review)}</div>` : ''}</div>`;
   // 표지 자리를 중심으로 띄우되 화면 밖으로 나가지 않게 (메모지가 오른쪽으로 18px 삐져나옴)
   // 메모지가 표지보다 넓으면 왼쪽으로 삐져나오므로, 그만큼 왼쪽 여백을 더 둔다
   Object.assign(zoom.style, { width: ZW + 'px', height: ZH + 'px', transition: 'none', opacity: 0 });
   zoom.classList.add('on');
   // 메모지는 표지 오른쪽 4분의 1만 덮고 바깥으로 (자리가 없으면 왼쪽) — 12-09 국자: 캘린더도 메모지가 표지를 많이 덮음 → 책장·감상 현황과 같은 배치
+  if ((b.review || '').length > 70) zoom.querySelector('.note').classList.add('wide');
   const noteEl = zoom.querySelector('.note'), nwid = noteEl.offsetWidth, NR = ZW * .74, NL = ZW * .26;
   let left = Math.max(6, Math.min(r.left + r.width / 2 - ZW / 2, innerWidth - ZW - 6)), side = 'r';
   if (left + NR + nwid > innerWidth - 6) {
