@@ -492,17 +492,36 @@ const activeOn = (p, d) => p.act.some(([s, e]) => dayNum(d) >= s && dayNum(d) <=
 function drawPieces(lanes, p, r, rowH, y0, rs, a, z, first, trimEnd, cw, H, fadeEnd) {
   const n0 = dayNum(a), n1 = dayNum(z), base = days(rs, a) * cw;
   const on = n => p.act.some(([s, e]) => n >= s && n <= e);
-  // 12-12 국자: 「띠가 어떤 띠인지 모르겠다」 → 다른 작품 포스터 뒤를 지나는 날은 흐리게 (위젯 12-09와 같은 규칙)
-  const fr = n => !!HANG_AT && (HANG_AT[n] || []).some(x => x !== p.id);
-  const st = n => (on(n) ? 1 : 0) + (fr(n) ? 2 : 0);
+  // 12-12 국자: 「띠가 어떤 띠인지 모르겠다」 → 다른 작품 포스터 뒤를 지나는 구간은 흐리게.
+  //   「딱딱 끊어지듯 말고」 → 포스터 가로 자리에서만, 가장자리 10px에 걸쳐 투명도가 서서히 변하는 마스크
+  const st = n => (on(n) ? 1 : 0);
   for (let k = n0; k <= n1;) {
-    const s0 = st(k), act = on(k), dim = fr(k); let j = k;
+    const s0 = st(k), act = on(k); let j = k;
     while (j < n1 && st(j + 1) === s0) j++;
     const isFirst = first && k === n0, isLast = j === n1;
     const anc = typeof BANCH === 'number' ? BANCH : cw * .5;   // 12-12: 띠 끝 = 포스터 가운데(포스터가 칸 왼쪽이면 왼쪽)
     const x0 = base + (k - n0) * cw + (isFirst ? anc : 0);
     const x1 = base + (j - n0 + 1) * cw - (isLast && trimEnd ? cw - anc : 0);
-    segment(lanes, p, r, rowH, y0, x0, x1, (act ? '' : 'idle') + (dim ? ' behind' : '') + (isLast && fadeEnd ? ' open' : ''), H);
+    const seg = segment(lanes, p, r, rowH, y0, x0, x1, (act ? '' : 'idle') + (isLast && fadeEnd ? ' open' : ''), H);
+    if (HANG_AT) {
+      const L = x1 - x0, E = 6, G = 34, LOW = .3, zones = [];
+      for (let q = k; q <= j; q++) for (const h of (HANG_AT[q] || [])) if (h.id !== p.id) {
+        const off = base + (q - n0) * cw - x0;
+        zones.push([Math.max(0, off + h.x0), Math.min(L, off + h.x1)]);
+      }
+      const zs = zones.filter(([a1, b1]) => b1 > a1).sort((u, v) => u[0] - v[0]);
+      if (zs.length) {
+        const stops = ['rgba(0,0,0,1) 0px'];
+        // 포스터 양옆으로 E만큼 미리 흐려지기 시작해 포스터 앞뒤에서 G에 걸쳐 서서히 (포스터가 불투명이라 뒤는 어차피 안 보임)
+        for (const [a1, b1] of zs) stops.push(`rgba(0,0,0,1) ${Math.max(0, a1 - E - G).toFixed(1)}px`, `rgba(0,0,0,${LOW}) ${Math.max(0, a1 - E).toFixed(1)}px`,
+          `rgba(0,0,0,${LOW}) ${Math.min(L, b1 + E).toFixed(1)}px`, `rgba(0,0,0,1) ${Math.min(L, b1 + E + G).toFixed(1)}px`);
+        stops.push(`rgba(0,0,0,1) ${L.toFixed(1)}px`);
+        let m = `linear-gradient(90deg, ${stops.join(', ')})`;
+        if (seg.classList.contains('open')) m += ', linear-gradient(90deg, #000 75%, transparent)';
+        seg.style.webkitMaskImage = seg.style.maskImage = m;
+        if (seg.classList.contains('open')) { seg.style.webkitMaskComposite = 'source-in'; seg.style.maskComposite = 'intersect'; }
+      }
+    }
     k = j + 1;
   }
 }
@@ -530,6 +549,7 @@ function segment(lanes, p, r, rowH, y0, x0, x1, cls, h) {
   seg.addEventListener('mouseleave', () => barTip(null));
   seg.addEventListener('click', ev => { ev.stopPropagation(); window.open(p.b.url, '_blank'); });
   lanes.appendChild(seg);
+  return seg;
 }
 
 // ── 기간 보기: 띠만 ──────────────────────────────
@@ -573,13 +593,21 @@ function drawHang(grid, start) {
   // 12-12 국자: 독서 캘린더와 같은 정돈 — 포스터는 칸 왼쪽(날짜 숫자와 같은 선)에 한 줄, 하루 최대 2편(둘이면 칸 폭에 맞춰 나란히), 그 이상은 「+n」
   const PADL = 8, GAPP = 6;
   // 포스터는 띠 줄(lane)과 상관없이 칸마다 같은 자리·같은 크기: 날짜 숫자 아래(34px)부터 칸 아래 8px까지 (독서 캘린더와 같음). 띠는 포스터 뒤로 지나감
+  if (need > rowH) { rowH = need; grid.querySelectorAll('.day').forEach(d => { d.style.aspectRatio = 'auto'; d.style.height = rowH + 'px'; }); }
   const QH = rowH - 34 - 8, QW = Math.min(QH / 1.5, cw - PADL * 2);
   BANCH = PADL + QW / 2;
-  if (need > rowH) { rowH = need; grid.querySelectorAll('.day').forEach(d => { d.style.aspectRatio = 'auto'; d.style.height = rowH + 'px'; }); }
   // 포스터가 걸리는 날(하루 최대 2편, 다 본 작품 먼저) — 띠가 그 뒤를 지나면 흐리게
   tagged.sort((a, b) => (a.open - b.open));
+  // 날마다 걸린 포스터의 가로 자리(칸 안 px) — 띠는 그 구간에서만 부드럽게 흐려짐 (12-12 국자: 딱딱 끊기지 않게)
   HANG_AT = {};
-  tagged.forEach(p => { const k = dayNum(tagDay(p)); (HANG_AT[k] ||= []); if (HANG_AT[k].length < 2) HANG_AT[k].push(p.id); });
+  const cntAt = {};
+  tagged.forEach(p => { const k = dayNum(tagDay(p)); cntAt[k] = (cntAt[k] || 0) + 1; });
+  tagged.forEach(p => {
+    const k = dayNum(tagDay(p)); (HANG_AT[k] ||= []);
+    const i = HANG_AT[k].length; if (i >= 2) return;
+    const w = cntAt[k] > 1 ? Math.min(QW, (cw - PADL * 2 - GAPP) / 2) : QW;
+    HANG_AT[k].push({ id: p.id, x0: PADL + i * (w + GAPP), x1: PADL + i * (w + GAPP) + w });
+  });
   const lanes = document.createElement('div'); lanes.className = 'lanes';
   list.forEach(p => {
     const y0 = TOP + p.lane * PITCH;
