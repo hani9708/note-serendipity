@@ -188,7 +188,7 @@
     background: center / cover no-repeat var(--zc, #ddd);
     box-shadow: inset 5px 0 6px -4px rgba(0,0,0,.35), inset -1px 0 0 rgba(0,0,0,.08); }
   /* 12-12 국자: 포스터 전시(A)에서 꺼낼 때 책등이 이상함 → 포스터는 종이라 두께 없이 평평하게 떠오름 (캘린더와 같은 방식) */
-  .zoom > .bx.flat { transform: rotateZ(-1.5deg); }
+  .zoom > .bx.flat { transform: none; transition: none; }   /* 기울임 없이 = 독서·감상 캘린더 표지와 같은 움직임 */
   .bx.flat .lf, .bx.flat .tp { display: none; }
   .bx.flat .fr { transform: none; border-radius: 3px; box-shadow: 0 2px 6px rgba(0,0,0,.12), 0 14px 34px rgba(0,0,0,.28); }
   .bx .lf { top: 0; height: 100%; width: var(--d); left: calc(50% - var(--d) / 2);
@@ -439,7 +439,7 @@ function zoomIn(el, z) {
   zoom.classList.add('on');
   // 처음엔 책등이 정면(꽂혀 있던 모습) → 앞으로 나오며 돌아 표지가 보임
   const bx = zoom.querySelector('.bx');
-  bx.style.transition = 'none'; bx.style.transform = STYLE === 'A' ? 'rotateZ(0deg)' : 'rotateY(90deg)';
+  bx.style.transition = 'none'; bx.style.transform = STYLE === 'A' ? 'none' : 'rotateY(90deg)';
   zoom.offsetWidth;
   zoom.style.transition = ''; bx.style.transition = ''; bx.style.transform = '';
   Object.assign(zoom.style, { opacity: 1, transform: 'none' });
