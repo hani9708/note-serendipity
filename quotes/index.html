@@ -126,7 +126,7 @@
 <script>
 // 데이터는 quotes.enc (맥 lounge-sync가 매시간 만들어 올림): 표현 수집함 중 책에 연결된 문장 + 그 책의 제목·저자·표지.
 // 주소 # 뒤의 열쇠(k=…)로 브라우저 안에서만 푼다. 열쇠는 서버로 전송되지 않는다. 책장·캘린더와 같은 열쇠.
-// DATA = { books: { id: {title, author, cover, url} }, quotes: [ {t, u:'문장'|'흐름', best, tags:[], d:'YYYY-MM-DD', url, book} ] }
+// DATA = { books: { id: {title, author, cover, url} }, quotes: [ {t, u:'문장'|'흐름', best, fav, tags:[], d:'YYYY-MM-DD', url, book} ] }
 let DATA = { books: {}, quotes: [] };
 let pick = 0;                     // 오늘의 문장: 날짜로 고르고, ↻로 다음
 const QS = new URLSearchParams(location.search), WIDGET = QS.get('widget');
@@ -142,7 +142,7 @@ const link = (url, inner, cls = '') => url ? `<a class="${cls}" href="${esc(url)
 // 날짜마다 같은 문장 (하루 종일 그대로). 대표 문장을 조금 더 자주
 function dayIndex() {
   const qs = DATA.quotes; if (!qs.length) return 0;
-  const pool = qs.flatMap((q, i) => q.best ? [i, i] : [i]);
+  const pool = qs.flatMap((q, i) => Array(1 + (q.best ? 1 : 0) + (q.fav ? 1 : 0)).fill(i));   // 12-12: 대표·좋아한 문장 각각 +1배
   // 기기 위젯은 매시간 다른 문장 (12-10 국자) — 날짜 + 시
   const seed = today() + (WIDGET ? ' ' + new Date().getHours() : '');
   let h = 2166136261; for (const c of seed) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
