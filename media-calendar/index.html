@@ -504,18 +504,25 @@ function drawPieces(lanes, p, r, rowH, y0, rs, a, z, first, trimEnd, cw, H, fade
     const x1 = base + (j - n0 + 1) * cw - (isLast && trimEnd ? cw - anc : 0);
     const seg = segment(lanes, p, r, rowH, y0, x0, x1, (act ? '' : 'idle') + (isLast && fadeEnd ? ' open' : ''), H);
     if (HANG_AT) {
-      const L = x1 - x0, E = 6, G = 34, LOW = .3, zones = [];
+      const L = x1 - x0, G = 28, LOW = .3, zones = [];
       for (let q = k; q <= j; q++) for (const h of (HANG_AT[q] || [])) if (h.id !== p.id) {
         const off = base + (q - n0) * cw - x0;
-        zones.push([Math.max(0, off + h.x0), Math.min(L, off + h.x1)]);
+        zones.push([off, off + cw]);   // 12-12 국자: 칸 전체가 흐려지고, 칸과 칸 경계에서만 그라데이션
+        break;
       }
-      const zs = zones.filter(([a1, b1]) => b1 > a1).sort((u, v) => u[0] - v[0]);
+      const zs = [];
+      zones.sort((u, v) => u[0] - v[0]).forEach(z1 => { const last = zs[zs.length - 1]; if (last && z1[0] <= last[1] + .5) last[1] = Math.max(last[1], z1[1]); else zs.push([...z1]); });
       if (zs.length) {
-        const stops = ['rgba(0,0,0,1) 0px'];
-        // 포스터 양옆으로 E만큼 미리 흐려지기 시작해 포스터 앞뒤에서 G에 걸쳐 서서히 (포스터가 불투명이라 뒤는 어차피 안 보임)
-        for (const [a1, b1] of zs) stops.push(`rgba(0,0,0,1) ${Math.max(0, a1 - E - G).toFixed(1)}px`, `rgba(0,0,0,${LOW}) ${Math.max(0, a1 - E).toFixed(1)}px`,
-          `rgba(0,0,0,${LOW}) ${Math.min(L, b1 + E).toFixed(1)}px`, `rgba(0,0,0,1) ${Math.min(L, b1 + E + G).toFixed(1)}px`);
-        stops.push(`rgba(0,0,0,1) ${L.toFixed(1)}px`);
+        const stops = zs[0][0] > 0 ? ['rgba(0,0,0,1) 0px'] : [];
+        // 흐린 칸의 양쪽 경계를 가운데로 G만큼 서서히 (조각 끝에 닿는 경계는 그대로 흐림)
+        const at = x => Math.max(0, Math.min(L, x)).toFixed(1);
+        for (const [a1, b1] of zs) {
+          if (a1 > 0) stops.push(`rgba(0,0,0,1) ${at(a1 - G / 2)}px`, `rgba(0,0,0,${LOW}) ${at(a1 + G / 2)}px`);
+          else stops.push(`rgba(0,0,0,${LOW}) 0px`);
+          if (b1 < L) stops.push(`rgba(0,0,0,${LOW}) ${at(b1 - G / 2)}px`, `rgba(0,0,0,1) ${at(b1 + G / 2)}px`);
+          else stops.push(`rgba(0,0,0,${LOW}) ${L.toFixed(1)}px`);
+        }
+        if (zs[zs.length - 1][1] < L) stops.push(`rgba(0,0,0,1) ${L.toFixed(1)}px`);
         let m = `linear-gradient(90deg, ${stops.join(', ')})`;
         if (seg.classList.contains('open')) m += ', linear-gradient(90deg, #000 75%, transparent)';
         seg.style.webkitMaskImage = seg.style.maskImage = m;
@@ -707,18 +714,30 @@ function drawWidgetBands(grid, start) {
       const foreign = i => { const ids = POSTERS[iso(addDays(rs, i))] || []; const cell = grid.children[r * 7 + i];
         const cov = cell ? [...cell.querySelectorAll('.covers img')].map(x => x.dataset.id) : [];
         return ids.some(x => x !== p.id) || cov.some(x => x !== String(p.id)); };
-      for (let i = i0; i <= i1;) {
-        const dim = foreign(i); let j = i;
-        while (j < i1 && foreign(j + 1) === dim) j++;
-        const isS = first && i === i0, isE = j === i1;
-        const x0 = i * cw + (isS ? WANCH : 0), x1 = j * cw + (isE && ends ? WANCH : cw - (isE && last ? 3 : 0));
-        const d = document.createElement('div');
-        d.className = 'seg wb' + (isE && last && p.open ? ' open' : '') + (dim ? ' behind' : '');
-        const rl = isS ? 2 : 0, rr = isE && last && !ends ? 2 : 0;
-        d.style.cssText = `background:${bookColor(p.b)};left:${x0}px;width:${Math.max(3, x1 - x0)}px;top:${r * ROWH + TOP + p.lane * PITCH}px;height:${H}px;border-radius:${rl}px ${rr}px ${rr}px ${rl}px`;
-        lanes.appendChild(d);
-        i = j + 1;
+      // 12-12 국자: 흐린 칸 전체 + 칸 경계에서만 그라데이션 (노션 감상 캘린더와 같음) → 한 조각으로 그리고 마스크로 흐림
+      const isS = first, isE = true;
+      const x0 = i0 * cw + (isS ? WANCH : 0), x1 = i1 * cw + (ends ? WANCH : cw - (last ? 3 : 0));
+      const d = document.createElement('div');
+      d.className = 'seg wb' + (last && p.open ? ' open' : '');
+      const rl = isS ? 2 : 0, rr = last && !ends ? 2 : 0;
+      d.style.cssText = `background:${bookColor(p.b)};left:${x0}px;width:${Math.max(3, x1 - x0)}px;top:${r * ROWH + TOP + p.lane * PITCH}px;height:${H}px;border-radius:${rl}px ${rr}px ${rr}px ${rl}px`;
+      const L = Math.max(3, x1 - x0), G = Math.min(10, cw * .25), LOW = .3, zs = [];
+      for (let q = i0; q <= i1; q++) if (foreign(q)) {
+        const a1 = q * cw - x0, b1 = a1 + cw, lastZ = zs[zs.length - 1];
+        if (lastZ && a1 <= lastZ[1] + .5) lastZ[1] = b1; else zs.push([a1, b1]);
       }
+      if (zs.length) {
+        const at = x => Math.max(0, Math.min(L, x)).toFixed(1), stops = zs[0][0] > 0 ? ['rgba(0,0,0,1) 0px'] : [];
+        for (const [a1, b1] of zs) {
+          if (a1 > 0) stops.push(`rgba(0,0,0,1) ${at(a1 - G / 2)}px`, `rgba(0,0,0,${LOW}) ${at(a1 + G / 2)}px`); else stops.push(`rgba(0,0,0,${LOW}) 0px`);
+          if (b1 < L) stops.push(`rgba(0,0,0,${LOW}) ${at(b1 - G / 2)}px`, `rgba(0,0,0,1) ${at(b1 + G / 2)}px`); else stops.push(`rgba(0,0,0,${LOW}) ${L.toFixed(1)}px`);
+        }
+        if (zs[zs.length - 1][1] < L) stops.push(`rgba(0,0,0,1) ${L.toFixed(1)}px`);
+        let m = `linear-gradient(90deg, ${stops.join(', ')})`;
+        if (d.classList.contains('open')) { m += ', linear-gradient(90deg, #000 75%, transparent)'; d.style.webkitMaskComposite = 'source-in'; d.style.maskComposite = 'intersect'; }
+        d.style.webkitMaskImage = d.style.maskImage = m;
+      }
+      lanes.appendChild(d);
     }
   });
   grid.appendChild(lanes);
