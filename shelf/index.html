@@ -554,10 +554,10 @@ function tapeColor(hex, kind) {
     h = (h * 60 + 360) % 360;
   }
   // 판정 글씨 = 같은 색을 진하게. 12-12 국자: 회색 표지(구의 증명 등)는 판정이 감상 글씨(먹색)와 구분이 안 됨
-  //   → 채도 낮은 책(< .25)은 같은 색상에 채도 .38·명도 .42를 줘서 은은한 색이 보이게 (완전 회색이면 메모지와 어울리는 따뜻한 갈색 30°)
+  //   → 채도 낮은 책(< .25)은 별 스티커·테이프와 같은 회색으로 (갈색을 입혀 봤더니 혼자 튐 → 시안 D 확정). 감상과는 밝기로 구분
   if (kind === 'ink') {
-    const low = s < .25, hh = s < .03 ? 30 : h;
-    return `hsl(${Math.round(hh)}, ${Math.round((low ? .38 : Math.min(s, .7)) * 100)}%, ${Math.round((low ? .42 : Math.max(.3, Math.min(l, .4))) * 100)}%)`;
+    if (s < .25) return `hsl(${Math.round(h)}, ${Math.round(s * 100)}%, ${Math.round(Math.max(.4, Math.min(l, .55)) * 100)}%)`;
+    return `hsl(${Math.round(h)}, ${Math.round(Math.min(s, .7) * 100)}%, ${Math.round(Math.max(.3, Math.min(l, .4)) * 100)}%)`;
   }
   if (kind === 'star') return `hsl(${Math.round(h)}, ${Math.round(Math.min(s, .8) * 100)}%, ${Math.round(Math.max(.4, Math.min(l, .55)) * 100)}%)`;
   if (kind === 'paper') return `hsl(${Math.round(h)}, ${Math.round(Math.min(s * .75, .65) * 100)}%, ${s > .5 ? 90 : 92}%)`;
