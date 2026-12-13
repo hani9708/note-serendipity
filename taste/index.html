@@ -88,7 +88,7 @@
   .axes .nm { font-size: 13px; line-height: 1; padding-bottom: 2px; white-space: nowrap; }
   .cells { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; height: 34px; align-items: end; }
   .cells i { display: block; border-radius: 3px 3px 1px 1px; background: var(--track); min-height: 3px; cursor: default; transition: background .15s, transform .15s; transform-origin: bottom; }
-  .cells i.on { background: color-mix(in srgb, var(--c-movie) 32%, transparent); }
+  .cells i.on { background: color-mix(in srgb, var(--c-movie) 40%, var(--bg)); }
   .cells i.top { background: var(--c-movie); }
   .cells i:hover { transform: scaleY(1.06); background: var(--c-movie); }
   .axes .mt { font-size: 11.5px; color: var(--muted); text-align: right; padding-bottom: 2px; white-space: nowrap; }
@@ -118,17 +118,17 @@
   .shelf .it .pt { width: 58px; }
   .shelf .sc { font-size: 11px; color: var(--muted); margin-top: 6px; white-space: nowrap; line-height: 1.3; }
   .shelf .sc b { display: block; font-size: 12.5px; color: var(--text); font-weight: 600; }
-  .shelf .sc b.lo { color: var(--c-red); }
+  .shelf .sc b.lo { color: var(--i-red); }
   .sub { font-size: 11.5px; color: var(--muted); margin: 14px 0 8px; }
   .sub:first-of-type { margin-top: 0; }
-  .big { font-family: "Noto Serif KR", serif; font-weight: 600; letter-spacing: -.02em; line-height: 1; color: var(--mc, var(--text)); }
+  .big { font-family: "Noto Serif KR", serif; font-weight: 600; letter-spacing: -.02em; line-height: 1; color: var(--ink, var(--text)); }
 
   /* 가로 막대 */
   .bars { display: grid; grid-template-columns: auto 1fr auto; gap: 7px 10px; align-items: center; font-size: 13px; }
   .bars > * { cursor: default; }
   .bars .lb { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px; transition: color .15s; }
   .bars .tr { height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; }
-  .bars .tr i { display: block; height: 100%; border-radius: 3px; background: var(--mc); opacity: .75; transition: opacity .15s; }
+  .bars .tr i { display: block; height: 100%; border-radius: 3px; background: var(--mc); opacity: .8; transition: opacity .15s; }
   .bars .n { font-size: 11.5px; color: var(--muted); text-align: right; white-space: nowrap; }
   .bars .row-on .tr i, .bars .tr.on i { opacity: 1; }
   .bars .lb.on { font-weight: 600; }
@@ -232,11 +232,15 @@
   .note .ask { margin-top: 4px; color: #6f6a60; font-size: 11px; }
   .note.wide { width: 200px; }
   .notice { color: var(--muted); font-size: 12px; }
+  #pals { display: flex; gap: 4px; margin-left: 10px; }
+  #pals button { display: flex; align-items: center; gap: 5px; padding: 2px 8px; font-size: 12px; color: var(--muted); border-radius: 4px; }
+  #pals button.on { color: var(--text); background: var(--hover); font-weight: 600; }
+  #pals i { display: inline-flex; gap: 1px; } #pals i b { width: 6px; height: 10px; border-radius: 1px; display: block; }
 </style>
 </head>
 <body>
 <main>
-  <header><button class="theme" onclick="toggleTheme()"></button><span id="title">취향 분석</span><span id="asof"></span></header>
+  <header><button class="theme" onclick="toggleTheme()"></button><span id="title">취향 분석</span><span id="asof"></span><span id="pals"></span></header>
   <div id="app"></div>
 </main>
 <div class="pop" id="pop"></div>
@@ -363,7 +367,7 @@ function yearsSec(m) {
     return `<div class="ycol" data-pop="${k}">${y.show ? `<i style="height:${100 * y.show / max}%;background:var(--c-show)"></i>` : ''}${y.series ? `<i style="height:${100 * y.series / max}%;background:var(--c-series)"></i>` : ''}${y.movie ? `<i style="height:${100 * y.movie / max}%;background:var(--c-movie)"></i>` : ''}</div>`;
   }).join('');
   const s = m.shift;
-  const head = s ? `${yr(s.early.from, s.early.to)}엔 <span class="mk">영화가 ${pct(s.early.movie)}</span>였는데, ${yr(s.late.from, s.late.to)}엔 <span class="mk" style="--c:color-mix(in srgb, var(--c-series) 22%, transparent)">시리즈·예능이 ${pct(1 - s.late.movie)}</span>로 늘었어요.` : '';
+  const head = s ? `${yr(s.early.from, s.early.to)}엔 <span class="mk">영화가 ${pct(s.early.movie)}</span>였는데, ${yr(s.late.from, s.late.to)}엔 <span class="mk" style="--c:var(--hl-series)">시리즈·예능이 ${pct(1 - s.late.movie)}</span>로 늘었어요.` : '';
   return sec('취향이 옮겨 간 길', '해마다 본 작품 · 아래는 가장 많이 본 나라', head,
     `<div class="years">${cols}</div><div class="ylab">${m.years.map(y => `<span>${y.y}<small>${flag(y.top?.[0])}</small></span>`).join('')}</div>
      <div class="legend"><span><i style="background:var(--c-movie)"></i>영화</span><span><i style="background:var(--c-series)"></i>시리즈</span><span><i style="background:var(--c-show)"></i>예능</span></div>` +
@@ -404,7 +408,7 @@ function peopleSec(m) {
   if (!m.people.length) return '';
   const top = m.people.slice(0, 6), voice = top.filter(x => x.role === '성우').length;
   const rows = top.map(x => `<div class="pr"><div class="who"><b>${esc(x.p)}</b><span>${x.role} · ${x.n}편${x.avg != null ? ` · ${f2(x.avg)}` : ''}</span></div><div class="fan">${x.ids.map(id => poster(id)).join('')}</div></div>`).join('');
-  const head = voice >= 2 ? `얼굴보다 <span class="mk" style="--c:color-mix(in srgb, var(--c-series) 22%, transparent)">목소리</span>로 더 자주 만났어요.` : `${esc(top[0].p)}${jo(top[0].p, '을/를')} 가장 자주 만났어요.`;
+  const head = voice >= 2 ? `얼굴보다 <span class="mk" style="--c:var(--hl-series)">목소리</span>로 더 자주 만났어요.` : `${esc(top[0].p)}${jo(top[0].p, '을/를')} 가장 자주 만났어요.`;
   return sec('자주 만난 사람', '서로 다른 작품 2편 이상', head, `<div class="ppl">${rows}</div>` +
     (voice >= 2 ? `<p class="cap">자주 만난 ${top.length}명 중 ${voice}명이 성우예요.</p>` : ''));
 }
@@ -415,7 +419,7 @@ function bingeSec(m) {
   const rows = b.top.map(x => `<div class="run">${poster(x.id)}<div><div class="top"><span>${esc(x.t)}</span><span>하루 ${f1(x.rate)}화 · ${x.eps}화 ${x.days}일</span></div>
     <div class="tr"><i style="transform:scaleX(${(x.rate / max).toFixed(3)})"></i></div></div></div>`).join('');
   const rho = b.rho;
-  return sec('몰입 속도', `6화 이상 시리즈 ${b.n}편`, `${esc(star.t)}${jo(star.t, '은/는')} 하루 <span class="mk" style="--c:color-mix(in srgb, var(--c-series) 22%, transparent)">${f1(star.rate)}화</span>씩 달렸어요.`,
+  return sec('몰입 속도', `6화 이상 시리즈 ${b.n}편`, `${esc(star.t)}${jo(star.t, '은/는')} 하루 <span class="mk" style="--c:var(--hl-series)">${f1(star.rate)}화</span>씩 달렸어요.`,
     `<div class="runs">${rows}</div>` +
     (rho != null && rho >= 0.4 ? `<p class="cap">빨리 본 시리즈일수록 점수도 높았어요 · 별점 있는 ${b.rn}편</p>` :
      rho != null && rho >= 0.25 ? `<p class="cap">빨리 본 시리즈가 점수도 조금 높은 편이에요 · 별점 있는 ${b.rn}편, 아직 약한 경향</p>` : ''));
@@ -446,7 +450,7 @@ function renderReading() {
   }).join('');
   const diff = r.now - r.prev;
   const s1 = sec('쌓은 생각', '스택 노트', '',
-    `<div class="hero2"><span class="big" style="--mc:var(--c-book)">${r.thisYear}</span><span class="t">올해 쌓은 생각<small>${r.lastYear ? `작년 ${r.lastYear}개 · ` : ''}가장 많이 쌓은 달 ${+r.best.m.slice(5)}월 (${r.best.n}개)</small></span></div>
+    `<div class="hero2"><span class="big" style="--ink:var(--i-book)">${r.thisYear}</span><span class="t">올해 쌓은 생각<small>${r.lastYear ? `작년 ${r.lastYear}개 · ` : ''}가장 많이 쌓은 달 ${+r.best.m.slice(5)}월 (${r.best.n}개)</small></span></div>
      <div class="months">${months}</div><div class="mlab">${r.months.map((x, i) => `<span class="${i === r.months.length - 1 ? 'now' : ''}">${+x.m.slice(5)}</span>`).join('')}</div>
      <p class="cap">이번 달 <b>${r.now}개</b>${r.prev ? ` · 지난달 ${r.prev}개${diff < 0 ? ` — ${-diff}개 더 쌓으면 지난달만큼이에요` : diff > 0 ? ` — 벌써 지난달보다 ${diff}개 더` : ' — 지난달만큼 쌓았어요'}` : ''}</p>`);
   const bmax = Math.max(1, ...r.books.map(b => b.n));
@@ -547,6 +551,41 @@ function zoomIn(el) {
 function zoomOut() { if (!zoomEl) return; zoomEl = null; zoom.classList.remove('on'); }
 addEventListener('scroll', zoomOut, { passive: true });
 
+
+/* ---------- 색 (12-13 국자: 「색감이 더 예뻤으면」) ----------
+   c = 막대·점·띠에 칠하는 색, i = 글자로 쓰는 진한 색, hl = 형광펜 */
+const PALETTES = {
+  A: { name: '파스텔', light: { movie: '#a4b8d1', series: '#e7d18c', show: '#d6c4ac', book: '#b9cf98', red: '#e2aaa3', pink: '#dcbccb',
+        i: { movie: '#5a7598', series: '#9c7f2e', show: '#8a7356', book: '#66854a', red: '#b0645c', pink: '#a0607f' }, a: .55 },
+       dark: { movie: '#9cb0ca', series: '#d9c37f', show: '#cbb9a1', book: '#adc48d', red: '#d79d96', pink: '#d1b0bf',
+        i: { movie: '#b4c6dc', series: '#e7d18c', show: '#d6c4ac', book: '#c4d8a6', red: '#e8b4ad', pink: '#e4cdd7' }, a: .32 } },
+  B: { name: '필름', light: { movie: '#7f9fbd', series: '#e0a67c', show: '#b3a2cc', book: '#8db39b', red: '#d0846f', pink: '#d497b0',
+        i: { movie: '#4f6f8f', series: '#a5683b', show: '#6f5c91', book: '#4e7a5f', red: '#a9553f', pink: '#a55677' }, a: .32 },
+       dark: { movie: '#8eaecb', series: '#e5b08a', show: '#bfb0d8', book: '#9cc2a9', red: '#db9480', pink: '#dfa5bd',
+        i: { movie: '#a9c3db', series: '#ecc09f', show: '#cdc0e1', book: '#b0d0bb', red: '#e6a998', pink: '#e8b8cb' }, a: .3 } },
+  C: { name: '더스티', light: { movie: '#9aa7b4', series: '#d4a08b', show: '#c9b6a6', book: '#a3ad8c', red: '#c26a52', pink: '#c99aa0',
+        i: { movie: '#5d6b79', series: '#9a5e47', show: '#7d6a5a', book: '#64704d', red: '#a1513b', pink: '#8f5d64' }, a: .36 },
+       dark: { movie: '#a8b5c2', series: '#d9ab98', show: '#cdbcad', book: '#adb798', red: '#cf7d66', pink: '#cfa5ab',
+        i: { movie: '#bcc8d4', series: '#e4bcab', show: '#dacbbd', book: '#c0c9ac', red: '#dc927c', pink: '#dcb8bd' }, a: .3 } },
+};
+const PAL_KEY = 'taste-palette';
+let PAL = (() => { const q = new URLSearchParams(location.search).get('pal'); if (q && PALETTES[q]) return q;
+  try { return localStorage.getItem(PAL_KEY) || 'A'; } catch (e) { return 'A'; } })();
+const hexA = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16 & 255}, ${n >> 8 & 255}, ${n & 255}, ${a})`; };
+function isDark() { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
+function applyPalette() {
+  const P = PALETTES[PAL][isDark() ? 'dark' : 'light'], st = document.documentElement.style;
+  for (const k of ['movie', 'series', 'show', 'book', 'red', 'pink']) {
+    st.setProperty('--c-' + k, P[k]); st.setProperty('--i-' + k, P.i[k]); st.setProperty('--hl-' + k, hexA(P[k], P.a));
+  }
+  const box = document.getElementById('pals');
+  if (box && (window.PREVIEW_DATA || new URLSearchParams(location.search).get('pal')))
+    box.innerHTML = Object.entries(PALETTES).map(([k, v]) => { const c = v[isDark() ? 'dark' : 'light'];
+      return `<button class="${k === PAL ? 'on' : ''}" onclick="setPalette('${k}')"><i>${['movie', 'series', 'show', 'book', 'red', 'pink'].map(x => `<b style="background:${c[x]}"></b>`).join('')}</i>${v.name}</button>`; }).join('');
+}
+function setPalette(k) { PAL = k; try { localStorage.setItem(PAL_KEY, k); } catch (e) {} applyPalette(); }
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyPalette);
+
 /* ---------- 테마·열쇠 (다른 위젯과 같은 방식) ---------- */
 const THEME_KEY = 'widget-theme', THEMES = ['auto', 'light', 'dark'];
 const THEME_ICON = {
@@ -560,6 +599,7 @@ function applyTheme(t) {
   const root = document.documentElement;
   if (t === 'light' || t === 'dark') root.dataset.theme = t; else delete root.dataset.theme;
   document.querySelectorAll('.theme').forEach(b => { b.innerHTML = THEME_ICON[t] || THEME_ICON.auto; b.title = THEME_NAME[t]; b.setAttribute('aria-label', THEME_NAME[t]); });
+  applyPalette();
 }
 function toggleTheme() {
   const next = THEMES[(THEMES.indexOf(themeNow()) + 1) % THEMES.length];
