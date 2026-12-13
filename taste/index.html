@@ -178,6 +178,10 @@
   .months { display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px; height: 72px; align-items: end; margin-top: 18px; }
   .months i { display: block; background: var(--c-book); opacity: .8; border-radius: 3px 3px 1px 1px; min-height: 3px; cursor: default; transition: opacity .15s; }
   .months i.zero { background: var(--track); opacity: 1; }
+  .months i.stk { background: none; opacity: 1; display: flex; flex-direction: column-reverse; gap: 1px; overflow: hidden; }
+  .months i.stk b { display: block; min-height: 2px; }
+  .months i.stk b:last-child { border-radius: 3px 3px 0 0; }
+  .months:hover i.stk { opacity: .4; } .months i.stk:hover { opacity: 1 !important; }
   .months i.now { opacity: 1; }
   .months:hover i:not(.zero) { opacity: .35; } .months i:hover { opacity: 1 !important; }
   .mlab { display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px; font-size: 10px; color: var(--faint); text-align: center; margin-top: 4px; }
@@ -441,42 +445,51 @@ function renderMedia() {
 }
 
 /* ---------- 📚 책 · 생각 (Library) ---------- */
+// 12-13 국자: 책 위젯도 색이 다양한 게 예쁨 → 칸마다 항목별로 파스텔 여러 색
+const SRC_C = { '책·직접': 'book', '롱블랙': 'series', '밀리의 서재': 'movie', '봄봄': 'pink' };
+const SRC_ORDER = ['책·직접', '롱블랙', '밀리의 서재', '봄봄'];
+const TAG_C = { '정서·여운': 'pink', '비유·이미지': 'movie', '리듬·호흡': 'series', '압축·간결': 'book', '낯선 조합': 'show', '생각의 각도': 'red' };
+const CYCLE = ['movie', 'series', 'book', 'pink', 'show', 'red'];
+const cv = k => `var(--c-${k})`, iv = k => `var(--i-${k})`, hv = k => `var(--hl-${k})`;
 function renderReading() {
   const r = DATA.reading;
   const mmax = Math.max(1, ...r.months.map(x => x.n));
   const months = r.months.map((x, i) => {
     const k = popKey(() => `<div class="h">${x.m.slice(0, 4)}년 ${+x.m.slice(5)}월 · ${x.n}개</div>${x.ts.length ? `<ul>${x.ts.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '<div class="m">쌓은 생각이 없어요</div>'}`);
-    return `<i class="${x.n ? '' : 'zero'} ${i === r.months.length - 1 ? 'now' : ''}" data-pop="${k}" style="height:${x.n ? Math.max(8, 100 * x.n / mmax) : 4}%"></i>`;
+    if (!x.n) return `<i class="zero" data-pop="${k}" style="height:4%"></i>`;
+    const segs = SRC_ORDER.filter(s => x.src?.[s]).map(s => `<b style="flex:${x.src[s]};background:${cv(SRC_C[s])}"></b>`).join('');
+    return `<i class="stk ${i === r.months.length - 1 ? 'now' : ''}" data-pop="${k}" style="height:${Math.max(8, 100 * x.n / mmax)}%">${segs}</i>`;
   }).join('');
   const diff = r.now - r.prev;
   const s1 = sec('쌓은 생각', '스택 노트', '',
     `<div class="hero2"><span class="big" style="--ink:var(--i-book)">${r.thisYear}</span><span class="t">올해 쌓은 생각<small>${r.lastYear ? `작년 ${r.lastYear}개 · ` : ''}가장 많이 쌓은 달 ${+r.best.m.slice(5)}월 (${r.best.n}개)</small></span></div>
      <div class="months">${months}</div><div class="mlab">${r.months.map((x, i) => `<span class="${i === r.months.length - 1 ? 'now' : ''}">${+x.m.slice(5)}</span>`).join('')}</div>
+     <div class="segl">${SRC_ORDER.filter(s => r.src.some(x => x[0] === s)).map(s => `<span><i style="background:${cv(SRC_C[s])}"></i>${s}</span>`).join('')}</div>
      <p class="cap">이번 달 <b>${r.now}개</b>${r.prev ? ` · 지난달 ${r.prev}개${diff < 0 ? ` — ${-diff}개 더 쌓으면 지난달만큼이에요` : diff > 0 ? ` — 벌써 지난달보다 ${diff}개 더` : ' — 지난달만큼 쌓았어요'}` : ''}</p>`);
   const bmax = Math.max(1, ...r.books.map(b => b.n));
-  const srcC = { '책·직접': 'var(--c-book)', '롱블랙': 'color-mix(in srgb, var(--c-book) 55%, var(--bg))', '밀리의 서재': 'color-mix(in srgb, var(--c-book) 30%, var(--bg))', '봄봄': 'var(--faint)' };
+  const srcC = Object.fromEntries(Object.entries(SRC_C).map(([k, v]) => [k, cv(v)]));
   const tot = r.src.reduce((a, s) => a + s[1], 0) || 1;
   const s2 = sec('생각을 가장 많이 남긴 곳', `스택 노트 ${r.stacks}개`,
-    r.books[0] ? `『<span class="mk book">${esc(r.books[0].t)}</span>』에서 ${pct(r.books[0].n / r.stacks)}가 나왔어요.` : '',
-    `<div class="books">${r.books.map(b => `<div class="bk" data-pop="${popKey(() => `<div class="h">${esc(b.t)} · ${b.n}개</div><ul>${b.ts.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`)}">${cover(b)}<div class="tt">${esc(b.t)}<small>${esc(b.by || '')}</small><div class="tr"><i style="width:${100 * b.n / bmax}%"></i></div></div><span class="n">${b.n}개</span></div>`).join('')}</div>
+    r.books[0] ? `『<span class="mk" style="--c:${hv('red')}">${esc(r.books[0].t)}</span>』에서 ${pct(r.books[0].n / r.stacks)}가 나왔어요.` : '',
+    `<div class="books">${r.books.map((b, bi) => `<div class="bk" data-pop="${popKey(() => `<div class="h">${esc(b.t)} · ${b.n}개</div><ul>${b.ts.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`)}">${cover(b)}<div class="tt">${esc(b.t)}<small>${esc(b.by || '')}</small><div class="tr"><i style="width:${100 * b.n / bmax}%;background:${cv(['red', 'show', 'pink'][bi % 3])}"></i></div></div><span class="n">${b.n}개</span></div>`).join('')}</div>
      <div class="seg">${r.src.map(s => `<i style="width:${100 * s[1] / tot}%;background:${srcC[s[0]] || 'var(--faint)'}"></i>`).join('')}</div>
      <div class="segl">${r.src.map(s => `<span><i style="background:${srcC[s[0]] || 'var(--faint)'}"></i>${s[0]} ${s[1]}</span>`).join('')}</div>`);
   const amax = Math.max(1, ...r.areas.map(a => a.n));
   const s3 = r.areas.length ? sec('생각이 향한 곳', '스택 노트에 연결한 영역',
-    `읽으면서 가장 자주 <span class="mk book">${esc(r.areas[0].k)}</span>${jo(r.areas[0].k, '을/를')} 생각했어요.`,
-    `<div class="bars" style="--mc:var(--c-book)">${r.areas.map(a => { const k = popKey(() => `<div class="h">${esc(a.k)} · ${a.n}개</div><ul>${a.ts.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`);
-      return `<span class="lb" data-pop="${k}">${esc(a.k)}</span><span class="tr" data-pop="${k}"><i style="width:${Math.max(5, 100 * a.n / amax)}%"></i></span><span class="n" data-pop="${k}">${a.n}개</span>`; }).join('')}</div>`) : '';
+    `읽으면서 가장 자주 <span class="mk" style="--c:${hv(CYCLE[0])}">${esc(r.areas[0].k)}</span>${jo(r.areas[0].k, '을/를')} 생각했어요.`,
+    `<div class="bars">${r.areas.map((a, ai) => { const k = popKey(() => `<div class="h">${esc(a.k)} · ${a.n}개</div><ul>${a.ts.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`);
+      return `<span class="lb" data-pop="${k}">${esc(a.k)}</span><span class="tr" data-pop="${k}"><i style="width:${Math.max(5, 100 * a.n / amax)}%;background:${cv(CYCLE[ai % CYCLE.length])}"></i></span><span class="n" data-pop="${k}">${a.n}개</span>`; }).join('')}</div>`) : '';
   const e = r.expr;
   const wmax = Math.max(1, ...e.why.map(w => w[1]));
   const s4 = e.n ? sec('내가 붙잡는 문장', `책 속 문장 ${e.n}개`,
-    e.why.length ? `<span class="mk pink">${esc(e.why[0][0])}</span>${jo(e.why[0][0], '이/가')} 남는 문장을 붙잡아요.` : '왜 좋았는지 태그를 붙이면 문장 취향이 보여요.',
-    (e.why.length ? `<div class="bars" style="--mc:var(--c-pink)">${e.why.map(([t, n]) => `<span class="lb" data-s="${esc(t)}">${esc(t)}</span><span class="tr" data-s="${esc(t)}"><i style="width:${Math.max(5, 100 * n / wmax)}%"></i></span><span class="n" data-s="${esc(t)}">${n}</span>`).join('')}</div><div class="sent" id="ws"></div>` : '') +
+    e.why.length ? `<span class="mk" style="--c:${hv(TAG_C[e.why[0][0]] || 'pink')}">${esc(e.why[0][0])}</span>${jo(e.why[0][0], '이/가')} 남는 문장을 붙잡아요.` : '왜 좋았는지 태그를 붙이면 문장 취향이 보여요.',
+    (e.why.length ? `<div class="bars">${e.why.map(([t, n]) => `<span class="lb" data-s="${esc(t)}">${esc(t)}</span><span class="tr" data-s="${esc(t)}"><i style="width:${Math.max(5, 100 * n / wmax)}%;background:${cv(TAG_C[t] || 'show')}"></i></span><span class="n" data-s="${esc(t)}">${n}</span>`).join('')}</div><div class="sent" id="ws"></div>` : '') +
     (e.n - e.tagged > 0 ? `<p class="cap">태그를 붙인 문장 ${e.tagged} / ${e.n}개 · 나머지 ${e.n - e.tagged}개에 태그를 붙이면 문장 취향이 더 또렷해져요.</p>` : '')) : '';
   const left = Math.max(0, 5 - r.read.rated);
   const s5 = sec('책 별점 분석', `완독 책 ${r.read.n}권`,
-    left ? `<span class="mk book">${left}권</span>만 더 별점을 매기면 책 취향 분석이 열려요.` : '책 취향 분석을 열 수 있어요.',
+    left ? `<span class="mk" style="--c:var(--hl-series)">${left}권</span>만 더 별점을 매기면 책 취향 분석이 열려요.` : '책 취향 분석을 열 수 있어요.',
     `<div class="slots">${r.read.list.map(b => cover(b)).join('')}${'<span class="blank">+</span>'.repeat(left)}</div>
-     <div class="prog" style="--mc:var(--c-book);margin-top:14px;max-width:300px"><i style="width:${Math.min(100, 20 * r.read.rated)}%"></i></div>
+     <div class="prog" style="--mc:var(--c-series);margin-top:14px;max-width:300px"><i style="width:${Math.min(100, 20 * r.read.rated)}%"></i></div>
      <p class="cap" style="margin-top:0">별점을 매긴 완독 책 ${r.read.rated} / 5권</p>`);
   document.getElementById('app').innerHTML = `<div class="grid">${[s1, s2, s3, s4, s5].join('')}</div>`;
   if (e.why.length) showSent(e.why[0][0]);
