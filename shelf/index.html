@@ -229,14 +229,16 @@
   .bx .fr { inset: 0; transform: translateZ(calc(var(--d) / 2)); border-radius: 1px 3px 3px 1px;
     background: center / cover no-repeat var(--zc, #ddd);
     box-shadow: inset 5px 0 6px -4px rgba(0,0,0,.35), inset -1px 0 0 rgba(0,0,0,.08); }
-  .bx .lf { top: 0; height: 100%; width: var(--d); left: calc(50% - var(--d) / 2);
+  /* 12-13 국자: 아이패드(Safari)에서 책등과 표지 사이에 금 → 두 면 모서리의 소수점 반올림·가장자리 흐림으로 틈이 비침.
+     책등 면을 양쪽으로 1px씩 넓혀 표지·뒷면과 겹치게 */
+  .bx .lf { top: 0; height: 100%; width: calc(var(--d) + 2px); left: calc(50% - var(--d) / 2 - 1px);
     transform: rotateY(-90deg) translateZ(calc(var(--W) / 2));
     background: center / 100% 100% no-repeat var(--sc, #888); filter: brightness(.78); overflow: hidden;
     display: flex; justify-content: center; align-items: center; }
   .bx .lf > span {   /* > : 복제한 책등 안의 글자(span)는 건드리지 않게 (12-09 과호흡 책등 글자가 크게·흰색으로 나옴) */
    writing-mode: vertical-rl; white-space: nowrap; overflow: hidden; max-height: 92%; font-size: calc(var(--d) * .5);
     font-family: "Noto Serif KR", "Apple Myungjo", serif; font-weight: 600; color: var(--si, #fff); }
-  .bx .tp { left: 0; width: 100%; height: var(--d); top: calc(50% - var(--d) / 2);
+  .bx .tp { left: 0; width: 100%; height: calc(var(--d) + 2px); top: calc(50% - var(--d) / 2 - 1px);   /* 12-13: 윗면도 1px씩 겹치게 */
     transform: rotateX(90deg) translateZ(calc(var(--H) / 2));
     background: linear-gradient(to bottom, rgba(0,0,0,.12), rgba(0,0,0,0)), repeating-linear-gradient(0deg, #f4eee2 0 1px, #e3dbca 1px 2px);
     box-shadow: inset 2px 0 0 var(--sc, #888), inset 0 -1.5px 0 var(--sc, #888); }
