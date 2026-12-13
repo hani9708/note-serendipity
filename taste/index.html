@@ -454,13 +454,13 @@ function driveSec(m) {
 
 function todoSec(m) {
   const t = m.todo, all = m.rated + t.overall;
-  if (!t.overall && !t.yeoun && (m.drive && m.drive.n >= 5)) return '';
+  if (!t.overall && (m.drive && m.drive.n >= 5)) return '';
   return sec('분석을 더 정확하게', '', t.overall ? `종합 별점을 매긴 작품은 <span class="mk">${m.rated}</span> / ${all}편이에요.` : `모든 작품에 종합 별점이 있어요.`,
     (t.overall ? `<div class="prog"><i style="width:${(100 * m.rated / Math.max(1, all)).toFixed(1)}%"></i></div>
      <div class="sub">최근 본 것부터 매겨 볼까요</div><div class="todo">${t.list.map(x => poster(x.id, 'ask')).join('')}</div>` : '') +
     (!m.drive || m.drive.n < 5 ? `<p class="cap">세부 별점(4축)까지 매긴 작품이 5편을 넘으면 「종합 별점을 움직이는 축」이 열려요 · 지금 ${m.drive ? m.drive.n : 0}편</p>` : '') +
     (t.ver && t.ver.diff != null ? `<p class="cap">떠올려서 매기면 본 직후보다 평균 <b>${t.ver.diff > 0 ? '+' : ''}${f2(t.ver.diff)}</b>점 ${t.ver.diff >= 0 ? '후해요' : '짜요'}.</p>` : '') +
-    (t.yeoun ? `<p class="cap">여운을 고르지 않은 작품도 ${t.yeoun}편이에요. 여운이 쌓이면 「점수는 낮은데 계속 생각나는 작품」을 찾아 드릴게요.</p>` : ''), 'wide');
+    '', 'wide');
 }
 
 function renderMedia() {
