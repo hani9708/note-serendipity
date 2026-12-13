@@ -234,14 +234,7 @@ function renderWidget() {
     if (body.scrollHeight <= body.clientHeight + 1) break;
   } };
   fitText();
-  // 12-13 국자: 「감상이 윗 구절이랑 정렬이 맞았으면, 책 표지도」 → 표지 윗선 = 구절 첫 줄 글자 윗선 (크기는 그대로라 글 배치가 바뀌지 않음)
-  const cv = app.querySelector('.wq > .cover'), qEl = app.querySelector('.txt');
-  if (WIDGET !== 'large' && cv && qEl) {
-    const wq = app.querySelector('.wq').getBoundingClientRect(), t = qEl.getBoundingClientRect();
-    const lh = parseFloat(getComputedStyle(qEl).lineHeight), fs = parseFloat(getComputedStyle(qEl).fontSize);
-    const top = t.top - wq.top + (lh - fs) / 2 + fs * .08;   // 줄 간격 위 여백을 빼고 글자 윗선에
-    Object.assign(cv.style, { alignSelf: 'flex-start', marginTop: Math.max(0, Math.min(top, wq.height - cv.offsetHeight)).toFixed(1) + 'px' });
-  }
+  // 12-13 국자: 표지는 스택 노트 위젯과 같은 자리(오른쪽 아래, 40×58)로 둠 — 구절 첫 줄에 맞춰 올렸다가 되돌림
   markReady();
 }
 function markReady() {
