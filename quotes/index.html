@@ -114,6 +114,7 @@
   body.w-medium .wq .cover { width: 40px; height: 58px; }
   body.w-large main { padding: 22px 22px 20px; }
   body.w-large .wq { flex-direction: column; gap: 0; }
+  body.w-large .wq .body { padding: 4px 0 18px; min-height: 0; overflow: hidden; } /* 12-13 국자: 구절과 아래 경계선 사이 최소 여백 */
   body.w-large .wq .foot { display: flex; align-items: flex-end; gap: 12px; border-top: 1px solid var(--rule); padding-top: 12px; }
   body.w-large .wq .foot .cover { width: 46px; height: 67px; }
   body.w-large .wq .foot .cap { margin: 0; padding: 0; font-size: 12px; line-height: 1.5; }
@@ -229,9 +230,13 @@ function renderWidget() {
     ? `<div class="wq"><div class="body">${quote}${q.note ? `<div class="mine">${esc(q.note)}</div>` : ''}</div><div class="foot">${cover}<div class="cap"><b>${esc(b.title)}</b>${esc(b.author)}</div></div></div>`
     : `<div class="wq"><div class="body">${quote}<div class="cap"><b>${esc(b.title)}</b> · ${esc(b.author)}</div>${q.note ? `<div class="mine">${esc(q.note)}</div>` : ''}</div>${cover}</div>`;
   const body = app.querySelector('.body'), txt = app.querySelector('.txt');
+  // 여백(.body padding)은 그대로 두고, 넘치면 글자만 줄임
+  const need = () => [...body.children].reduce((h, c) => { const cs = getComputedStyle(c);
+    return h + c.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom); }, 0);
+  const room = () => { const cs = getComputedStyle(body); return body.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom); };
   const fitText = () => { for (let fs = WIDGET === 'large' ? 20 : 16; fs >= 10; fs -= .5) {
     txt.style.fontSize = fs + 'px';
-    if (body.scrollHeight <= body.clientHeight + 1) break;
+    if (need() <= room()) break;
   } };
   fitText();
   // 12-13 국자: 표지는 스택 노트 위젯과 같은 자리(오른쪽 아래, 40×58)로 둠 — 구절 첫 줄에 맞춰 올렸다가 되돌림
