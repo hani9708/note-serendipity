@@ -443,6 +443,8 @@ function todoSec(m) {
   const t = m.todo, done = m.full, all = m.full + t.axes;
   return sec('분석을 더 정확하게', '', `4축을 채운 작품은 <span class="mk">${done}</span> / ${all}편이에요.`,
     `<div class="prog"><i style="width:${(100 * done / Math.max(1, all)).toFixed(1)}%"></i></div>
+     ${t.ver && t.ver.old ? `<div class="sub">새 기준(그때 내 반응)으로 매긴 작품 <b>${t.ver.new}</b>편 · 다시 매길 옛 기준 작품 <b>${t.ver.old}</b>편</div>
+     <div class="prog"><i style="width:${(100 * t.ver.new / Math.max(1, t.ver.new + t.ver.old)).toFixed(1)}%"></i></div>` : ''}
      <div class="sub">최근 본 것부터 채워 볼까요</div><div class="todo">${t.list.map(x => poster(x.id, 'ask')).join('')}</div>` +
     (t.yeoun ? `<p class="cap">여운을 고르지 않은 작품도 ${t.yeoun}편이에요. 여운이 쌓이면 「점수는 낮은데 계속 생각나는 작품」을 찾아 드릴게요.</p>` : ''), 'wide');
 }
