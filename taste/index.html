@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>취향 분석</title>
+<style>
+  /* 노션 기본 색 — 다른 위젯과 같은 값 */
+  :root {
+    --bg: #ffffff; --text: rgb(55, 53, 47); --muted: rgba(55, 53, 47, 0.55); --faint: rgba(55, 53, 47, 0.28);
+    --line: rgba(55, 53, 47, 0.13); --hover: rgba(55, 53, 47, 0.06); --chip: rgba(55, 53, 47, 0.06);
+    --c-movie: #337ea9; --c-series: #d9730d; --c-show: #9065b0; --c-book: #448361; --c-red: #d44c47; --c-pink: #c14c8a;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #191919; --text: rgba(255,255,255,.81); --muted: rgba(255,255,255,.48); --faint: rgba(255,255,255,.22);
+      --line: rgba(255,255,255,.11); --hover: rgba(255,255,255,.05); --chip: rgba(255,255,255,.07);
+      --c-movie: #5e87c9; --c-series: #c77d48; --c-show: #9d68d3; --c-book: #529e72; --c-red: #df5452; --c-pink: #d15796;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #191919; --text: rgba(255,255,255,.81); --muted: rgba(255,255,255,.48); --faint: rgba(255,255,255,.22);
+    --line: rgba(255,255,255,.11); --hover: rgba(255,255,255,.05); --chip: rgba(255,255,255,.07);
+    --c-movie: #5e87c9; --c-series: #c77d48; --c-show: #9d68d3; --c-book: #529e72; --c-red: #df5452; --c-pink: #d15796;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--text);
+    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif;
+    font-size: 14px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  main { padding: 10px 4px 16px; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; border-radius: 4px; padding: 0; }
+  button:hover { background: var(--hover); }
+
+  /* 머리줄: 버튼은 왼쪽 (오른쪽 위는 노션 임베드 도구 막대가 덮음) */
+  header { display: flex; align-items: center; gap: 4px; margin-bottom: 14px; flex-wrap: wrap; }
+  .theme { width: 26px; height: 26px; display: grid; place-items: center; color: var(--muted); }
+  .theme svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+  .tab { padding: 3px 10px; font-size: 14px; color: var(--muted); }
+  .tab[aria-selected="true"] { color: var(--text); font-weight: 600; background: var(--chip); }
+  .asof { margin-left: 8px; font-size: 12px; color: var(--faint); }
+
+  /* 머리 칩: 이 데이터가 말하는 나 */
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; }
+  .chip { position: relative; padding: 4px 10px; border-radius: 999px; background: var(--chip); font-size: 13px; font-weight: 500; cursor: default; }
+  .chip small { display: block; font-size: 11px; font-weight: 400; color: var(--muted); }
+
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 32px; }
+  @media (max-width: 640px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+  .card { min-width: 0; }
+  .card.wide { grid-column: 1 / -1; }
+  .card h3 { font-size: 14px; font-weight: 600; margin-bottom: 8px; display: flex; align-items: baseline; gap: 6px; }
+  .card h3 small { font-weight: 400; font-size: 12px; color: var(--faint); }
+  ul.lines { list-style: none; padding: 0; margin-top: 10px; }
+  ul.lines li { padding-left: 12px; position: relative; margin-top: 3px; }
+  ul.lines li::before { content: '-'; position: absolute; left: 0; color: var(--muted); }
+  ul.lines .sub { display: block; color: var(--muted); font-size: 13px; }
+  b.v { color: var(--mc, var(--text)); }
+  .muted { color: var(--muted); }
+  .faint { color: var(--faint); }
+
+  /* 축: 1~5점 분포 막대 */
+  .axes { display: grid; grid-template-columns: 38px 1fr auto; gap: 6px 10px; align-items: end; }
+  .axes .name { font-size: 13px; padding-bottom: 1px; }
+  .dist { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; height: 30px; align-items: end; }
+  .dist i { display: block; background: var(--faint); border-radius: 2px 2px 0 0; min-height: 2px; position: relative; }
+  .dist i.top { background: var(--mc); }
+  .axes .meta { font-size: 12px; color: var(--muted); text-align: right; padding-bottom: 1px; white-space: nowrap; }
+  .axes .scale { grid-column: 2; display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; font-size: 10px; color: var(--faint); text-align: center; margin-top: -4px; }
+
+  /* 장르 사분면 */
+  svg.scatter { width: 100%; height: auto; display: block; overflow: visible; }
+  svg text { font-family: inherit; }
+
+  /* 해마다 쌓은 막대 */
+  .years { display: grid; justify-items: center; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; align-items: end; height: 110px; }
+  .ycol { max-width: 64px; width: 100%; justify-self: center; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; gap: 1px; }
+  .ycol i { display: block; border-radius: 2px; }
+  .ylab { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; font-size: 11px; color: var(--muted); text-align: center; margin-top: 4px; }
+  .ylab span small { display: block; color: var(--faint); font-size: 10px; }
+  .legend { display: flex; gap: 12px; font-size: 12px; color: var(--muted); margin-top: 8px; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; vertical-align: 0; }
+
+  /* 가로 막대 목록 */
+  .bars { display: grid; grid-template-columns: auto 1fr auto; gap: 5px 10px; align-items: center; font-size: 13px; }
+  .bars .track { height: 8px; border-radius: 4px; background: var(--hover); overflow: hidden; display: flex; }
+  .bars .track i { display: block; height: 100%; background: var(--mc); border-radius: 4px; }
+  .bars .n { font-size: 12px; color: var(--muted); text-align: right; white-space: nowrap; }
+  .bars .lab { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 160px; }
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .duo h4 { font-size: 12px; font-weight: 500; color: var(--muted); margin-bottom: 6px; }
+
+  /* 나 vs 대중 */
+  .gap { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+  .gap .big { font-size: 30px; font-weight: 600; line-height: 1; color: var(--mc); letter-spacing: -.02em; }
+  .vs { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; font-size: 13px; }
+  .vs a:hover { text-decoration: underline; text-underline-offset: 2px; }
+  .vs .sc { font-size: 12px; color: var(--muted); white-space: nowrap; text-align: right; }
+  .vs .sc b { color: var(--text); font-weight: 600; }
+
+  /* 사람 */
+  .ppl { display: grid; gap: 7px; }
+  .ppl .row { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: baseline; }
+  .pill { font-size: 11px; padding: 0 6px; border-radius: 3px; background: var(--chip); color: var(--muted); }
+  .ppl .w { grid-column: 2 / -1; font-size: 12px; color: var(--muted); margin-top: -4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* 진행 막대 */
+  .prog { height: 6px; border-radius: 3px; background: var(--hover); overflow: hidden; margin: 6px 0 2px; }
+  .prog i { display: block; height: 100%; background: var(--mc); border-radius: 3px; }
+  .links { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 8px; }
+  .links a { font-size: 12px; padding: 1px 7px; border-radius: 4px; background: var(--chip); }
+  .links a:hover { background: var(--line); }
+
+  /* 책·생각: 큰 숫자 */
+  .hero { display: flex; align-items: baseline; gap: 10px; }
+  .hero .big { font-size: 34px; font-weight: 600; line-height: 1; color: var(--mc); letter-spacing: -.02em; }
+  .months { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; height: 64px; align-items: end; margin-top: 14px; }
+  .months i { display: block; background: var(--mc); opacity: .85; border-radius: 2px 2px 0 0; min-height: 2px; }
+  .months i.zero { background: var(--line); opacity: 1; }
+  .months i.now { opacity: 1; box-shadow: 0 0 0 1.5px var(--bg), 0 0 0 2.5px var(--mc); }
+  .mlab { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; font-size: 10px; color: var(--faint); text-align: center; margin-top: 3px; }
+  .note { font-size: 12px; color: var(--faint); margin-top: 18px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <button class="theme" onclick="toggleTheme()"></button>
+    <button class="tab" data-tab="media" aria-selected="true" onclick="setTab('media')">🎬 영상</button>
+    <button class="tab" data-tab="reading" aria-selected="false" onclick="setTab('reading')">📚 책 · 생각</button>
+    <span class="asof" id="asof"></span>
+  </header>
+  <section id="media"></section>
+  <section id="reading" hidden></section>
+</main>
+<script>
+let DATA;
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const f2 = x => (x ?? 0).toFixed(2), f1 = x => (x ?? 0).toFixed(1);
+const pct = x => Math.round((x || 0) * 100) + '%';
+const flag = c => (c || '').split(' ').slice(1).join(' ') || c || '';
+const join = xs => xs.join('·');
+// 조사: 마지막 글자 받침으로 고른다 (영어·숫자는 받침 모름 → 앞쪽 형태)
+function jo(w, pair) {
+  const [a, b] = pair.split('/'); const c = String(w).slice(-1).charCodeAt(0) - 0xac00;
+  if (c < 0 || c > 11171) return w + a;
+  const jong = c % 28;
+  if (pair === '으로/로') return w + (jong === 0 || jong === 8 ? '로' : '으로');
+  return w + (jong ? a : b);
+}
+const yr = (a, b) => a === b ? `${a}년` : `${a}–${b.slice(2)}년`;
+const card = (title, sub, body, cls = '', color = '') =>
+  `<div class="card ${cls}" style="${color ? `--mc:var(${color})` : ''}"><h3>${title}${sub ? ` <small>${sub}</small>` : ''}</h3>${body}</div>`;
+const lines = xs => { xs = xs.filter(Boolean); return xs.length ? `<ul class="lines">${xs.map(x => `<li>${x}</li>`).join('')}</ul>` : ''; };
+const bars = (rows, max, color) => `<div class="bars" style="--mc:var(${color})">${rows.map(([lab, n, tail]) =>
+  `<span class="lab">${esc(lab)}</span><span class="track"><i style="width:${Math.max(4, 100 * n / max)}%"></i></span><span class="n">${tail ?? n}</span>`).join('')}</div>`;
+
+function setTab(t) {
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
+  document.getElementById('media').hidden = t !== 'media';
+  document.getElementById('reading').hidden = t !== 'reading';
+  try { localStorage.setItem('taste-tab', t); } catch (e) {}
+}
+
+/* ---------- 🎬 영상 ---------- */
+function axesCard(m) {
+  if (!m.axes.length) return '';
+  const max = Math.max(...m.axes.flatMap(a => a.dist));
+  const rows = m.axes.map(a => {
+    const top = a.dist.indexOf(Math.max(...a.dist));
+    const tag = a.sd >= 0.75 ? '넓게 퍼짐' : a.three >= 0.6 ? `3점 ${pct(a.three)}` : '';
+    return `<span class="name">${a.k}</span>
+      <span class="dist">${a.dist.map((n, i) => `<i class="${i === top ? 'top' : ''}" style="height:${Math.max(6, 100 * n / max)}%" title="${i + 1}점 ${n}편"></i>`).join('')}</span>
+      <span class="meta">평균 ${f2(a.avg)}${tag ? ` · ${tag}` : ''}</span>`;
+  }).join('');
+  const sharp = m.axes.filter(a => a.sd >= 0.75).map(a => a.k), flat = m.axes.filter(a => a.three >= 0.6);
+  const lead = m.lead.top[0];
+  return card('⚖️ 점수를 가르는 축', `4축을 다 채운 ${m.full}편`,
+    `<div class="axes">${rows}<span></span><span class="scale"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></span><span></span></div>` +
+    lines([
+      sharp.length ? `<b class="v">${join(sharp)}</b>${jo(join(sharp), '으로/로').slice(join(sharp).length)} 점수를 갈라요.` : '',
+      flat.length ? `${jo(join(flat.map(a => a.k)), '은/는')} 대부분 3점을 줬어요.<span class="sub">${flat.map(a => `${a.k} ${pct(a.three)}`).join(' · ')}</span>` : '',
+      lead && m.lead.n >= 3 ? `기억에 남은 ${m.lead.n}편 중 ${lead[1]}편은 <b class="v">${lead[0]}</b>${jo(lead[0], '이/가').slice(lead[0].length)} 가장 높았어요.` : '',
+    ]), '', '--c-movie');
+}
+
+function genreCard(m) {
+  const gs = m.genres.filter(g => g.avg != null);
+  if (gs.length < 4) return '';
+  const W = 320, H = 170, pl = 26, pb = 22, pt = 8, pr = 10;
+  const xmax = Math.max(...gs.map(g => g.n)) * 1.06, ys = gs.map(g => g.avg);
+  const ymin = Math.min(2.5, Math.floor(Math.min(...ys) * 4) / 4), ymax = Math.max(3.75, Math.ceil(Math.max(...ys) * 4) / 4);
+  const X = n => pl + (W - pl - pr) * n / xmax, Y = v => pt + (H - pt - pb) * (1 - (v - ymin) / (ymax - ymin));
+  const note = m.genreNote || {};
+  const hot = new Set([...(note.often_low || []), ...(note.rare_high || []), ...(note.often_high || [])]);
+  const pts = gs.map(g => ({ g, x: X(g.n), y: Y(g.avg), r: 3 + Math.sqrt(g.rn), on: hot.has(g.k) }));
+  const labs = pts.filter(p => p.on || p.g.n >= Math.max(...gs.map(x => x.n)) * 0.5).sort((a, b) => a.y - b.y);
+  const placed = [];
+  for (const p of labs) {
+    const w = p.g.k.length * 10.5 + 2, left = p.x + p.r + 4 + w > W - 2;
+    const lx = left ? p.x - p.r - 4 - w : p.x + p.r + 4;
+    let ly = p.y + 3.5;
+    for (let k = 0; k < 6; k++) {
+      const hit = placed.find(q => Math.abs(q.ly - ly) < 11 && lx < q.lx + q.w && q.lx < lx + w);
+      if (!hit) break; ly = hit.ly + 11;
+    }
+    placed.push({ lx, ly, w }); p.lx = lx; p.ly = ly;
+  }
+  const dots = pts.map(p => {
+    const c = (note.often_low || []).includes(p.g.k) ? 'var(--c-red)' : p.on ? 'var(--c-movie)' : 'var(--faint)';
+    return `<g><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.r.toFixed(1)}" fill="${c}" fill-opacity=".8"><title>${p.g.k} · ${p.g.n}편 · 평균 ${f2(p.g.avg)}</title></circle>
+      ${p.lx != null ? `<text x="${p.lx.toFixed(1)}" y="${p.ly.toFixed(1)}" font-size="10.5" fill="${p.on ? 'var(--text)' : 'var(--muted)'}">${p.g.k}</text>` : ''}</g>`;
+  }).join('');
+  const ticks = [];
+  for (let v = Math.ceil(ymin * 2) / 2; v <= ymax + 1e-9; v += 0.5) ticks.push(`<text x="${pl - 6}" y="${(Y(v) + 3).toFixed(1)}" font-size="9.5" fill="var(--faint)" text-anchor="end">${v.toFixed(1)}</text>`);
+  const svg = `<svg class="scatter" viewBox="0 0 ${W} ${H}">
+    <line x1="${pl}" x2="${W - pr}" y1="${Y(m.base).toFixed(1)}" y2="${Y(m.base).toFixed(1)}" stroke="var(--line)" stroke-dasharray="3 3"/>
+    <text x="${pl + 2}" y="${(Y(m.base) + 11).toFixed(1)}" font-size="9.5" fill="var(--faint)">내 평균 ${f2(m.base)}</text>
+    ${ticks.join('')}
+    <text x="${W - pr}" y="${H - 4}" font-size="9.5" fill="var(--faint)" text-anchor="end">본 편수 →</text>
+    ${dots}</svg>`;
+  return card('🎭 자주 보는 장르 · 좋아하는 장르', '점은 별점이 있는 편수만큼 커져요', svg + lines([
+    note.often_low?.length ? `자주 보지만 점수는 짠 장르는 <b class="v" style="--mc:var(--c-red)">${join(note.often_low)}</b>${jo(join(note.often_low), '이에요/예요').slice(join(note.often_low).length)}.` : '',
+    note.often_high?.length ? `많이 보고 점수도 높은 장르는 <b class="v">${join(note.often_high)}</b>${jo(join(note.often_high), '이에요/예요').slice(join(note.often_high).length)}.` : '',
+    note.rare_high?.length ? `적게 봤어도 점수가 높은 장르는 <b class="v">${join(note.rare_high)}</b>${jo(join(note.rare_high), '이에요/예요').slice(join(note.rare_high).length)}.<span class="sub">다음에 고를 때 눈여겨볼 곳</span>` : '',
+  ]), '', '--c-movie');
+}
+
+function yearsCard(m) {
+  if (m.years.length < 2) return '';
+  const max = Math.max(...m.years.map(y => y.n));
+  const cols = m.years.map(y => `<div class="ycol" title="${y.y}년 ${y.n}편 · 영화 ${y.movie} · 시리즈 ${y.series} · 예능 ${y.show} · 애니 ${y.anime}">
+      ${y.show ? `<i style="height:${100 * y.show / max}%;background:var(--c-show)"></i>` : ''}
+      ${y.series ? `<i style="height:${100 * y.series / max}%;background:var(--c-series)"></i>` : ''}
+      ${y.movie ? `<i style="height:${100 * y.movie / max}%;background:var(--c-movie)"></i>` : ''}</div>`).join('');
+  const labs = m.years.map(y => `<span>${y.y.slice(2)}<small>${flag(y.top?.[0])}</small></span>`).join('');
+  const s = m.shift;
+  return card('🧭 취향이 옮겨 간 길', '해마다 본 작품 · 아래는 가장 많이 본 나라',
+    `<div class="years">${cols}</div><div class="ylab">${labs}</div>
+     <div class="legend"><span><i style="background:var(--c-movie)"></i>영화</span><span><i style="background:var(--c-series)"></i>시리즈</span><span><i style="background:var(--c-show)"></i>예능</span></div>` +
+    (s ? lines([
+      `${yr(s.early.from, s.early.to)}엔 <b class="v">${pct(s.early.movie)}</b>가 영화였어요.<span class="sub">${flag(s.early.country)} 작품이 가장 많았고 애니메이션은 ${pct(s.early.anime)}</span>`,
+      `${yr(s.late.from, s.late.to)}엔 시리즈·예능이 <b class="v">${pct(1 - s.late.movie)}</b>로 늘었어요.<span class="sub">${flag(s.late.country)} 작품이 가장 많고 애니메이션은 ${pct(s.late.anime)}</span>`,
+    ]) : ''), 'wide', '--c-series');
+}
+
+function wordsCard(m) {
+  const w = m.words;
+  if (!w.pos.length) return '';
+  const max = Math.max(...w.pos.map(x => x[1]), ...w.neg.map(x => x[1]));
+  const p = m.paradox;
+  return card('🗣️ 말로 남긴 취향', `한줄평 ${w.n}개에서 찾은 낱말`,
+    `<div class="duo"><div><h4>👍 좋았다고 한 것</h4>${bars(w.pos.slice(0, 5), max, '--c-movie')}</div>
+      <div><h4>👎 아쉽다고 한 것</h4>${w.neg.length ? bars(w.neg.slice(0, 5), max, '--c-red') : '<span class="faint">아직 없어요</span>'}</div></div>` +
+    lines([
+      p ? `칭찬은 <b class="v">${p.cat}</b>${jo(p.cat, '을/를').slice(p.cat.length)} 가장 많이 했는데(${p.n}번), ${p.axis} 점수는 ${pct(p.three)}가 3점이에요.<span class="sub">점수보다 말이 후한 축 — 4점을 아끼고 있을지도</span>` : '',
+      w.neg[0] ? `아쉬움은 <b class="v" style="--mc:var(--c-red)">${w.neg[0][0]}</b>에서 가장 자주 나왔어요.` : '',
+    ]), '', '--c-movie');
+}
+
+function publicCard(m) {
+  const p = m.public;
+  if (!p) return '';
+  const row = x => `<a href="${x.u}" target="_blank">${esc(x.t)}</a><span class="sc"><b>${f2(x.me)}</b> · 대중 ${f1(x.pub)}</span>`;
+  return card('🫂 나 vs 대중', `TMDB 평점과 비교한 ${p.n}편`,
+    `<div class="gap"><span class="big">${p.gap > 0 ? '+' : '−'}${f1(Math.abs(p.gap))}</span><span class="muted">대중보다 평균 ${f1(Math.abs(p.gap))}점 ${p.gap < 0 ? '짜게' : '후하게'} 줘요 (5점 만점)</span></div>
+     ${p.mine.length ? `<div class="duo" style="grid-template-columns:1fr"><div><h4>나만 더 좋아한 작품</h4><div class="vs">${p.mine.map(row).join('')}</div></div>
+     <div><h4>다들 좋다는데 나는 별로였던 작품</h4><div class="vs">${p.theirs.map(row).join('')}</div></div></div>` : ''}`, '', '--c-movie');
+}
+
+function peopleCard(m) {
+  if (!m.people.length) return '';
+  const rows = m.people.slice(0, 6).map(x => `<div class="row"><span class="pill">${x.role}</span><span>${esc(x.p)}</span>
+      <span class="n muted" style="font-size:12px">${x.n}편${x.avg != null ? ` · ${f2(x.avg)}` : ''}</span><span class="w">${x.w.map(esc).join(' · ')}</span></div>`).join('');
+  const voice = m.people.filter(x => x.role === '성우');
+  return card('🎙️ 자주 만난 사람', '서로 다른 작품 2편 이상 · 속편은 한 편으로', `<div class="ppl">${rows}</div>` +
+    lines([voice.length >= 2 ? `얼굴보다 <b class="v">목소리</b>로 더 자주 만났어요.<span class="sub">상위 ${Math.min(6, m.people.length)}명 중 성우 ${m.people.slice(0, 6).filter(x => x.role === '성우').length}명</span>` : '']), '', '--c-series');
+}
+
+function bingeCard(m) {
+  const b = m.binge;
+  if (!b.top.length) return '';
+  const max = b.top[0].rate;
+  const rho = b.rho;
+  return card('🏃 몰입 속도', `6화 이상 시리즈 ${b.n}편 · 하루에 본 화수`,
+    bars(b.top.map(x => [x.t, x.rate, `하루 ${f1(x.rate)}화${x.me ? ` · ${f2(x.me)}` : ''}`]), max, '--c-series') +
+    lines([
+      rho != null && rho >= 0.4 ? `빨리 본 시리즈일수록 점수도 높았어요.<span class="sub">별점 있는 ${b.rn}편 기준</span>` :
+      rho != null && rho >= 0.25 ? `빨리 본 시리즈가 점수도 조금 높은 편이에요.<span class="sub">별점 있는 ${b.rn}편 기준 · 아직 약한 경향</span>` : '',
+    ]), '', '--c-series');
+}
+
+function todoCard(m) {
+  const t = m.todo;
+  const done = m.full, all = m.full + t.axes;
+  return card('🔎 분석을 더 정확하게', '', `<div class="muted" style="font-size:13px">4축을 다 채운 작품 <b class="v">${done}</b> / ${all}편</div>
+    <div class="prog"><i style="width:${100 * done / Math.max(1, all)}%"></i></div>` +
+    lines([
+      `4축이 비어 있는 작품은 ${t.axes}편이에요.<span class="sub">최근 본 것부터 채우면 축 분석이 단단해져요</span>`,
+      t.yeoun ? `여운을 고르지 않은 작품은 ${t.yeoun}편이에요.<span class="sub">여운이 쌓이면 「평점은 낮은데 계속 생각나는 작품」을 찾을 수 있어요</span>` : '',
+    ]) + `<div class="links">${t.list.map(x => `<a href="${x.u}" target="_blank">${esc(x.t)}</a>`).join('')}</div>`, '', '--c-movie');
+}
+
+function renderMedia() {
+  const m = DATA.media;
+  const chips = (m.chips || []).map(c => `<span class="chip" title="${esc(c.why)}">${esc(c.t)}<small>${esc(c.why)}</small></span>`).join('');
+  document.getElementById('media').innerHTML = (chips ? `<div class="chips">${chips}</div>` : '') +
+    `<div class="grid">${[axesCard(m), genreCard(m), yearsCard(m), wordsCard(m), publicCard(m), peopleCard(m), bingeCard(m), todoCard(m)].join('')}</div>
+     <p class="note">내 점수 = 4축 평균 (4축이 비어 있으면 스토리 점수) · 게임·공연은 빼고 영화·시리즈·예능 ${m.n}편</p>`;
+}
+
+/* ---------- 📚 책 · 생각 ---------- */
+function renderReading() {
+  const r = DATA.reading;
+  const ym = DATA.asof.slice(0, 4);
+  const mmax = Math.max(1, ...r.months.map(x => x.n));
+  const months = r.months.map((x, i) => `<i class="${x.n ? '' : 'zero'} ${i === r.months.length - 1 ? 'now' : ''}" style="height:${x.n ? Math.max(6, 100 * x.n / mmax) : 4}%" title="${x.m} · ${x.n}개"></i>`).join('');
+  const mlab = r.months.map(x => `<span>${+x.m.slice(5)}</span>`).join('');
+  const diff = r.now - r.prev;
+  const stacks = card('🧱 쌓은 생각', '스택 노트',
+    `<div class="hero"><span class="big">${r.thisYear}</span><span class="muted">올해 쌓은 스택 노트${r.lastYear ? ` · 작년 ${r.lastYear}개` : ''}</span></div>
+     <div class="months">${months}</div><div class="mlab">${mlab}</div>` +
+    lines([
+      `이번 달 <b class="v">${r.now}개</b>를 쌓았어요.${r.prev ? `<span class="sub">지난달 ${r.prev}개 · ${diff >= 0 ? `${diff}개 더` : `${-diff}개 더 쌓으면 지난달만큼`}</span>` : ''}`,
+      r.best && r.best.n >= 2 ? `가장 많이 쌓은 달은 ${+r.best.m.slice(5)}월이에요 (${r.best.n}개).` : '',
+    ]), '', '--c-book');
+  const bmax = Math.max(1, ...r.books.map(b => b.n), ...r.src.map(s => s[1]));
+  const books = card('📖 생각을 가장 많이 남긴 곳', `스택 노트 ${r.stacks}개`,
+    (r.books.length ? `<div class="duo" style="grid-template-columns:1fr"><div><h4>책</h4>${bars(r.books.map(b => [b.t, b.n, `${b.n}개`]), bmax, '--c-book')}</div>` : '<div>') +
+    `<div><h4>출처</h4>${bars(r.src.map(s => [s[0], s[1], `${s[1]}개`]), bmax, '--c-book')}</div></div>` +
+    lines([r.books[0] ? `『${esc(r.books[0].t)}』에서 ${pct(r.books[0].n / r.stacks)}가 나왔어요.` : '']), '', '--c-book');
+  const amax = Math.max(1, ...r.areas.map(a => a[1]));
+  const areas = r.areas.length ? card('🧠 생각이 향한 곳', '스택 노트에 연결한 영역',
+    bars(r.areas.map(a => [a[0], a[1], `${a[1]}개`]), amax, '--c-book') +
+    lines([`읽으면서 가장 자주 <b class="v">${r.areas[0][0]}</b>${jo(r.areas[0][0], '을/를').slice(r.areas[0][0].length)} 생각했어요.`]), '', '--c-book') : '';
+  const e = r.expr;
+  const wmax = Math.max(1, ...e.why.map(w => w[1]));
+  const expr = e.n ? card('✍️ 내가 붙잡는 문장', `책 속 문장 ${e.n}개`,
+    (e.why.length ? `<h4 class="muted" style="font-size:12px;font-weight:500;margin-bottom:6px">왜 좋았나</h4>${bars(e.why, wmax, '--c-pink')}` : '') +
+    lines([
+      e.why.length ? `태그를 붙인 ${e.tagged}개 중 ${e.why[0][1]}개가 <b class="v" style="--mc:var(--c-pink)">${e.why[0][0]}</b>${jo(e.why[0][0], '이에요/예요').slice(e.why[0][0].length)}.` : '',
+      e.n - e.tagged > 0 ? `태그가 없는 문장이 ${e.n - e.tagged}개 남았어요.<span class="sub">태그가 쌓일수록 문장 취향이 또렷해져요</span>` : '',
+      e.books[0] ? `『${esc(e.books[0].t)}』에서 ${e.books[0].n}개를 모았어요.${e.flow ? `<span class="sub">그중 흐름 ${e.flow}개</span>` : ''}` : '',
+    ]), '', '--c-pink') : '';
+  const read = card('📚 책 별점 분석', '', `<div class="muted" style="font-size:13px">별점을 매긴 완독 책 <b class="v">${r.read.rated}</b> / 5권</div>
+    <div class="prog"><i style="width:${Math.min(100, 20 * r.read.rated)}%"></i></div>` +
+    lines([r.read.rated < 5 ? `5권이 모이면 책 4축 분석이 열려요.<span class="sub">${5 - r.read.rated}권 남았어요</span>` : '책 4축 분석을 열 수 있어요.']), '', '--c-book');
+  document.getElementById('reading').innerHTML = `<div class="grid">${[stacks, books, areas, expr, read].join('')}</div>`;
+}
+
+/* ---------- 테마·열쇠 (다른 위젯과 같은 방식) ---------- */
+const THEME_KEY = 'widget-theme', THEMES = ['auto', 'light', 'dark'];
+const THEME_ICON = {
+  auto: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg>',
+  light: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.8M8 12.7v1.8M1.5 8h1.8M12.7 8h1.8M3.4 3.4l1.3 1.3M11.3 11.3l1.3 1.3M3.4 12.6l1.3-1.3M11.3 4.7l1.3-1.3"/></svg>',
+  dark: '<svg viewBox="0 0 16 16"><path d="M13 9.8A5.5 5.5 0 0 1 6.2 3a5.5 5.5 0 1 0 6.8 6.8z"/></svg>',
+};
+const THEME_NAME = { auto: '테마: 자동 (기기 설정)', light: '테마: 라이트', dark: '테마: 다크' };
+function themeNow() { try { return localStorage.getItem(THEME_KEY) || 'auto'; } catch (e) { return 'auto'; } }
+function applyTheme(t) {
+  const root = document.documentElement;
+  if (t === 'light' || t === 'dark') root.dataset.theme = t; else delete root.dataset.theme;
+  document.querySelectorAll('.theme').forEach(b => { b.innerHTML = THEME_ICON[t] || THEME_ICON.auto; b.title = THEME_NAME[t]; b.setAttribute('aria-label', THEME_NAME[t]); });
+}
+function toggleTheme() {
+  const next = THEMES[(THEMES.indexOf(themeNow()) + 1) % THEMES.length];
+  try { next === 'auto' ? localStorage.removeItem(THEME_KEY) : localStorage.setItem(THEME_KEY, next); } catch (e) {}
+  applyTheme(next);
+}
+applyTheme(themeNow());
+addEventListener('storage', e => { if (e.key === THEME_KEY) applyTheme(e.newValue || 'auto'); });
+
+const b64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+async function hmac(key, data) { return new Uint8Array(await crypto.subtle.sign('HMAC', key, data)); }
+function cat(...parts) {
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0)); let i = 0;
+  for (const p of parts) { out.set(p, i); i += p.length; } return out;
+}
+async function decrypt(blob, rawKey) {
+  const key = await crypto.subtle.importKey('raw', rawKey, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const n = b64(blob.n), c = b64(blob.c), t = b64(blob.t);
+  const tag = (await hmac(key, cat(new TextEncoder().encode('tag'), n, c))).slice(0, 16);
+  if (tag.length !== t.length || tag.some((x, i) => x !== t[i])) throw new Error('열쇠가 맞지 않아요');
+  const out = new Uint8Array(c.length);
+  for (let i = 0, ctr = 0; i < c.length; i += 32, ctr++) {
+    const cb = new Uint8Array(4); new DataView(cb.buffer).setUint32(0, ctr);
+    const ks = await hmac(key, cat(n, cb));
+    for (let j = 0; j < 32 && i + j < c.length; j++) out[i + j] = c[i + j] ^ ks[j];
+  }
+  return JSON.parse(new TextDecoder().decode(out));
+}
+function render() {
+  const d = DATA.asof;
+  document.getElementById('asof').textContent = `${+d.slice(5, 7)}/${+d.slice(8)} 기준`;
+  renderMedia(); renderReading();
+  let t = 'media'; try { t = localStorage.getItem('taste-tab') || 'media'; } catch (e) {}
+  setTab(t);
+}
+function notice(text) { document.getElementById('media').innerHTML = `<p class="muted">${text}</p>`; }
+(async () => {
+  if (window.PREVIEW_DATA) { DATA = window.PREVIEW_DATA; return render(); }
+  const k = new URLSearchParams(location.hash.slice(1)).get('k');
+  if (!k) return notice('주소에 열쇠가 없어요.');
+  try {
+    const blob = await (await fetch('taste.enc', { cache: 'no-store' })).json();
+    DATA = await decrypt(blob, b64(k));
+    render();
+  } catch (e) { notice('취향 분석을 불러오지 못했어요.'); }
+})();
+</script>
+</body>
+</html>
