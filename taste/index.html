@@ -377,7 +377,7 @@ function yearsSec(m) {
   if (m.years.length < 2) return '';
   const max = Math.max(...m.years.map(y => y.n));
   const cols = m.years.map(y => {
-    const k = popKey(() => `<div class="h">${y.y}년 · ${y.n}편</div><div class="m">${[['영화', y.movie], ['시리즈', y.series], ['예능', y.show]].filter(x => x[1]).map(x => `${x[0]} ${x[1]}`).join(' · ')}${y.anime ? ` · 애니 ${y.anime}` : ''}${y.avg ? ` · 평균 ${f2(y.avg)}` : ''}</div>${popPosters(y.ids)}`);
+    const k = popKey(() => `<div class="h">${y.y}년 · ${y.n}편</div><div class="m">${[['영화', y.movie], ['시리즈', y.series], ['예능', y.show]].filter(x => x[1]).map(x => `${x[0]} ${x[1]}`).join(' · ')}${y.anime ? ` · 애니 ${y.anime}` : ''}${y.avg ? ` · 평균 ${f2(y.avg)}` : ''}${y.mem ? `<br><small>떠올려서 매긴 ${y.mem}편은 평균에서 뺐어요</small>` : ''}</div>${popPosters(y.ids)}`);
     return `<div class="ycol" data-pop="${k}">${y.show ? `<i style="height:${100 * y.show / max}%;background:var(--c-show)"></i>` : ''}${y.series ? `<i style="height:${100 * y.series / max}%;background:var(--c-series)"></i>` : ''}${y.movie ? `<i style="height:${100 * y.movie / max}%;background:var(--c-movie)"></i>` : ''}</div>`;
   }).join('');
   const s = m.shift;
@@ -443,8 +443,9 @@ function todoSec(m) {
   const t = m.todo, done = m.full, all = m.full + t.axes;
   return sec('분석을 더 정확하게', '', `4축을 채운 작품은 <span class="mk">${done}</span> / ${all}편이에요.`,
     `<div class="prog"><i style="width:${(100 * done / Math.max(1, all)).toFixed(1)}%"></i></div>
-     ${t.ver && t.ver.old ? `<div class="sub">새 기준(그때 내 반응)으로 매긴 작품 <b>${t.ver.new}</b>편 · 다시 매길 옛 기준 작품 <b>${t.ver.old}</b>편</div>
-     <div class="prog"><i style="width:${(100 * t.ver.new / Math.max(1, t.ver.new + t.ver.old)).toFixed(1)}%"></i></div>` : ''}
+     ${t.ver && (t.ver.old || t.ver.mem) ? `<div class="sub">새 기준으로 매긴 작품 · 본 직후 <b>${t.ver.new}</b>편 · 떠올려서 <b>${t.ver.mem}</b>편 · 다시 매길 옛 기준 <b>${t.ver.old}</b>편</div>
+     <div class="prog"><i style="width:${(100 * (t.ver.new + t.ver.mem) / Math.max(1, t.ver.new + t.ver.mem + t.ver.old)).toFixed(1)}%"></i></div>` : ''}
+     ${t.ver && t.ver.diff != null ? `<p class="cap">떠올려서 매기면 본 직후보다 평균 <b>${t.ver.diff > 0 ? '+' : ''}${f2(t.ver.diff)}</b>점 ${t.ver.diff >= 0 ? '후해요' : '짜요'}.</p>` : ''}
      <div class="sub">최근 본 것부터 채워 볼까요</div><div class="todo">${t.list.map(x => poster(x.id, 'ask')).join('')}</div>` +
     (t.yeoun ? `<p class="cap">여운을 고르지 않은 작품도 ${t.yeoun}편이에요. 여운이 쌓이면 「점수는 낮은데 계속 생각나는 작품」을 찾아 드릴게요.</p>` : ''), 'wide');
 }
