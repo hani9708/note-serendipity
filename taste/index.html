@@ -315,7 +315,7 @@ function heroMedia(m) {
   else if (s) s += '요.';
   const sharp = m.axes.filter(a => a.sd >= 0.75).map(a => a.k);
   if (sharp.length) s += `<span class="l2">점수는 ${kw(join(sharp), '점수가 가장 넓게 퍼진 축')}${jo(join(sharp), '으로/로')} 갈라요.</span>`;   // 12-13 국자: 줄바꿈이 이상함 → 두 번째 문장은 늘 새 줄
-  return s ? `<div class="hero"><p>${s}</p><div class="meta">영화·시리즈·예능 ${m.n}편 · 별점 ${m.rated}편 · 4축 ${m.full}편</div></div>` : '';
+  return s ? `<div class="hero"><p>${s}</p><div class="meta">영화·시리즈·예능 ${m.n}편 · 별점 ${m.rated}편 · 세부 별점 ${m.full}편</div></div>` : '';
 }
 
 function axesSec(m) {
@@ -331,7 +331,7 @@ function axesSec(m) {
   const sharp = m.axes.filter(a => a.sd >= 0.75).map(a => a.k), flat = m.axes.filter(a => a.three >= 0.6);
   const lead = m.lead.top[0];
   const head = sharp.length ? `<span class="mk">${join(sharp)}</span>${jo(join(sharp), '으로/로')} 점수를 갈라요.` : '네 축에 고르게 점수를 줘요.';
-  return sec('점수를 가르는 축', `4축 ${m.full}편`, head,
+  return sec('점수를 가르는 축', `세부 별점 ${m.full}편`, head,
     `<div class="axes">${rows}<span></span><span class="scale"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></span><span></span></div>` +
     (flat.length ? `<p class="cap">${join(flat.map(a => a.k))}${jo(join(flat.map(a => a.k)), '은/는')} 대부분 3점이에요 · ${flat.map(a => `${a.k} ${pct(a.three)}`).join(' · ')}</p>` : '') +
     (lead && m.lead.n >= 3 ? `<p class="cap">기억에 남은 ${m.lead.n}편 중 ${lead[1]}편은 <b>${lead[0]}</b>${jo(lead[0], '이/가')} 가장 높았어요.</p>` : ''));
@@ -439,21 +439,34 @@ function bingeSec(m) {
      rho != null && rho >= 0.25 ? `<p class="cap">빨리 본 시리즈가 점수도 조금 높은 편이에요 · 별점 있는 ${b.rn}편, 아직 약한 경향</p>` : ''));
 }
 
+function driveSec(m) {
+  // 12-14 종합 × 4축: 세부 별점까지 매긴 작품이 5편 이상일 때만
+  const d = m.drive; if (!d || d.n < 5 || !d.axes.length) return '';
+  const top = d.axes[0], max = Math.max(...d.axes.map(a => Math.abs(a.rho)), .01);
+  const rows = d.axes.map(a => `<div class="run"><div><div class="top"><span>${a.k}</span><span>${a.rho >= 0 ? '' : '−'}${f2(Math.abs(a.rho))}</span></div>
+    <div class="tr"><i style="transform:scaleX(${(Math.max(0, a.rho) / max).toFixed(3)})"></i></div></div></div>`).join('');
+  const head = top.rho >= .3 ? `종합 별점은 <span class="mk">${top.k}</span>${jo(top.k, '과/와')} 가장 같이 움직여요.` : '종합 별점이 어느 한 축을 따라가지 않아요.';
+  return sec('종합 별점을 움직이는 축', `세부 별점 ${d.n}편`, head, rows +
+    (d.down.length ? `<div class="sub">만듦새보다 크게 남은 작품</div><div class="todo">${d.down.map(id => poster(id)).join('')}</div>` : '') +
+    (d.up.length ? `<div class="sub">잘 만들었는데 덜 남은 작품</div><div class="todo">${d.up.map(id => poster(id)).join('')}</div>` : '') +
+    `<p class="cap">숫자는 순위 상관(−1~1) · 1에 가까울수록 그 축 점수가 높을 때 종합 별점도 높았어요.</p>`);
+}
+
 function todoSec(m) {
-  const t = m.todo, done = m.full, all = m.full + t.axes;
-  return sec('분석을 더 정확하게', '', `4축을 채운 작품은 <span class="mk">${done}</span> / ${all}편이에요.`,
-    `<div class="prog"><i style="width:${(100 * done / Math.max(1, all)).toFixed(1)}%"></i></div>
-     ${t.ver && (t.ver.old || t.ver.mem) ? `<div class="sub">새 기준으로 매긴 작품 · 본 직후 <b>${t.ver.new}</b>편 · 떠올려서 <b>${t.ver.mem}</b>편 · 다시 매길 옛 기준 <b>${t.ver.old}</b>편</div>
-     <div class="prog"><i style="width:${(100 * (t.ver.new + t.ver.mem) / Math.max(1, t.ver.new + t.ver.mem + t.ver.old)).toFixed(1)}%"></i></div>` : ''}
-     ${t.ver && t.ver.diff != null ? `<p class="cap">떠올려서 매기면 본 직후보다 평균 <b>${t.ver.diff > 0 ? '+' : ''}${f2(t.ver.diff)}</b>점 ${t.ver.diff >= 0 ? '후해요' : '짜요'}.</p>` : ''}
-     <div class="sub">최근 본 것부터 채워 볼까요</div><div class="todo">${t.list.map(x => poster(x.id, 'ask')).join('')}</div>` +
+  const t = m.todo, all = m.rated + t.overall;
+  if (!t.overall && !t.yeoun && (m.drive && m.drive.n >= 5)) return '';
+  return sec('분석을 더 정확하게', '', t.overall ? `종합 별점을 매긴 작품은 <span class="mk">${m.rated}</span> / ${all}편이에요.` : `모든 작품에 종합 별점이 있어요.`,
+    (t.overall ? `<div class="prog"><i style="width:${(100 * m.rated / Math.max(1, all)).toFixed(1)}%"></i></div>
+     <div class="sub">최근 본 것부터 매겨 볼까요</div><div class="todo">${t.list.map(x => poster(x.id, 'ask')).join('')}</div>` : '') +
+    (!m.drive || m.drive.n < 5 ? `<p class="cap">세부 별점(4축)까지 매긴 작품이 5편을 넘으면 「종합 별점을 움직이는 축」이 열려요 · 지금 ${m.drive ? m.drive.n : 0}편</p>` : '') +
+    (t.ver && t.ver.diff != null ? `<p class="cap">떠올려서 매기면 본 직후보다 평균 <b>${t.ver.diff > 0 ? '+' : ''}${f2(t.ver.diff)}</b>점 ${t.ver.diff >= 0 ? '후해요' : '짜요'}.</p>` : '') +
     (t.yeoun ? `<p class="cap">여운을 고르지 않은 작품도 ${t.yeoun}편이에요. 여운이 쌓이면 「점수는 낮은데 계속 생각나는 작품」을 찾아 드릴게요.</p>` : ''), 'wide');
 }
 
 function renderMedia() {
   const m = DATA.media;
   document.getElementById('app').innerHTML = heroMedia(m) +
-    `<div class="grid">${[axesSec(m), genreSec(m), yearsSec(m), wordsSec(m), publicSec(m), peopleSec(m), bingeSec(m), todoSec(m)].join('')}</div>`;
+    `<div class="grid">${[driveSec(m), axesSec(m), genreSec(m), yearsSec(m), wordsSec(m), publicSec(m), peopleSec(m), bingeSec(m), todoSec(m)].join('')}</div>`;
   const first = DATA.media.words.pos[0]; if (first) showQuote('pos|' + first[0]);
 }
 
@@ -557,7 +570,7 @@ function zoomIn(el) {
   if (el === zoomEl) return; zoomEl = el;
   let t, sub, st, rv, img, color, ask = '';
   if (el.dataset.id) { const w = W(el.dataset.id); t = w.t; sub = `${w.k} · ${w.y}`; st = w.st; rv = w.rv; img = w.z || w.p; color = w.c;
-    if (el.classList.contains('ask')) ask = !w.st ? '4축을 채워 주세요' : '여운을 골라 주세요'; }
+    if (el.classList.contains('ask')) ask = !w.st ? '종합 별점을 매겨 주세요' : '여운을 골라 주세요'; }
   else { const b = BOOKS[el.dataset.bk]; t = b.t; sub = b.by || ''; st = b.st; rv = b.f || ''; img = b.cv; color = null; }
   const rc = el.getBoundingClientRect(), ZW = Math.max(96, Math.min(132, rc.width * 2.1)), ZH = ZW * 1.5;
   let x = rc.left + rc.width / 2 - ZW / 2, y = rc.top + rc.height / 2 - ZH / 2;
