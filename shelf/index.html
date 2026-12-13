@@ -286,6 +286,7 @@
   .bx .lf.clone { filter: brightness(.92); background: var(--sc, #888); }
   .note.flip { transform: rotate(2.5deg); }
   .note[style*='--nr'] { transform: rotate(var(--nr)); }
+  .zoom.crisp > .bx .fr { transform: translateZ(calc(var(--d) / 2 + .01px)); }   /* 12-13 Safari 다시 그리기 */
 </style>
 </head>
 <body>
@@ -530,6 +531,8 @@ const zEsc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<':
 const longDate = s => { const [a, b, c] = s.split('-').map(Number); return `${a}년 ${b}월 ${c}일`; };
 const shortDate = (from, s) => from && from.slice(0, 4) === s.slice(0, 4) ? `${+s.slice(5, 7)}월 ${+s.slice(8, 10)}일` : longDate(s);
 let zoomTimer;
+// 12-13 국자: 꺼낸 표지 해상도 — 교보 표지는 폭 458px로 저장돼 있음 → 확대해서 볼 때만 폭 700px 이미지(3배 화면에서 170px도 선명)
+const hiRes = u => (u || '').replace('/fit-in/458x0/', '/fit-in/700x0/');
 // z = { img, color, title, sub, stars, when, review, feel }
 // 메모지 테이프 색 = 책·작품 대표색을 마스킹테이프처럼 옅고 반투명하게 (12-09 국자 요청)
 // 별점 줄 「★★★☆ 3.5 · 괜찮음 · 스토리가 끌어올림」 → 별 개수(★ 1, ☆ 0.5)와 뒷말(숫자 뺀 판정·이유)
@@ -581,7 +584,7 @@ function zoomIn(el, z) {
   const spineIn = z.spine ? '' : `<span style="--si:${z.spineInk || '#fff'}">${zEsc(z.spineText || '')}</span>`;
   zoom.innerHTML = `<div class="sh"></div><div class="bx${z.kind === 'case' ? ' case' : ''}" style="--d:${d}px;--W:${ZWp}px;--H:${Math.round(ZWp * 1.5)}px;--zc:${zEsc(z.color || '#ddd')};--sc:${zEsc(z.spineColor || z.color || '#888')}">`
     + `<i class="tp"></i><i class="lf"${z.spine ? ` style="background-image:url('${zEsc(z.spine)}')"` : ''}>${spineIn}</i>`
-    + `<i class="fr"${z.img ? ` style="background-image:url('${zEsc(z.img)}')"` : ''}></i></div>`
+    + `<i class="fr"${z.img ? ` style="background-image:url('${zEsc(hiRes(z.img))}')"` : ''}></i></div>`
     + `<div class="note">${sticker ? `<span class="sticker">${sticker[0]}</span>` : ''}<div class="hd"><b>${zEsc(z.title)}</b>${z.sub ? `<span class="au">${zEsc(z.sub)}</span>` : ''}</div>`
     + `${starWords(z.stars) ? `<div class="st">${zEsc(starWords(z.stars))}</div>` : ''}${z.when ? `<div class="s">${zEsc(z.when).replace(/(\d+[년월일]) (?=\d)/g, '$1\u00a0').replace(/(읽는|보는) 중/g, '$1\u00a0중').replace(/ ~ /g, ' ~\u00a0').replace(/ ~$/, '\u00a0~')}</div>` : ''}`
     + `${z.review ? `<div class="rv">${zEsc(z.review)}</div>` : ''}</div>`;
@@ -652,6 +655,8 @@ function zoomIn(el, z) {
   zoom.offsetWidth;
   zoom.style.transition = ''; bx.style.transition = ''; bx.style.transform = '';
   Object.assign(zoom.style, { opacity: 1, transform: 'none' });
+  // 12-13: Safari는 작게 시작해 키운 입체 요소를 처음 크기로 그려 둔 채 늘려 보여 줘 흐려짐 → 다 커진 뒤 한 번 다시 그리게
+  clearTimeout(window._crispT); zoom.classList.remove('crisp'); window._crispT = setTimeout(() => zoom.classList.add('crisp'), 650);
 }
 function zoomOut() { clearTimeout(zoomTimer); zoomTimer = setTimeout(() => zoom.classList.remove('on'), 60); }
 addEventListener('scroll', () => zoom.classList.remove('on'), true);
