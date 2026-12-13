@@ -64,7 +64,8 @@
   /* 형광펜 — 평소엔 안 보이고 칸에 마우스를 올리면 왼쪽부터 칠해짐 (책 속 문장 위젯과 같은 움직임) */
   .mk { background-image: linear-gradient(var(--c, var(--hl-movie)), var(--c, var(--hl-movie))); background-repeat: no-repeat; background-size: 0% 46%;
     background-position: 0 82%; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-size .5s cubic-bezier(.3,.7,.2,1); padding: 0 1px; }
-  .sec:hover .mk, .hero:hover .mk, .k:hover.mk { background-size: 100% 46%; }
+  .head .mk { background-size: 100% 46%; }
+  .hero:hover .mk, .k:hover.mk { background-size: 100% 46%; }
   .mk.red { --c: var(--hl-red); } .mk.book { --c: var(--hl-book); } .mk.pink { --c: var(--hl-pink); }
 
   .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 40px; }
@@ -168,7 +169,7 @@
   .run .top { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; margin-bottom: 5px; }
   .run .top span:last-child { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
   .run .tr { height: 5px; border-radius: 3px; background: var(--track); overflow: hidden; }
-  .run .tr i { display: block; height: 100%; border-radius: 3px; background: var(--c-series); transform-origin: left; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+  .run .tr i { display: block; height: 100%; border-radius: 3px; background: var(--c-movie); transform-origin: left; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
   .run:hover .tr i { filter: brightness(1.1); }
 
   /* 채울 것 */
@@ -355,9 +356,9 @@ function genreSec(m) {
     placed.push({ lx, ly, w }); p.lx = lx; p.ly = ly;
   }
   const dots = pts.map(p => {
-    const c = low.has(p.g.k) ? 'var(--c-red)' : p.on ? 'var(--c-movie)' : 'var(--faint)';
+    const c = low.has(p.g.k) ? 'var(--c-red)' : p.on ? 'var(--c-movie)' : 'var(--c-show)';
     const k = popKey(() => `<div class="h">${p.g.k}</div><div class="m">${p.g.n}편 · 평균 ${f2(p.g.avg)} (별점 ${p.g.rn}편)</div>${popPosters(p.g.ids)}`);
-    return `<circle class="dot" data-pop="${k}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.r.toFixed(1)}" fill="${c}" fill-opacity="${p.on ? .85 : .55}"/>` +
+    return `<circle class="dot" data-pop="${k}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.r.toFixed(1)}" fill="${c}" fill-opacity="1"/>` +
       (p.lx != null ? `<text x="${p.lx.toFixed(1)}" y="${p.ly.toFixed(1)}" font-size="10.5" fill="var(--text)" pointer-events="none">${p.g.k}</text>` : '');
   }).join('');
   const ticks = [];
@@ -455,7 +456,7 @@ function renderMedia() {
 
 /* ---------- 📚 책 · 생각 (Library) ---------- */
 // 12-13 국자: 책 위젯도 색이 다양한 게 예쁨 → 칸마다 항목별로 파스텔 여러 색
-const SRC_C = { '책·직접': 'book', '롱블랙': 'series', '밀리의 서재': 'movie', '봄봄': 'pink' };
+const SRC_C = { '책·직접': 'movie', '롱블랙': 'series', '밀리의 서재': 'show', '봄봄': 'pink' };   // 먹 농담 진함 → 옅음
 const SRC_ORDER = ['책·직접', '롱블랙', '밀리의 서재', '봄봄'];
 const TAG_C = { '정서·여운': 'pink', '비유·이미지': 'movie', '리듬·호흡': 'series', '압축·간결': 'book', '낯선 조합': 'show', '생각의 각도': 'red' };
 const CYCLE = ['movie', 'series', 'book', 'pink', 'show', 'red'];
@@ -579,6 +580,14 @@ addEventListener('scroll', zoomOut, { passive: true });
 /* ---------- 색 (12-13 국자: 「색감이 더 예뻤으면」) ----------
    c = 막대·점·띠에 칠하는 색, i = 글자로 쓰는 진한 색, hl = 형광펜 */
 const PALETTES = {
+  // 12-13 국자: 「형광펜과 표지가 포인트 컬러, 나머지는 차분하게·투명도로」 → 막대·점은 글자색(먹)의 농담, 형광펜은 밀리 색
+  N: { name: '먹 + 형광펜',
+       light: { movie: 'rgba(55,53,47,.55)', series: 'rgba(55,53,47,.30)', show: 'rgba(55,53,47,.14)', book: 'rgba(55,53,47,.50)', red: 'rgba(212,76,71,.55)', pink: 'rgba(55,53,47,.42)',
+        i: { movie: 'rgb(40,38,36)', series: 'rgb(40,38,36)', show: 'rgb(40,38,36)', book: 'rgb(40,38,36)', red: '#b4473f', pink: 'rgb(40,38,36)' },
+        hl: { movie: 'rgba(242,201,40,.42)', series: 'rgba(242,201,40,.42)', show: 'rgba(242,201,40,.42)', book: 'rgba(242,201,40,.42)', red: 'rgba(226,96,86,.30)', pink: 'rgba(167,112,214,.30)' } },
+       dark: { movie: 'rgba(255,255,255,.55)', series: 'rgba(255,255,255,.30)', show: 'rgba(255,255,255,.14)', book: 'rgba(255,255,255,.50)', red: 'rgba(223,84,82,.65)', pink: 'rgba(255,255,255,.42)',
+        i: { movie: 'rgba(255,255,255,.86)', series: 'rgba(255,255,255,.86)', show: 'rgba(255,255,255,.86)', book: 'rgba(255,255,255,.86)', red: '#e8796f', pink: 'rgba(255,255,255,.86)' },
+        hl: { movie: 'rgba(226,186,60,.34)', series: 'rgba(226,186,60,.34)', show: 'rgba(226,186,60,.34)', book: 'rgba(226,186,60,.34)', red: 'rgba(232,102,92,.34)', pink: 'rgba(170,120,230,.36)' } } },
   A: { name: '파스텔', light: { movie: '#a4b8d1', series: '#e7d18c', show: '#d6c4ac', book: '#b9cf98', red: '#e2aaa3', pink: '#dcbccb',
         i: { movie: '#5a7598', series: '#9c7f2e', show: '#8a7356', book: '#66854a', red: '#b0645c', pink: '#a0607f' }, a: .55 },
        dark: { movie: '#9cb0ca', series: '#d9c37f', show: '#cbb9a1', book: '#adc48d', red: '#d79d96', pink: '#d1b0bf',
@@ -594,13 +603,13 @@ const PALETTES = {
 };
 const PAL_KEY = 'taste-palette';
 let PAL = (() => { const q = new URLSearchParams(location.search).get('pal'); if (q && PALETTES[q]) return q;
-  try { return localStorage.getItem(PAL_KEY) || 'A'; } catch (e) { return 'A'; } })();
+  try { return localStorage.getItem(PAL_KEY) || 'N'; } catch (e) { return 'N'; } })();
 const hexA = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16 & 255}, ${n >> 8 & 255}, ${n & 255}, ${a})`; };
 function isDark() { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
 function applyPalette() {
   const P = PALETTES[PAL][isDark() ? 'dark' : 'light'], st = document.documentElement.style;
   for (const k of ['movie', 'series', 'show', 'book', 'red', 'pink']) {
-    st.setProperty('--c-' + k, P[k]); st.setProperty('--i-' + k, P.i[k]); st.setProperty('--hl-' + k, hexA(P[k], P.a));
+    st.setProperty('--c-' + k, P[k]); st.setProperty('--i-' + k, P.i[k]); st.setProperty('--hl-' + k, P.hl ? P.hl[k] : hexA(P[k], P.a));
   }
   const box = document.getElementById('pals');
   if (box && (window.PREVIEW_DATA || new URLSearchParams(location.search).get('pal')))
