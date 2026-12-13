@@ -197,6 +197,7 @@
   body:not(.widget) .stk i { position: absolute; bottom: -5px; right: -6px; top: auto; min-width: 14px; height: 14px; padding: 0 3px; line-height: 14px; border-radius: 7px;
     font-size: 8.5px; font-weight: 600; font-style: normal; text-align: center; background: var(--bg); color: var(--muted); box-shadow: 0 0 0 1px var(--rule); z-index: 1; }
   body:not(.widget) .stk .more { right: 0; left: auto; font-size: 10.5px; line-height: 1; color: var(--muted); cursor: default; }
+  .zoom.crisp > img { transform: translateZ(0); }   /* 12-13 Safari 다시 그리기 */
 </style>
 </head>
 <body>
@@ -585,6 +586,8 @@ function tapeColor(hex, kind) {
   if (kind === 'paper') return `hsl(${Math.round(h)}, ${Math.round(Math.min(s * .75, .65) * 100)}%, ${s > .5 ? 90 : 92}%)`;
   return `hsla(${Math.round(h)}, ${Math.round(s * 100)}%, ${Math.round(Math.max(.5, Math.min(l, .72)) * 100)}%, .8)`;   // 어두운 표지도 테이프는 중간 밝기로 (레퍼런스 테이프는 모두 중간 톤)
 }
+// 12-13 국자: 꺼낸 표지 해상도 — 교보 표지는 폭 458px로 저장돼 있음 → 확대해서 볼 때만 폭 700px 이미지(3배 화면에서 170px도 선명)
+const hiRes = u => (u || '').replace('/fit-in/458x0/', '/fit-in/700x0/');
 function zoomIn(img, b, extra) {
   if (!b) return;
   barTip(null); hide();
@@ -594,7 +597,7 @@ function zoomIn(img, b, extra) {
   const ZW = Math.round(clamp(cw * 1.4, 150, 200)), ZH = Math.round(ZW * 1.5);
   const sticker = (b.feel || '').match(/\p{Extended_Pictographic}/u);
   const when = b.done ? longDate(b.done) : `${longDate(b.start)} ~`;
-  zoom.innerHTML = `<img src="${esc(b.cover || '')}" alt=""><div class="note">${sticker ? `<span class="sticker">${sticker[0]}</span>` : ''}
+  zoom.innerHTML = `<img src="${esc(hiRes(b.cover))}" alt=""><div class="note">${sticker ? `<span class="sticker">${sticker[0]}</span>` : ''}
     <div class="hd"><b>${esc(b.title)}</b>${b.author ? `<span class="au">${esc(b.author.split(/[,·]/)[0].trim())}</span>` : ''}</div>${starWords(b.stars) ? `<div class="st">${esc(starWords(b.stars))}</div>` : ''}<div class="s">${esc(extra || when).replace(/(\d+[년월일]) (?=\d)/g, '$1\u00a0').replace(/ ~ /g, ' ~\u00a0').replace(/ ~$/, '\u00a0~')}</div>${b.review ? `<div class="rv">${esc(b.review)}</div>` : ''}</div>`;
   // 표지 자리를 중심으로 띄우되 화면 밖으로 나가지 않게 (메모지가 오른쪽으로 18px 삐져나옴)
   // 메모지가 표지보다 넓으면 왼쪽으로 삐져나오므로, 그만큼 왼쪽 여백을 더 둔다
@@ -641,6 +644,8 @@ function zoomIn(img, b, extra) {
   zoom.offsetWidth;
   zoom.style.transition = '';
   Object.assign(zoom.style, { opacity: 1, transform: 'none' });
+  // 12-13: Safari는 작게 시작해 키운 입체 요소를 처음 크기로 그려 둔 채 늘려 보여 줘 흐려짐 → 다 커진 뒤 한 번 다시 그리게
+  clearTimeout(window._crispT); zoom.classList.remove('crisp'); window._crispT = setTimeout(() => zoom.classList.add('crisp'), 650);
   const lanes = document.querySelector('.lanes');
   if (lanes) { lanes.classList.add('focus'); document.querySelectorAll('.seg').forEach(e => e.classList.toggle('hl', DATA.books[e.dataset.id] === b)); }
 }
