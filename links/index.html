@@ -180,9 +180,12 @@ function render() {
       if (MINI) { sd.style.paddingLeft = '14px'; sd.style.marginLeft = '4px'; sd.style.gap = '9px'; sd.querySelectorAll('.q').forEach(q => q.style.marginTop = '2px'); }
       fitText(sd, [['.ab',1],['.q',.96]], MINI ? [12,11.5,11,10.5,10] : [11.5,11,10.5,10,9.5]); }
   } else if (WIDGET === 'large') {
-    app.innerHTML = `<div class="col" style="overflow:hidden"><div class="hd">이번 주 조합 · ${md(DATA.week)} 주</div>${P.map(p => pairHTML(p, true)).join('')}</div>`;
-    app.querySelectorAll('.pp .q').forEach(q => { q.style.marginTop = '7px'; q.style.paddingTop = '6px'; });
-    fitText(app.querySelector('.col'), [['.row',1],['.pp .q',.95]], [13,12.5,12,11.5,11,10.5,10]);
+    // 12-13 국자: 아이폰 큰 위젯(338×354)은 아이패드보다 작음 → 여백·간격을 줄이고 글자도 한 단계 더 작게까지
+    const PHONE = innerWidth < 360;
+    if (PHONE) app.style.padding = '16px 18px 14px';
+    app.innerHTML = `<div class="col" style="overflow:hidden${PHONE ? ';gap:8px' : ''}"><div class="hd">이번 주 조합 · ${md(DATA.week)} 주</div>${P.map(p => pairHTML(p, true)).join('')}</div>`;
+    app.querySelectorAll('.pp .q').forEach(q => { q.style.marginTop = PHONE ? '5px' : '7px'; q.style.paddingTop = PHONE ? '5px' : '6px'; });
+    fitText(app.querySelector('.col'), [['.row',1],['.pp .q',.95]], [13,12.5,12,11.5,11,10.5,10,9.5,9]);
   } else {
     // 중간: 매시간 세 쌍 중 하나 (날짜 + 시)
     const d = new Date(), i = Math.floor(hash(`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${d.getHours()} pair`) * P.length);
