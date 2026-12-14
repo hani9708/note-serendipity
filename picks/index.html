@@ -110,7 +110,7 @@
 let DATA = { picks: {}, pool: [] }, YEARS = [], cur;
 const SLOTS = [['book', '책'], ['movie', '영화'], ['series', '시리즈'], ['game', '게임']];
 const GROUP = { book: ['book'], movie: ['movie'], series: ['series', 'show', 'docu'], game: ['game'] };
-const FEEL = { '💎 인생작': 5, '🏆 올해의 베스트': 4, '💭 계속 생각남': 3, '👍 좋았음': 2 };
+const FEEL = { '💎 인생작': 2, '🏆 올해의 베스트': 1 };   // 12-14 여운 = 🏆·💎 표시만, 나머지는 최종 별점(sc)으로
 const UNIT = { book: '권', movie: '편', series: '편', game: '개' };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const short = t => String(t).replace(/\s*\(.*$/, '');
@@ -152,12 +152,12 @@ function render() {
       html += `<a class="frame" href="${esc(p.u)}" target="_blank" rel="noopener" style="background-image:url('${esc(p.p || '')}')"></a>
         <div class="plate"><b>${esc(short(p.t))}</b>${p.why ? `<p class="why">${esc(p.why)}</p>` : `<p class="why empty">고른 이유를 적어 주세요</p>`}</div>`;
     } else {
-      // 후보: 여운이 높은 순, 없으면 최근에 본 순
-      const cands = list.slice().sort((a, b) => (FEEL[b.f] || 0) - (FEEL[a.f] || 0) || b.d.localeCompare(a.d)).slice(0, 3);
-      const byFeel = cands.some(e => FEEL[e.f]);
+      // 후보: 💎·🏆 표시 → 최종 별점 높은 순 → 최근에 본 순
+      const cands = list.slice().sort((a, b) => (FEEL[b.f] || 0) - (FEEL[a.f] || 0) || (b.sc || 0) - (a.sc || 0) || b.d.localeCompare(a.d)).slice(0, 3);
+      const byFeel = cands.some(e => FEEL[e.f] || e.sc);
       html += `<div class="frame blank"><p class="q">${n ? '아직 고르지 않았어요' : `${y}년엔 기록이 없어요`}</p>${cands.length ? `<div class="cands">${cands.map((e, i) =>
         `<a href="${esc(e.u)}" target="_blank" rel="noopener" data-i="${DATA.pool.indexOf(e)}" style="background-image:url('${esc(e.p || '')}')"></a>`).join('')}</div>
-        <p class="ck">${byFeel ? '여운이 남은 작품' : '최근에 본 작품'}</p>` : ''}</div><div class="plate"></div>`;
+        <p class="ck">${byFeel ? '별점이 높은 작품' : '최근에 본 작품'}</p>` : ''}</div><div class="plate"></div>`;
     }
     html += `</div>`;
   }
