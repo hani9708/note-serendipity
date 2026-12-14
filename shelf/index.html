@@ -353,7 +353,7 @@ function makeBook(b, k) {
     el.style.setProperty('--ink', light ? 'rgba(30,28,24,.82)' : 'rgba(255,255,255,.9)');
     el.style.setProperty('--rule', light ? 'rgba(30,28,24,.28)' : 'rgba(255,255,255,.35)');
     // 12-09 국자: 위젯에서 책등 그림 없는 책(구의 증명) 제목이 너무 큼 → 위젯에선 글씨·여백을 책등 폭에 비례 (8px 하한 없앰), 저자도 작게
-    const P = WIDGET ? plainSize(w) : null;
+    const P = plainSize(w);   // 12-14 국자: 노션 임베드도 기기 위젯과 같은 비율 (제목 폭×0.46, 최소 크기 없음)
     el.innerHTML = `<span class="t" style="font-size:${P ? P.t : Math.max(8, Math.min(11, Math.round(w * .58)))}px">${b.title}</span>` +
       (b.author && (P ? P.a : w >= 11) ? `<span class="a"${P ? ` style="font-size:${P.a}px;margin-top:${P.gap}px"` : ''}>${b.author.split(/[,·]/)[0].trim()}</span>` : '');
     if (P) { el.style.padding = `${P.top}px 0 ${P.bot}px`; el.style.setProperty('--r1', P.r1 + 'px'); el.style.setProperty('--r2', P.r2 + 'px'); }   // 12-09 국자: 띠와 글자 간격을 노션 책장 비율대로
