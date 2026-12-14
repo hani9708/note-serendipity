@@ -355,7 +355,7 @@ function render() {
       const startOpen = (POSTERS[key] || []).filter(id => !fin.includes(id));
       const noteB = e.notes.map(x => x.b);
       const isB = id => String(id).startsWith('b');
-      const all = [...new Set([...fin.filter(id => !isB(id)), ...fin.filter(isB), ...startOpen, ...noteB])].filter(id => DATA.books[id]);
+      const all = [...new Set([...fin.filter(isB), ...fin.filter(id => !isB(id)), ...startOpen, ...noteB])].filter(id => DATA.books[id]);   // 12-14 국자: 같은 날 여러 장르를 끝냈으면 책이 먼저
       const main = all.find(id => DATA.books[id].cover);
       if (main) {
         const done = fin.includes(main);
