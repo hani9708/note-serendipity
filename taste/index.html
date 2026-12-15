@@ -164,6 +164,8 @@
 
   /* 몰입 속도 */
   .runs { display: grid; gap: 10px; }
+  .drv { display: grid; gap: 10px; margin-bottom: 4px; }   /* 12-15 종합 별점을 움직이는 축: 포스터 없는 막대 줄 */
+  .drv .run { grid-template-columns: 1fr; }
   .run { display: grid; grid-template-columns: 26px 1fr; gap: 12px; align-items: center; }
   .run .pt { width: 26px; }
   .run .top { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; margin-bottom: 5px; }
@@ -443,8 +445,8 @@ function driveSec(m) {
   // 12-14 종합 × 4축: 세부 별점까지 매긴 작품이 5편 이상일 때만
   const d = m.drive; if (!d || d.n < 5 || !d.axes.length) return '';
   const top = d.axes[0], max = Math.max(...d.axes.map(a => Math.abs(a.rho)), .01);
-  const rows = d.axes.map(a => `<div class="run"><div><div class="top"><span>${a.k}</span><span>${a.rho >= 0 ? '' : '−'}${f2(Math.abs(a.rho))}</span></div>
-    <div class="tr"><i style="transform:scaleX(${(Math.max(0, a.rho) / max).toFixed(3)})"></i></div></div></div>`).join('');
+  const rows = `<div class="drv">` + d.axes.map(a => `<div class="run"><div><div class="top"><span>${a.k}</span><span>${a.rho >= 0 ? '' : '−'}${f2(Math.abs(a.rho))}</span></div>
+    <div class="tr"><i style="transform:scaleX(${(Math.max(0, a.rho) / max).toFixed(3)})"></i></div></div></div>`).join('') + `</div>`;
   const head = top.rho >= .3 ? `종합 별점은 <span class="mk">${top.k}</span>${jo(top.k, '과/와')} 가장 같이 움직여요.` : '종합 별점이 어느 한 축을 따라가지 않아요.';
   return sec('종합 별점을 움직이는 축', `세부 별점 ${d.n}편`, head, rows +
     (d.down.length ? `<div class="sub">만듦새보다 크게 남은 작품</div><div class="todo">${d.down.map(id => poster(id)).join('')}</div>` : '') +
