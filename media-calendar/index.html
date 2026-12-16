@@ -465,7 +465,8 @@ let VIEW = 'both';
 let BANCH;   // 띠 끝 위치(칸 안 px). drawHang이 정함
 let HANG_AT = null;   // dayNum → 그날 칸에 걸린 포스터 id들 (띠 흐림용, drawHang이 정함) — 12-16부터 안 씀
 let DAYPOS = null;   // dayNum → 그날 포스터들이 차지한 [왼, 오른] — 시작한 날에 다른 포스터만 있으면 그 뒤에서 띠 시작
-let OWNPOS = null;   // 'id@dayNum' → 그 작품 포스터 [왼, 오른] (칸 안 px). 12-16 국자: 띠는 그 작품 포스터에만 가려짐
+let OWNPOS = null;
+let DONEPOS = null;   // dayNum → 다 본 작품 포스터 [왼, 오른]들. 12-16 국자: 다 본(별 스티커) 포스터는 다른 띠에 안 가려짐   // 'id@dayNum' → 그 작품 포스터 [왼, 오른] (칸 안 px). 12-16 국자: 띠는 그 작품 포스터에만 가려짐
 if (WIDGET) VIEW = QS.get('view') || 'dots';  // 감상은 한 편씩 차례로 봐서 기간이 짧고 겹치지 않음 → 띠 + 매단 포스터 (레퍼런스와 같은 모양)
 function setView(v) { VIEW = v; try { localStorage.setItem('cal-view', v); } catch (e) {} pinned = null; hide(); zoomOut(); render(); }
 const toDate = s => { const [a, b, c] = s.split('-').map(Number); return new Date(a, b - 1, c); };
@@ -515,8 +516,12 @@ function drawPieces(lanes, p, r, rowH, y0, rs, a, z, first, trimEnd, cw, H, fade
     const dE = DAYPOS && DAYPOS[j];
     const x0 = base + (k - n0) * cw + (isFirst ? (ownS ? ownS[1] : 8) : 0);
     const x1 = base + (j - n0 + 1) * cw - (isLast && trimEnd ? cw - (ownE ? ownE[0] : dE ? dE[0] : anc) : 0);
-    if (x1 - x0 < .5) { k = j + 1; continue; }
-    segment(lanes, p, r, rowH, y0, x0, x1, (act ? '' : 'idle') + (dim ? ' behind' : '') + (isLast && fadeEnd ? ' open' : ''), H);
+    // 다 본 작품 포스터 자리는 비움 (띠가 그 뒤로 지나감)
+    let iv = [[x0, x1]];
+    for (let d = k; d <= j; d++) (DONEPOS && DONEPOS[d] || []).forEach(([l, rr]) => { l += base + (d - n0) * cw; rr += base + (d - n0) * cw;
+      iv = iv.flatMap(([u, v]) => [[u, Math.min(v, l)], [Math.max(u, rr), v]]); });
+    iv.filter(([u, v]) => v - u > .5).forEach(([u, v]) =>
+      segment(lanes, p, r, rowH, y0, u, v, (act ? '' : 'idle') + (dim ? ' behind' : '') + (isLast && fadeEnd && v === x1 ? ' open' : ''), H));
     k = j + 1;
   }
 }
@@ -595,12 +600,13 @@ function drawHang(grid, start) {
   // 포스터가 걸리는 날(하루 최대 2편, 다 본 작품 먼저) — 띠가 그 뒤를 지나면 흐리게
   tagged.sort((a, b) => (a.open - b.open));
   // 12-16 국자: 띠는 다른 포스터 위로(흐리게 하지 않음), 그 작품 포스터 뒤로 → 포스터 자리를 먼저 정함
-  OWNPOS = {}; DAYPOS = {};
+  OWNPOS = {}; DAYPOS = {}; DONEPOS = {};
   { const cnt = {}, nth = {};
     tagged.forEach(p => { const z = days(gStart, tagDay(p)); cnt[z] = (cnt[z] || 0) + 1; });
     tagged.forEach(p => { const z = days(gStart, tagDay(p)), n = nth[z] = (nth[z] || 0) + 1; if (n > 2) return;
       const w = cnt[z] > 1 ? Math.min(QW, (cw - PADL * 2 - GAPP) / 2) : QW, l = PADL + (n - 1) * (w + GAPP);
       const k = dayNum(tagDay(p)); OWNPOS[p.id + '@' + k] = [l, l + w];
+      if (!p.open) (DONEPOS[k] ||= []).push([l, l + w]);
       DAYPOS[k] = DAYPOS[k] ? [Math.min(DAYPOS[k][0], l), Math.max(DAYPOS[k][1], l + w)] : [l, l + w]; }); }
   const lanes = document.createElement('div'); lanes.className = 'lanes';
   banded.forEach(p => {
@@ -633,7 +639,7 @@ function drawHang(grid, start) {
     lanes.appendChild(img);
   });
   grid.appendChild(lanes);
-  OWNPOS = null; DAYPOS = null;
+  OWNPOS = null; DAYPOS = null; DONEPOS = null;
 }
 
 // 위젯 포스터 자리 (12-09 국자: 노션처럼 시작 지점에도 포스터): 다 본 작품 = 다 본 날, 보는 중 = 시작한 날
@@ -705,7 +711,8 @@ function drawWidgetBands(grid, start) {
         let L = i * cw + (first && i === i0 ? 3 : 0), R = i * cw + (last && i === i1 ? WANCH : cw);
         const cell = grid.children[r * 7 + i], cv0 = cell && cell.querySelector('.covers.one'), dim = false;
         // 12-16 국자: 띠는 그 작품 표지에만 가려지고 다른 표지 위로는 지나감 (레퍼런스)
-        const cv = cv0 && cv0.querySelector(`img[data-id="${String(p.id)}"]`) ? cv0 : null;
+        // 12-16 국자: 다 본·다 읽은(별 스티커) 표지도 다른 띠에 안 가려짐 → 그 작품 표지 + 진한 표지 자리를 비움
+        const cv = cv0 && (cv0.querySelector(`img[data-id="${String(p.id)}"]`) || !cv0.classList.contains('faint')) ? cv0 : null;
         // 끝 칸에 다른 작품 표지만 있으면 그 표지 뒤에서 끝
         if (cv0 && !cv && last && i === i1) R = Math.min(R, i * cw + cv0.offsetLeft);
         const iv = [];
