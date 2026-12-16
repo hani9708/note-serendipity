@@ -186,12 +186,13 @@
     font-size: 8.5px; font-weight: 600; background: var(--bg); color: var(--muted); box-shadow: 0 0 0 1px var(--rule); }
 
   /* 큰 표지 한 줄 (stackCovers) */
-  body:not(.widget) .stk { position: absolute; left: 8px; right: 8px; top: 34px; bottom: 8px; pointer-events: none; }
+  body:not(.widget) .stk { position: absolute; left: 8px; right: 8px; top: 34px; bottom: 8px; pointer-events: none; z-index: 2; }
+  body:not(.widget) .seg.behind { opacity: .3; }
   body:not(.widget) .stk > * { position: absolute; bottom: 0; pointer-events: auto; cursor: pointer; border-radius: 2px; }
   body:not(.widget) .stk img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 2px; aspect-ratio: auto; }
   body:not(.widget) .stk .cv { box-shadow: 0 0 0 .5px rgba(0,0,0,.12), 0 2px 6px rgba(0,0,0,.3); }
   body:not(.widget) .stk .cv img { box-shadow: none; }
-  body:not(.widget) .stk .mini { box-shadow: none; background: transparent !important; }
+  body:not(.widget) .stk .mini { box-shadow: none; background: var(--bg) !important; }   /* 12-16: 반투명 표지 뒤로 띠가 비치지 않게 바탕을 깖 */
   body:not(.widget) .stk .mini img { opacity: .45; transition: opacity .15s; }
   body:not(.widget) .stk .mini:hover img { opacity: 1; }
   body:not(.widget) .stk i { position: absolute; bottom: -5px; right: -6px; top: auto; min-width: 14px; height: 14px; padding: 0 3px; line-height: 14px; border-radius: 7px;
@@ -369,6 +370,7 @@ function render() {
     el.addEventListener('click', ev => { ev.stopPropagation(); pinned = pinned === el ? null : el; pinned ? show(el) : hide(); });
   });
   stackCovers(box);
+  if (!WIDGET && VIEW === 'dots') drawShortBands(grid, start);
 }
 
 // 12-12 국자: 표지 크기가 들쑥날쑥해 지저분 → 노션 임베드에선 칸마다 큰 표지 한 줄(최대 2권), 칸 왼쪽 아래.
@@ -397,6 +399,47 @@ function stackCovers(box) {
   });
 }
 
+// 12-16 국자: 짧게 읽은 책(7일 안에 완독)만 띠 — 감상 캘린더와 같은 자리·굵기(날짜 아래 38px, 6px, 줄 간격 10px).
+// 띠는 표지 자리를 비우고 그림. 시작·완독한 날은 표지 가운데에서 시작·끝
+function drawShortBands(grid, start) {
+  const N = ROWS * 7, gStart = toDate(iso(start)), gEnd = addDays(gStart, N - 1);
+  const list = periods().filter(p => p.s <= gEnd && p.e >= gStart && isShort(p)).sort((a, b) => a.s - b.s || b.e - a.e);
+  if (!list.length) return;
+  lanesFor(list, gStart, N);
+  const cw = grid.clientWidth / 7, rowH = ROWH, TOP = 38, PITCH = 10, H = 6;
+  const QH = rowH - 34 - 8, anc = 8 + Math.min(cw - 16, QH * 2 / 3) / 2;   // 한 권일 때 표지 가운데
+  const cells = grid.querySelectorAll('.day');
+  // 표지 자리(띠 높이와 겹치는 것만): 칸 왼쪽 기준 [왼, 오른]
+  const coversIn = (i, y0) => { const c = cells[i], st = c && c.querySelector('.stk'); if (!st) return [];
+    return [...st.children].filter(x => x.offsetWidth && st.offsetTop + x.offsetTop < y0 + H && st.offsetTop + x.offsetTop + x.offsetHeight > y0)
+      .map(x => [st.offsetLeft + x.offsetLeft, st.offsetLeft + x.offsetLeft + x.offsetWidth]); };
+  const lanes = document.createElement('div'); lanes.className = 'lanes';
+  list.forEach(p => {
+    if (p.lane >= BAND_LANES) return;
+    const y0 = TOP + p.lane * PITCH;
+    for (let r = 0; r < ROWS; r++) {
+      const rs = addDays(gStart, 7 * r), re = addDays(rs, 6);
+      if (p.e < rs || p.s > re) continue;
+      const a = p.s > rs ? p.s : rs, z = p.e < re ? p.e : re, first = +a === +p.s, last = +z === +p.e;
+      const i0 = days(rs, a), i1 = days(rs, z), parts = [];
+      // 띠는 표지 자리를 비우고 그림 (반투명 표지 뒤로 비치지 않게) → 표지 사이를 잇는 짧은 줄로 보임
+      for (let i = i0; i <= i1; i++) {
+        let iv = [[i * cw + (first && i === i0 ? anc : 0), i * cw + (last && i === i1 ? anc : cw)]];
+        coversIn(r * 7 + i, y0).forEach(([l, rr]) => { l += i * cw; rr += i * cw;
+          iv = iv.flatMap(([x0, x1]) => [[x0, Math.min(x1, l)], [Math.max(x0, rr), x1]]).filter(([x0, x1]) => x1 - x0 > .5); });
+        iv.forEach(([x0, x1]) => { const q = parts[parts.length - 1];
+          if (q && Math.abs(q.x1 - x0) < .5) q.x1 = x1; else parts.push({ x0, x1 }); });
+      }
+      // 짧은 토막은 뺌: 줄이 바뀌는 자리(맨 왼쪽·오른쪽), 한 칸 안 두 표지 사이 틈. 칸 경계를 넘는 「표지 사이 잇는 줄」은 남김
+      // (표지가 칸을 거의 채워 띠는 이 틈으로만 보이므로, 감상 캘린더처럼 칸마다 흐리게 하지 않음)
+      const inOne = q => Math.floor(q.x0 / cw + 1e-6) === Math.floor((q.x1 - .5) / cw);
+      parts.filter(q => !(q.x1 - q.x0 < 12 && (q.x0 < 1 || q.x1 > 7 * cw - 1 || inOne(q))))
+        .forEach(q => segment(lanes, p, r, rowH, y0, q.x0, q.x1, '', H));
+    }
+  });
+  grid.appendChild(lanes);
+}
+
 // 칸 높이: 임베드 높이 안에 들어오게 (칸 폭의 1.12배까지). 띠·표지가 많아 모자라면 그달만 길어진다
 function fitHeight(box) {
   const grid = box.querySelector('.grid'), g = grid.getBoundingClientRect();
@@ -420,6 +463,10 @@ const DAY = 864e5;
 // 날짜 더하기는 달력 기준으로 (서머타임이 끝나는 10월 말에 ms로 더하면 하루가 어긋남)
 const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const days = (a, b) => Math.round((b - a) / DAY);
+// 12-16 국자: 띠는 「짧게 끝낸 것」만 — 시작~끝이 7일 안(하루 만에 끝낸 건 표지·포스터만), 아직 읽는·보는 중이면 길이를 모르니 띠 없음.
+// 긴 감상은 띠 없이 표지·포스터로만 (긴 띠가 달 내내 가로질러 지저분했음). 칸마다 띠는 두 줄까지. 독서·감상 캘린더·기기 위젯 같은 규칙
+const SHORT_DAYS = 7, BAND_LANES = 2;
+const isShort = p => !p.open && +p.s !== +p.e && days(p.s, p.e) <= SHORT_DAYS - 1;
 
 // 읽은 기간: 시작한 날 ~ 완독한 날(읽는 중이면 오늘)
 function periods() {
