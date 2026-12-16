@@ -207,11 +207,14 @@
   body.embed[data-view="rel"] [data-pane~="rel"], body.embed[data-view="scenes"] [data-pane~="scenes"], body.embed[data-view="people"] [data-pane~="people"] { display: block !important; }
   body.embed .grid { display: block; }
   body.embed .sec { margin: 6px 4px 10px; }
+  /* 넓은 페이지에서도 관계도가 위젯 높이 안에 들어오게 (가운데 정렬로 줄어듦) */
+  body.embed[data-view="rel"] .map svg { max-height: calc(100vh - 150px); }
   body.embed .mini-theme { margin-left: auto; }
   body.embed[data-view="people"] section[data-pane~="people"] { display: grid !important; grid-template-columns: minmax(170px, 230px) minmax(0, 1fr); gap: 0 22px; align-items: start; }
   body.embed[data-view="people"] .sec { grid-column: 1 / -1; }
   body.embed[data-view="people"] .spines, body.embed[data-view="people"] .spinehint { grid-column: 1; }
-  body.embed[data-view="people"] .pcard { grid-column: 2; grid-row: 2 / span 2; margin-top: 4px; }
+  body.embed[data-view="people"] .pcard { grid-column: 2; grid-row: 2 / span 3; margin-top: 4px; }
+  body.embed[data-view="people"] section[data-pane~="people"] { grid-template-rows: auto auto auto 1fr; }
   body.embed .pcard { margin-top: 12px; max-height: calc(100vh - 56px); overflow: auto; }
   body.embed .spines { flex-wrap: nowrap; }
   body.embed .ssum .note { max-height: calc(100vh - 300px); overflow: auto; }
