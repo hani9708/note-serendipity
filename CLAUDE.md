@@ -58,4 +58,5 @@
 
 - `workroom/index.html` — 화면. `workroom.enc`를 읽어 브라우저에서 푼다 (HMAC 키스트림, 책장과 같은 방식). 작품 이름·인물 이름을 파일에 직접 적지 않는다.
 - `workroom/workroom.enc` — 맥 `~/Projects/lounge-sync/workroom_data.py`가 매시간(`sync.py --shelf`) 노션에서 다시 만들어 GitHub contents API로 올린다. 같은 내용이면 건너뜀.
+- 노션 작품 페이지용 기능별 위젯 = 같은 index.html에 `?view=rel|scenes|people&w=작품번호` (작품마다 w만 다름). 위젯끼리 BroadcastChannel('workroom')로 장면·인물 선택을 맞춘다. `?view` 없으면 아이폰용 한 장짜리.
 - 화면을 고칠 땐 맥 `lounge-sync/workroom/index.html`도 같이 고친다 (매시간 작업이 그 파일을 올리므로, 저장소만 고치면 되돌아간다).
