@@ -199,6 +199,27 @@
   .nxq { margin-top: 10px; font-size: 13px; }
   .notice { color: var(--muted); font-size: 13px; padding: 40px 8px; text-align: center; }
   .pcard .face { color: var(--inkm); font-size: 11.5px; display: block; padding-left: 0; }
+
+  /* 노션 작품 페이지에 넣는 기능별 위젯: ?view=rel | scenes | people &w=작품번호 */
+  body.embed main { padding: 4px 6px 8px; max-width: none; }
+  body.embed header, body.embed .works, body.embed .titlebar, body.embed .tabs, body.embed footer { display: none !important; }
+  body.embed [data-pane] { display: none !important; }
+  body.embed[data-view="rel"] [data-pane~="rel"], body.embed[data-view="scenes"] [data-pane~="scenes"], body.embed[data-view="people"] [data-pane~="people"] { display: block !important; }
+  body.embed .grid { display: block; }
+  body.embed .sec { margin: 6px 4px 10px; }
+  body.embed .mini-theme { margin-left: auto; }
+  body.embed[data-view="people"] section[data-pane~="people"] { display: grid !important; grid-template-columns: minmax(170px, 230px) minmax(0, 1fr); gap: 0 22px; align-items: start; }
+  body.embed[data-view="people"] .sec { grid-column: 1 / -1; }
+  body.embed[data-view="people"] .spines, body.embed[data-view="people"] .spinehint { grid-column: 1; }
+  body.embed[data-view="people"] .pcard { grid-column: 2; grid-row: 2 / span 2; margin-top: 4px; }
+  body.embed .pcard { margin-top: 12px; max-height: calc(100vh - 56px); overflow: auto; }
+  body.embed .spines { flex-wrap: nowrap; }
+  body.embed .ssum .note { max-height: calc(100vh - 300px); overflow: auto; }
+  @media (max-width: 520px) {
+    body.embed[data-view="people"] section[data-pane~="people"] { display: block !important; }
+    body.embed .pcard { max-height: none; }
+    body.embed .ssum .note { max-height: none; }
+  }
 </style>
 </head>
 <body data-tab="story">
@@ -236,7 +257,7 @@
     </section>
   </div>
 
-  <section data-pane="story">
+  <section data-pane="story scenes">
     <div class="sec"><h2>장면</h2><span class="hint" id="scount"></span></div>
     <div class="scenes" id="scenes"></div>
     <div class="ssum">
@@ -291,6 +312,13 @@ const short = (s, n) => (s = String(s || '')).length > n ? s.slice(0, n - 1) + '
 const COLORS = ['#e4cdd7', '#a4b8d1', '#d5e3a7', '#efeba2', '#f1c9a5', '#c9c1e3', '#b9ddd3', '#e8c9b5'];
 const SEAT = { '주인공': '내 인물', '상대': '상대', '조연': '조연' };
 let DATA, W, P, cur = 0, sel = null, timer = null;
+const QS = new URLSearchParams(location.search);
+const VIEW = QS.get('view');               // rel | scenes | people — 노션 작품 페이지용 기능별 위젯
+const WANT = (QS.get('w') || '').replace(/-/g, '');
+if (VIEW) { document.body.classList.add('embed'); document.body.dataset.view = VIEW; }
+// 같은 작품의 위젯끼리 장면·인물 선택을 맞춘다 (같은 주소에서 온 창끼리만 통함)
+let bc = null; try { bc = new BroadcastChannel('workroom'); } catch (e) {}
+function tell(msg) { if (bc && W) bc.postMessage({ w: W.id, ...msg }); }
 
 function stateAt(i) {
   const m = {};
@@ -318,7 +346,7 @@ function layout(phone) {
   return { vb: [380, 560], pos };
 }
 
-const mq = matchMedia('(max-width: 760px)');
+const mq = matchMedia(VIEW ? '(max-width: 520px)' : '(max-width: 760px)');
 function drawMap() {
   const st = stateAt(cur), seen = seenBy(cur), svg = $('#map');
   const L = layout(mq.matches);
@@ -385,15 +413,16 @@ function drawScene() {
   $('#range').value = cur;
 }
 
-function go(i, scroll) {
+function go(i, scroll, quiet) {
   cur = Math.max(0, Math.min(W.scenes.length - 1, i));
+  if (!quiet) tell({ cur });
   drawScene(); drawMap(); drawCard();
   if (scroll) {   // 선반만 가로로 넘긴다 (scrollIntoView는 노션 임베드 안에서 화면 전체를 끌고 내려감)
     const box = $('#scenes'), el = box.querySelector(`.scene[data-i="${cur}"]`);
     if (el) box.scrollTo({ left: el.offsetLeft - box.clientWidth / 2 + el.offsetWidth / 2, behavior: 'smooth' });
   }
 }
-function pick(id) { sel = id; drawMap(); drawCard(); }
+function pick(id, quiet) { sel = id; drawMap(); drawCard(); if (!quiet) tell({ sel: id }); }
 
 function showWork(wi) {
   W = DATA.works[wi];
@@ -422,7 +451,7 @@ function showWork(wi) {
   document.querySelectorAll('.tick').forEach(t => t.onclick = () => go(+t.dataset.i, true));
   document.querySelectorAll('.scene').forEach(c => c.onclick = () => go(+c.dataset.i, false));
   document.querySelectorAll('.spine').forEach(s => s.onclick = () => pick(s.dataset.id));
-  go(W.scenes.length - 1, true);
+  go(W.scenes.length - 1, true, true);
 }
 
 function start() {
@@ -445,7 +474,13 @@ function start() {
     window.scrollTo(0, 0);
   });
   mq.addEventListener('change', drawMap);
-  if (DATA.works.length) showWork(0);
+  if (bc) bc.onmessage = e => {
+    const m = e.data || {};
+    if (!W || m.w !== W.id) return;
+    if (m.cur != null && m.cur !== cur) go(m.cur, true, true);
+    if (m.sel && m.sel !== sel && P[m.sel]) pick(m.sel, true);
+  };
+  if (DATA.works.length) showWork(Math.max(0, DATA.works.findIndex(w => w.id === WANT)));
 }
 
 // 밝게 / 어둡게 — 다른 위젯과 같은 키에 기억
