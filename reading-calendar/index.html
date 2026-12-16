@@ -409,10 +409,10 @@ function drawShortBands(grid, start) {
   const cw = grid.clientWidth / 7, rowH = ROWH, TOP = 38, PITCH = 10, H = 6;
   const QH = rowH - 34 - 8, anc = 8 + Math.min(cw - 16, QH * 2 / 3) / 2;   // 한 권일 때 표지 가운데
   const cells = grid.querySelectorAll('.day');
-  // 그 책 표지 자리(띠 높이와 겹치는 것만): 칸 왼쪽 기준 [왼, 오른]
+  // 비울 표지 자리(띠 높이와 겹치는 것만): 그 책 표지 + 완독 표지(12-16 국자: 완독 표지는 다른 띠에 안 가려짐). 칸 왼쪽 기준 [왼, 오른]
   const idOf = x => x.dataset.id || ((x.querySelector('[data-id]') || {}).dataset || {}).id;
   const coversIn = (i, y0, id) => { const c = cells[i], st = c && c.querySelector('.stk'); if (!st) return [];
-    return [...st.children].filter(x => x.offsetWidth && (id === null || idOf(x) === id) && st.offsetTop + x.offsetTop < y0 + H && st.offsetTop + x.offsetTop + x.offsetHeight > y0)
+    return [...st.children].filter(x => x.offsetWidth && (id === null || idOf(x) === id || (id === 'cut' && x.classList.contains('cv'))) && st.offsetTop + x.offsetTop < y0 + H && st.offsetTop + x.offsetTop + x.offsetHeight > y0)
       .map(x => [st.offsetLeft + x.offsetLeft, st.offsetLeft + x.offsetLeft + x.offsetWidth]); };
   const lanes = document.createElement('div'); lanes.className = 'lanes';
   list.forEach(p => {
@@ -431,7 +431,8 @@ function drawShortBands(grid, start) {
         const mid = own.length ? i * cw + (own[0][0] + own[0][1]) / 2 : i * cw + anc;
         const s0 = own.length ? mid : i * cw + 8, e0 = all.length ? i * cw + Math.min(...all.map(x => x[0])) : mid;
         let iv = [[first && i === i0 ? s0 : i * cw, last && i === i1 ? e0 : (i + 1) * cw]];
-        own.forEach(([l, rr]) => { l += i * cw; rr += i * cw;
+        // 그 책 표지 + 완독 표지(다른 책이라도) 자리는 비움
+        [...own, ...coversIn(r * 7 + i, y0, 'cut')].forEach(([l, rr]) => { l += i * cw; rr += i * cw;
           iv = iv.flatMap(([x0, x1]) => [[x0, Math.min(x1, l)], [Math.max(x0, rr), x1]]).filter(([x0, x1]) => x1 - x0 > .5); });
         iv.forEach(([x0, x1]) => { const q = parts[parts.length - 1];
           if (q && Math.abs(q.x1 - x0) < .5) q.x1 = x1; else parts.push({ x0, x1 }); });
