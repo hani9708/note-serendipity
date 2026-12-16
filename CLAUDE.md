@@ -48,3 +48,14 @@
 - 평문 모양: `{updated, focus:{range, text, report, report_label}, sentences:[{date, label, id, text, bone, tags, book}]}` — `sentences[0]`이 오늘, 최근 3개까지.
 - 크랙 작품 이름은 넣지 않는다 (`book`은 책 문장일 때만).
 - 화면(`index.html`)을 고칠 때만 커밋한다. 매일 데이터는 커밋하지 않는다.
+
+---
+
+# workroom/ — 작업실 (Studio 바이블 보기 전용 화면, 2026-12-16)
+
+노션 Studio 「바이블」 DB 4개(작품 · 인물 · 장면 · 관계 변화)를 한 화면으로 보는 위젯. 맥 = Studio 임베드, 아이폰 = 사파리 단독 화면.
+**내용은 암호화해서만 올린다** (공개 저장소). 열쇠는 책장·문장 위젯과 같은 `SHELF_KEY`, 주소 `#k=` 뒤에만.
+
+- `workroom/index.html` — 화면. `workroom.enc`를 읽어 브라우저에서 푼다 (HMAC 키스트림, 책장과 같은 방식). 작품 이름·인물 이름을 파일에 직접 적지 않는다.
+- `workroom/workroom.enc` — 맥 `~/Projects/lounge-sync/workroom_data.py`가 매시간(`sync.py --shelf`) 노션에서 다시 만들어 GitHub contents API로 올린다. 같은 내용이면 건너뜀.
+- 화면을 고칠 땐 맥 `lounge-sync/workroom/index.html`도 같이 고친다 (매시간 작업이 그 파일을 올리므로, 저장소만 고치면 되돌아간다).
