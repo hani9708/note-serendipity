@@ -137,7 +137,7 @@
   .pcard .rel li b { font-weight: 600; }
 
   /* 장면 — 선반 위 색인 카드 */
-  .scenes { display: flex; align-items: flex-end; gap: 10px; overflow-x: auto; padding: 18px 10px 0; border-bottom: 2px solid var(--shelf);
+  .scenes { position: relative; display: flex; align-items: flex-end; gap: 10px; overflow-x: auto; padding: 18px 10px 0; border-bottom: 2px solid var(--shelf);
     scroll-snap-type: x proximity; scrollbar-width: thin; }
   .scene { flex: none; width: 168px; min-height: 138px; scroll-snap-align: center; background: var(--card); border: 1px solid var(--line);
     border-bottom: 0; border-radius: 4px 4px 0 0; padding: 10px 12px 12px; cursor: pointer; position: relative;
@@ -388,7 +388,10 @@ function drawScene() {
 function go(i, scroll) {
   cur = Math.max(0, Math.min(W.scenes.length - 1, i));
   drawScene(); drawMap(); drawCard();
-  if (scroll) { const el = document.querySelector(`.scene[data-i="${cur}"]`); el && el.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); }
+  if (scroll) {   // 선반만 가로로 넘긴다 (scrollIntoView는 노션 임베드 안에서 화면 전체를 끌고 내려감)
+    const box = $('#scenes'), el = box.querySelector(`.scene[data-i="${cur}"]`);
+    if (el) box.scrollTo({ left: el.offsetLeft - box.clientWidth / 2 + el.offsetWidth / 2, behavior: 'smooth' });
+  }
 }
 function pick(id) { sel = id; drawMap(); drawCard(); }
 
