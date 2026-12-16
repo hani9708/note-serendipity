@@ -400,7 +400,7 @@ function stackCovers(box) {
 }
 
 // 12-16 국자: 짧게 읽은 책(7일 안에 완독)만 띠 — 감상 캘린더와 같은 자리·굵기(날짜 아래 38px, 6px, 줄 간격 10px).
-// 띠는 표지 자리를 비우고 그림. 시작·완독한 날은 표지 가운데에서 시작·끝
+// 띠는 다른 책 표지 위, 그 책 표지 뒤. 시작·완독한 날은 표지 가운데에서 시작·끝
 function drawShortBands(grid, start) {
   const N = ROWS * 7, gStart = toDate(iso(start)), gEnd = addDays(gStart, N - 1);
   const list = periods().filter(p => p.s <= gEnd && p.e >= gStart && isShort(p)).sort((a, b) => a.s - b.s || b.e - a.e);
@@ -409,9 +409,10 @@ function drawShortBands(grid, start) {
   const cw = grid.clientWidth / 7, rowH = ROWH, TOP = 38, PITCH = 10, H = 6;
   const QH = rowH - 34 - 8, anc = 8 + Math.min(cw - 16, QH * 2 / 3) / 2;   // 한 권일 때 표지 가운데
   const cells = grid.querySelectorAll('.day');
-  // 표지 자리(띠 높이와 겹치는 것만): 칸 왼쪽 기준 [왼, 오른]
-  const coversIn = (i, y0) => { const c = cells[i], st = c && c.querySelector('.stk'); if (!st) return [];
-    return [...st.children].filter(x => x.offsetWidth && st.offsetTop + x.offsetTop < y0 + H && st.offsetTop + x.offsetTop + x.offsetHeight > y0)
+  // 그 책 표지 자리(띠 높이와 겹치는 것만): 칸 왼쪽 기준 [왼, 오른]
+  const idOf = x => x.dataset.id || ((x.querySelector('[data-id]') || {}).dataset || {}).id;
+  const coversIn = (i, y0, id) => { const c = cells[i], st = c && c.querySelector('.stk'); if (!st) return [];
+    return [...st.children].filter(x => x.offsetWidth && (id === null || idOf(x) === id) && st.offsetTop + x.offsetTop < y0 + H && st.offsetTop + x.offsetTop + x.offsetHeight > y0)
       .map(x => [st.offsetLeft + x.offsetLeft, st.offsetLeft + x.offsetLeft + x.offsetWidth]); };
   const lanes = document.createElement('div'); lanes.className = 'lanes';
   list.forEach(p => {
@@ -422,21 +423,26 @@ function drawShortBands(grid, start) {
       if (p.e < rs || p.s > re) continue;
       const a = p.s > rs ? p.s : rs, z = p.e < re ? p.e : re, first = +a === +p.s, last = +z === +p.e;
       const i0 = days(rs, a), i1 = days(rs, z), parts = [];
-      // 띠는 표지 자리를 비우고 그림 (반투명 표지 뒤로 비치지 않게) → 표지 사이를 잇는 짧은 줄로 보임
+      // 12-16 국자: 「띠는 그 책 표지에만 가려져야」(레퍼런스) → 띠는 다른 책 표지 위로 지나가고, 그 책 표지 자리만 비움
       for (let i = i0; i <= i1; i++) {
-        let iv = [[i * cw + (first && i === i0 ? anc : 0), i * cw + (last && i === i1 ? anc : cw)]];
-        coversIn(r * 7 + i, y0).forEach(([l, rr]) => { l += i * cw; rr += i * cw;
+        const own = coversIn(r * 7 + i, y0, String(p.id));
+        // 시작·완독한 날 = 그 책 표지 가운데. 그 책 표지가 없고 다른 책 표지만 있으면 그 표지들 뒤에서 시작·끝
+        const all = own.length ? [] : coversIn(r * 7 + i, y0, null);
+        const mid = own.length ? i * cw + (own[0][0] + own[0][1]) / 2 : i * cw + anc;
+        const s0 = all.length ? i * cw + Math.max(...all.map(x => x[1])) : mid, e0 = all.length ? i * cw + Math.min(...all.map(x => x[0])) : mid;
+        let iv = [[first && i === i0 ? s0 : i * cw, last && i === i1 ? e0 : (i + 1) * cw]];
+        own.forEach(([l, rr]) => { l += i * cw; rr += i * cw;
           iv = iv.flatMap(([x0, x1]) => [[x0, Math.min(x1, l)], [Math.max(x0, rr), x1]]).filter(([x0, x1]) => x1 - x0 > .5); });
         iv.forEach(([x0, x1]) => { const q = parts[parts.length - 1];
           if (q && Math.abs(q.x1 - x0) < .5) q.x1 = x1; else parts.push({ x0, x1 }); });
       }
-      // 짧은 토막은 뺌: 줄이 바뀌는 자리(맨 왼쪽·오른쪽), 한 칸 안 두 표지 사이 틈. 칸 경계를 넘는 「표지 사이 잇는 줄」은 남김
-      // (표지가 칸을 거의 채워 띠는 이 틈으로만 보이므로, 감상 캘린더처럼 칸마다 흐리게 하지 않음)
+      // 짧은 토막은 뺌: 줄이 바뀌는 자리(맨 왼쪽·오른쪽)·한 칸 안 12px 미만 조각
       const inOne = q => Math.floor(q.x0 / cw + 1e-6) === Math.floor((q.x1 - .5) / cw);
       parts.filter(q => !(q.x1 - q.x0 < 12 && (q.x0 < 1 || q.x1 > 7 * cw - 1 || inOne(q))))
         .forEach(q => segment(lanes, p, r, rowH, y0, q.x0, q.x1, '', H));
     }
   });
+  lanes.style.zIndex = 3;   // 표지(.stk z 2) 위
   grid.appendChild(lanes);
 }
 
