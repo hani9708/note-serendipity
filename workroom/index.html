@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>작업실</title>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&display=swap">
+<style>
+  /* 노션 기본 색 — 책장·감상 현황·책상 위젯과 같은 값 */
+  :root {
+    --bg: #ffffff; --text: rgb(55, 53, 47); --muted: rgba(55, 53, 47, 0.5); --faint: rgba(55, 53, 47, 0.25);
+    --line: rgba(55, 53, 47, 0.16); --shelf: rgba(55, 53, 47, 0.28); --hover: rgba(55, 53, 47, 0.08);
+    --card: #ffffff; --paper: #fbf7ef; --ink: #2b2925; --inkm: #6f6a60;
+    --shadow: 0 0 0 1px rgba(15,15,15,.05), 0 3px 6px rgba(15,15,15,.1), 0 9px 24px rgba(15,15,15,.2);
+    --soft: 0 1px 2px rgba(0,0,0,.08), 0 4px 12px rgba(0,0,0,.14);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #191919; --text: rgba(255,255,255,.81); --muted: rgba(255,255,255,.45); --faint: rgba(255,255,255,.2);
+      --line: rgba(255,255,255,.14); --shelf: rgba(255,255,255,.3); --hover: rgba(255,255,255,.06);
+      --card: #202020; --soft: 0 1px 2px rgba(0,0,0,.3), 0 4px 12px rgba(0,0,0,.45);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #191919; --text: rgba(255,255,255,.81); --muted: rgba(255,255,255,.45); --faint: rgba(255,255,255,.2);
+    --line: rgba(255,255,255,.14); --shelf: rgba(255,255,255,.3); --hover: rgba(255,255,255,.06);
+    --card: #202020; --soft: 0 1px 2px rgba(0,0,0,.3), 0 4px 12px rgba(0,0,0,.45);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--text);
+    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif;
+    font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  .serif { font-family: "Noto Serif KR", "Apple Myungjo", "AppleMyungjo", serif; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; border-radius: 4px; padding: 0; }
+  button:hover { background: var(--hover); }
+  main { max-width: 1180px; margin: 0 auto; padding: 12px 8px 28px; }
+
+  /* 머리줄 — 위젯 공통 틀 */
+  header { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+  .theme { width: 22px; height: 22px; display: grid; place-items: center; margin-left: auto; }
+  .theme svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+  /* 작품 = 색인 카드 탭 */
+  .works { display: flex; gap: 4px; margin: 14px 0 0; padding: 0 2px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+  .works::-webkit-scrollbar { display: none; }
+  .work { flex: none; padding: 5px 12px 4px; border: 1px solid var(--line); border-bottom: 0; border-radius: 5px 5px 0 0;
+    font-size: 12px; color: var(--muted); background: var(--bg); position: relative; top: 1px; white-space: nowrap; }
+  .work.on { color: var(--text); border-color: var(--shelf); font-weight: 600; }
+  .work .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; background: var(--faint); }
+  .work.on .dot { background: #b7d7a0; }
+
+  .titlebar { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 18px 4px 4px; }
+  .titlebar h1 { font-size: 24px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; }
+  .meta { color: var(--muted); font-size: 12px; }
+  .meta b { color: var(--text); font-weight: 600; }
+
+  /* 메모지 — Library·Archive 메모지와 같은 모양 */
+  .note { position: relative; background: var(--paper); color: var(--ink); border-radius: 2px; padding: 14px 16px 13px;
+    box-shadow: var(--soft); word-break: keep-all; }
+  .note::before { content: ''; position: absolute; top: -9px; left: var(--tl, 22px); width: var(--tw, 56px); height: 17px;
+    background: var(--tape, rgba(214, 196, 158, .62)); transform: rotate(var(--tr, -4deg)); }
+  .note .lb { font-size: 11px; color: var(--inkm); margin-bottom: 4px; letter-spacing: .02em; }
+  .note p { font-size: 14px; line-height: 1.65; }
+  .board { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr); gap: 22px; margin: 26px 6px 8px; align-items: start; }
+  .q { transform: rotate(var(--r, 1.2deg)); background: var(--qc, #fff8c9); }
+  .q p { font-size: 13px; line-height: 1.55; }
+  .q .lb { color: #8b8166; }
+
+  /* 칸 머리 */
+  .sec { display: flex; align-items: baseline; gap: 8px; margin: 34px 4px 12px; }
+  .sec h2 { font-size: 15px; font-weight: 600; }
+  .sec .hint { color: var(--muted); font-size: 12px; }
+
+  .grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 28px; }
+
+  /* 관계도 */
+  .map { position: relative; border: 1px solid var(--line); border-radius: 6px; background:
+    radial-gradient(var(--line) 1px, transparent 1px) 0 0 / 18px 18px; overflow: hidden; }
+  .map svg { display: block; width: 100%; height: auto; }
+  .edge { fill: none; stroke: var(--faint); stroke-width: 1.4; transition: stroke .3s, opacity .3s; }
+  .edge.guess { stroke-dasharray: 4 4; }
+  .edge.now { stroke: var(--text); stroke-width: 1.8; }
+  .elabel { font-size: 11px; fill: var(--muted); transition: fill .3s, opacity .3s; }
+  .elabel.now { fill: var(--text); font-weight: 600; }
+  .lbg { fill: var(--bg); opacity: .92; }
+  .node rect.c { fill: var(--card); stroke: var(--line); }
+  .node rect.band { }
+  .node text.n { font-family: "Noto Serif KR", "Apple Myungjo", serif; font-size: 15px; font-weight: 600; fill: var(--text); }
+  .node text.r { font-size: 10px; fill: var(--muted); }
+  .node { cursor: pointer; transition: opacity .3s; }
+  .node.off { opacity: .25; }
+  .node.sel rect.c { stroke: var(--text); stroke-width: 1.4; }
+  .fade-in { animation: fi .5s ease; }
+  @keyframes fi { from { opacity: 0; } to { opacity: 1; } }
+
+  /* 장면 슬라이더 = 선반 위 눈금 */
+  .scrub { margin: 14px 2px 0; }
+  .scrub .now { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+  .scrub .now .d { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .scrub .now .t { font-family: "Noto Serif KR", "Apple Myungjo", serif; font-weight: 600; font-size: 15px; }
+  .ticks { position: relative; height: 26px; border-bottom: 2px solid var(--shelf); display: flex; align-items: flex-end; justify-content: space-between; padding: 0 6px; }
+  .tick { flex: 1 1 0; max-width: 9px; min-width: 2px; margin: 0 1px; height: 12px; border-radius: 2px 2px 0 0; background: var(--line); cursor: pointer; transition: height .2s, background .2s; }
+  .tick.past { background: var(--faint); }
+  .tick.on { height: 22px; background: var(--text); }
+    input[type=range] { width: 100%; margin: 6px 0 0; accent-color: rgb(120,116,108); }
+  .play { color: var(--muted); font-size: 12px; padding: 2px 6px; margin-left: auto; }
+
+  /* 인물 — 책등처럼 꽂힌 인물 */
+  .spines { display: flex; align-items: flex-end; gap: 3px; height: 128px; border-bottom: 2px solid var(--shelf); padding: 0 8px; }
+  .spine { position: relative; width: 30px; height: var(--h); border-radius: 2px 2px 0 0; background: var(--c); cursor: pointer;
+    transition: transform .2s ease; display: flex; justify-content: center; padding-top: 16px; }
+  .spine::before { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+    background: linear-gradient(90deg, rgba(0,0,0,.16) 0%, rgba(255,255,255,.14) 20%, rgba(255,255,255,0) 50%, rgba(0,0,0,.05) 80%, rgba(0,0,0,.2) 100%); }
+  .spine::after { content: ''; position: absolute; left: 0; right: 0; top: 7px; height: 4px; background: rgba(0,0,0,.16); }
+  .spine span { writing-mode: vertical-rl; font-family: "Noto Serif KR", "Apple Myungjo", serif; font-weight: 600; font-size: 13px; color: #2b2925; letter-spacing: .08em; }
+  .spine small { position: absolute; bottom: 6px; font-size: 9px; color: rgba(43,41,37,.6); writing-mode: vertical-rl; }
+  .spine:hover { transform: translateY(-5px); }
+  .spine.on { transform: translateY(-12px); }
+  .spine.mine::after { background: rgba(0,0,0,.28); height: 6px; }
+  .spinehint { color: var(--muted); font-size: 11px; margin: 6px 8px 0; }
+
+  .pcard { margin-top: 26px; --tape: rgba(164, 184, 209, .55); }
+  .pcard .hd { display: flex; align-items: baseline; gap: 8px; margin-bottom: 2px; }
+  .pcard .hd b { font-family: "Noto Serif KR", "Apple Myungjo", serif; font-size: 19px; font-weight: 700; }
+  .pcard .hd .k { font-size: 11px; color: var(--inkm); }
+  .pcard .one { font-size: 14px; margin-bottom: 12px; }
+  .pcard h3 { font-size: 11px; font-weight: 600; color: var(--inkm); margin: 12px 0 4px; letter-spacing: .02em; }
+  .pcard ul { list-style: none; padding: 0; }
+  .pcard li { font-size: 13px; line-height: 1.6; padding-left: 12px; position: relative; }
+  .pcard li::before { content: '·'; position: absolute; left: 2px; color: var(--inkm); }
+  .pcard li .s { color: var(--inkm); font-size: 11.5px; margin-left: 4px; }
+  .pcard .empty { color: rgba(111,106,96,.6); font-size: 12.5px; }
+  .pcard .rel li b { font-weight: 600; }
+
+  /* 장면 — 선반 위 색인 카드 */
+  .scenes { display: flex; align-items: flex-end; gap: 10px; overflow-x: auto; padding: 18px 10px 0; border-bottom: 2px solid var(--shelf);
+    scroll-snap-type: x proximity; scrollbar-width: thin; }
+  .scene { flex: none; width: 168px; min-height: 138px; scroll-snap-align: center; background: var(--card); border: 1px solid var(--line);
+    border-bottom: 0; border-radius: 4px 4px 0 0; padding: 10px 12px 12px; cursor: pointer; position: relative;
+    box-shadow: 0 -1px 3px rgba(0,0,0,.05); transition: transform .2s ease, border-color .2s; }
+  .scene::before { content: ''; position: absolute; left: 12px; right: 12px; top: 30px; border-top: 1px solid rgba(214, 120, 120, .35); }
+  .scene .d { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; display: flex; gap: 6px; }
+  .scene .d .no { margin-left: auto; }
+  .scene .t { font-family: "Noto Serif KR", "Apple Myungjo", serif; font-weight: 600; font-size: 14px; line-height: 1.4; margin: 10px 0 6px; }
+  .scene .nx { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .scene:hover { transform: translateY(-4px); }
+  .scene.on { transform: translateY(-12px); border-color: var(--shelf); box-shadow: var(--soft); }
+  .scene.future { opacity: .45; }
+  .ssum { margin: 18px 6px 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: start; }
+  .ssum .note { --tape: rgba(213, 227, 167, .7); --tr: 3deg; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; max-width: 260px; }
+  .chip { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 20px; padding: 1px 8px; }
+  .chip.sure::before { content: '— '; } .chip.guess::before { content: '┄ '; }
+
+  /* 붙여넣기본 */
+  .paste { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .pbox { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .pbox .ph { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+  .pbox .ph b { color: var(--text); font-weight: 600; }
+  .pbox .ph button { margin-left: auto; font-size: 12px; padding: 2px 8px; border: 1px solid var(--line); }
+  .pbox pre { margin: 0; padding: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.6; white-space: pre-wrap; color: var(--text); background: var(--hover); min-height: 150px; }
+  .pbox .ft { padding: 6px 12px; font-size: 11px; color: var(--muted); border-top: 1px solid var(--line); }
+
+  footer { margin: 40px 6px 0; color: var(--muted); font-size: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .tabs { display: none; }
+
+  /* 아이폰: 탭으로 넘겨 보기 */
+  @media (max-width: 760px) {
+    main { padding: 8px 14px calc(70px + env(safe-area-inset-bottom)); }
+    .board { grid-template-columns: 1fr; gap: 18px; margin-top: 20px; }
+    .grid { grid-template-columns: 1fr; }
+    .paste { grid-template-columns: 1fr; }
+    .titlebar h1 { font-size: 22px; }
+    [data-pane] { display: none; }
+    body[data-tab="story"] [data-pane~="story"], body[data-tab="rel"] [data-pane~="rel"], body[data-tab="people"] [data-pane~="people"], body[data-tab="paste"] [data-pane~="paste"] { display: block; }
+    body[data-tab="story"] .board[data-pane] { display: grid; }
+    .tabs { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--bg); border-top: 1px solid var(--line);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
+    .tabs button { flex: 1; padding: 6px 0 4px; font-size: 11px; color: var(--muted); display: grid; justify-items: center; gap: 2px; }
+    .tabs button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+    .tabs button.on { color: var(--text); }
+    .sec { margin-top: 26px; }
+    .ssum { grid-template-columns: 1fr; } .chips { justify-content: flex-start; max-width: none; }
+  }
+
+  .note ul { list-style: none; padding: 0; }
+  .note li { font-size: 13px; line-height: 1.55; padding-left: 11px; position: relative; margin: 2px 0; }
+  .note li::before { content: '·'; position: absolute; left: 1px; color: var(--inkm); }
+  .note .more { font-size: 12px; color: var(--inkm); margin-top: 6px; }
+  .note a.open { color: var(--inkm); font-size: 11px; text-decoration: none; margin-left: 8px; }
+  .note a.open:hover { text-decoration: underline; }
+  .clue { margin-top: 10px; padding-top: 8px; border-top: 1px dashed rgba(111,106,96,.3); }
+  .clue .lb, .nxq .lb { margin-bottom: 2px; }
+  .clue li.star { font-weight: 600; }
+  .nxq { margin-top: 10px; font-size: 13px; }
+  .notice { color: var(--muted); font-size: 13px; padding: 40px 8px; text-align: center; }
+  .pcard .face { color: var(--inkm); font-size: 11.5px; display: block; padding-left: 0; }
+</style>
+</head>
+<body data-tab="story">
+<main id="app">
+  <header>
+    <span>작업실</span><span>·</span><span>보기 전용</span><span id="upd"></span>
+    <button class="theme" id="theme" title="밝게 / 어둡게"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.2"/><path d="M8 2.8v10.4a5.2 5.2 0 0 0 0-10.4z" fill="currentColor"/></svg></button>
+  </header>
+
+  <nav class="works" id="works"></nav>
+
+  <div class="titlebar">
+    <h1 class="serif" id="wtitle"></h1>
+    <span class="meta" id="wmeta"></span>
+  </div>
+
+  <section class="board" data-pane="story" id="board"></section>
+
+  <div class="grid">
+    <section data-pane="rel">
+      <div class="sec"><h2>관계</h2><span class="hint">장면을 넘기면 그때의 관계로 바뀌어요</span><button class="play" id="play">▶ 처음부터</button></div>
+      <div class="map"><svg id="map" viewBox="0 0 640 340"></svg></div>
+      <div class="scrub">
+        <div class="now"><span class="d" id="sd"></span><span class="t" id="st"></span></div>
+        <div class="ticks" id="ticks"></div>
+        <input type="range" id="range" min="0" step="1">
+      </div>
+    </section>
+
+    <section data-pane="people">
+      <div class="sec"><h2>인물</h2><span class="hint">책등을 누르면 인물 카드</span></div>
+      <div class="spines" id="spines"></div>
+      <div class="spinehint">굵은 띠 = 내가 맡는 인물</div>
+      <div class="note pcard" id="pcard"></div>
+    </section>
+  </div>
+
+  <section data-pane="story">
+    <div class="sec"><h2>장면</h2><span class="hint" id="scount"></span></div>
+    <div class="scenes" id="scenes"></div>
+    <div class="ssum">
+      <div class="note"><div class="lb" id="ssumlb"></div><p id="ssum"></p><div id="sextra"></div></div>
+      <div class="chips" id="schips"></div>
+    </div>
+  </section>
+
+  <section data-pane="paste">
+    <div class="sec"><h2>붙여넣기본</h2><span class="hint" id="pname"></span></div>
+    <div class="paste">
+      <div class="pbox"><div class="ph"><b>대화 프로필</b><span id="plen"></span><button data-copy="p1">복사</button></div><pre id="p1"></pre><div class="ft">기본 설정 · 작품마다 같게</div></div>
+      <div class="pbox"><div class="ph"><b>유저노트</b><span id="ulen"></span><button data-copy="p2">복사</button></div><pre id="p2"></pre><div class="ft">이 작품에서만 · 2,000자까지</div></div>
+    </div>
+  </section>
+
+  <footer data-pane="story paste" id="foot"></footer>
+</main>
+
+<nav class="tabs" id="tabs">
+  <button data-t="story" class="on"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg>이야기</button>
+  <button data-t="rel"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.7 10.6l6.6-3.2M8.7 13.4l6.6 3.2"/></svg>관계</button>
+  <button data-t="people"><svg viewBox="0 0 24 24"><path d="M5 20V8M9 20V5M13 20V9M17.5 20l2.5-11"/><path d="M3 20h18"/></svg>인물</button>
+  <button data-t="paste"><svg viewBox="0 0 24 24"><rect x="7" y="4" width="12" height="15" rx="2"/><path d="M5 8v12h10"/></svg>붙여넣기</button>
+</nav>
+
+<script>
+// 주소 # 뒤의 열쇠(k=…)로 브라우저 안에서만 푼다. 열쇠는 서버로 가지 않는다. 책장·문장 위젯과 같은 열쇠·방식.
+const b64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+async function hmac(key, data) { return new Uint8Array(await crypto.subtle.sign('HMAC', key, data)); }
+function cat(...parts) {
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0)); let i = 0;
+  for (const p of parts) { out.set(p, i); i += p.length; } return out;
+}
+async function decrypt(blob, rawKey) {
+  const key = await crypto.subtle.importKey('raw', rawKey, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const n = b64(blob.n), c = b64(blob.c), t = b64(blob.t);
+  const tag = (await hmac(key, cat(new TextEncoder().encode('tag'), n, c))).slice(0, 16);
+  if (tag.length !== t.length || tag.some((x, i) => x !== t[i])) throw new Error('열쇠가 맞지 않아요');
+  const out = new Uint8Array(c.length);
+  for (let i = 0, ctr = 0; i < c.length; i += 32, ctr++) {
+    const cb = new Uint8Array(4); new DataView(cb.buffer).setUint32(0, ctr);
+    const ks = await hmac(key, cat(n, cb));
+    for (let j = 0; j < 32 && i + j < c.length; j++) out[i + j] = c[i + j] ^ ks[j];
+  }
+  return JSON.parse(new TextDecoder().decode(out));
+}
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const short = (s, n) => (s = String(s || '')).length > n ? s.slice(0, n - 1) + '…' : s;
+const COLORS = ['#e4cdd7', '#a4b8d1', '#d5e3a7', '#efeba2', '#f1c9a5', '#c9c1e3', '#b9ddd3', '#e8c9b5'];
+const SEAT = { '주인공': '내 인물', '상대': '상대', '조연': '조연' };
+let DATA, W, P, cur = 0, sel = null, timer = null;
+
+function stateAt(i) {
+  const m = {};
+  for (const r of W.rels) { if (r.at > i) continue; m[r.a + '>' + r.b] = r; }
+  return m;
+}
+function seenBy(i) { const s = new Set(); W.scenes.slice(0, i + 1).forEach(x => x.w.forEach(w => s.add(w))); return s; }
+function role(p) { return SEAT[p.seat] || p.seat || ''; }
+
+// 관계도 자리: 내 인물·상대는 아래, 나머지는 위 줄에 고르게
+function layout(phone) {
+  const ids = W.people.slice(), pos = {};
+  const mine = ids.find(id => P[id].mine) || ids[0];
+  const main = ids.find(id => id !== mine && P[id].seat === '상대') || ids.find(id => id !== mine);
+  const rest = ids.filter(id => id !== mine && id !== main);
+  if (!phone) {
+    pos[mine] = [170, 262]; if (main) pos[main] = [470, 262];
+    const top = rest.slice(0, 4), low = rest.slice(4);
+    top.forEach((id, i) => pos[id] = [top.length === 1 ? 320 : 80 + i * (480 / Math.max(1, top.length - 1)), 64]);
+    low.forEach((id, i) => pos[id] = [i % 2 ? 590 : 50, 170]);
+    return { vb: [640, 340], pos };
+  }
+  pos[mine] = [190, 300]; if (main) pos[main] = [190, 500];
+  rest.forEach((id, i) => pos[id] = i < 3 ? [70 + i * 120, 52] : [i % 2 ? 330 : 50, 150 + Math.floor((i - 3) / 2) * 90]);
+  return { vb: [380, 560], pos };
+}
+
+const mq = matchMedia('(max-width: 760px)');
+function drawMap() {
+  const st = stateAt(cur), seen = seenBy(cur), svg = $('#map');
+  const L = layout(mq.matches);
+  svg.setAttribute('viewBox', `0 0 ${L.vb[0]} ${L.vb[1]}`);
+  const at = id => L.pos[id];
+  let out = `<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9" fill="none" stroke="context-stroke" stroke-width="1.4"/></marker></defs>`;
+  const labels = [];
+  for (const v of Object.values(st)) {
+    const A = at(v.a), B = at(v.b); if (!A || !B) continue;
+    const dx = B[0] - A[0], dy = B[1] - A[1], len = Math.hypot(dx, dy), nx = -dy / len, ny = dx / len, off = Math.min(30, len * 0.1);
+    const k0 = Math.min(0.3, 58 / len), sx = A[0] + dx * k0, sy = A[1] + dy * k0, ex = B[0] - dx * k0, ey = B[1] - dy * k0;
+    const cx = (A[0] + B[0]) / 2 + nx * off * 2, cy = (A[1] + B[1]) / 2 + ny * off * 2;
+    const now = v.at === cur;
+    out += `<path class="edge${v.sure ? '' : ' guess'}${now ? ' now' : ''}" d="M${sx + nx * 8},${sy + ny * 8} Q${cx},${cy} ${ex + nx * 8},${ey + ny * 8}" marker-end="url(#ah)"><title>${esc(P[v.a].name + ' → ' + P[v.b].name + ' · ' + v.txt)}</title></path>`;
+    labels.push({ lx: (sx + 2 * cx + ex) / 4 + nx * 8, ly: (sy + 2 * cy + ey) / 4 + ny * 8, txt: short(v.call || v.txt, 10), now, side: Math.abs(nx) > 0.7 ? (nx > 0 ? 1 : -1) : 0 });
+  }
+  for (const l of labels) {
+    const w = l.txt.length * 11 + 10, vb = L.vb;
+    let rx, tx;
+    if (l.side) { rx = l.side > 0 ? l.lx - 2 : l.lx - w + 2; rx = Math.max(4, Math.min(vb[0] - w - 4, rx)); tx = rx + w / 2; }
+    else { tx = Math.max(w / 2 + 4, Math.min(vb[0] - w / 2 - 4, l.lx)); rx = tx - w / 2; }
+    out += `<rect class="lbg" x="${rx}" y="${l.ly - 9}" width="${w}" height="17" rx="3"/><text class="elabel${l.now ? ' now' : ''}" x="${tx}" y="${l.ly + 4}" text-anchor="middle">${esc(l.txt)}</text>`;
+  }
+  W.people.forEach((id, i) => {
+    const p = P[id], xy = at(id); if (!xy) return;
+    out += `<g class="node${seen.has(id) ? '' : ' off'}${id === sel ? ' sel' : ''}" data-id="${id}" transform="translate(${xy[0] - 46},${xy[1] - 26})">
+      <rect class="c" width="92" height="52" rx="5"/><rect class="band" width="92" height="6" rx="2" fill="${COLORS[i % COLORS.length]}"/>
+      <text class="n" x="46" y="30" text-anchor="middle">${esc(p.name)}</text><text class="r" x="46" y="45" text-anchor="middle">${esc(role(p))}</text></g>`;
+  });
+  svg.innerHTML = out;
+  svg.querySelectorAll('.node').forEach(n => n.onclick = () => pick(n.dataset.id));
+}
+
+function list(items, cls) { return `<ul${cls ? ` class="${cls}"` : ''}>${items.join('')}</ul>`; }
+
+function drawCard() {
+  const p = P[sel]; if (!p) return;
+  const st = stateAt(cur);
+  const rel = Object.values(st).filter(v => v.a === sel).map(v =>
+    `<li><b>${esc(P[v.b].name)}</b>에게 · ${esc(v.txt)}<span class="s">${esc(W.scenes[v.at].d)}${v.sure ? '' : ' · 추정'}</span>${v.call ? `<span class="face">부르는 말 · ${esc(v.call)}</span>` : ''}</li>`);
+  const seen = p.seen.map(s => `<li>${esc(s[0])}${s[1] ? `<span class="s">${esc(s[1])}</span>` : ''}</li>`);
+  const empty = t => `<div class="empty">${t}</div>`;
+  $('#pcard').innerHTML = `<div class="hd"><b>${esc(p.name)}</b><span class="k">${esc(p.kind)} · ${esc(role(p))}${p.maker ? ' · ' + esc(p.maker === '나' ? '내가 만듦' : p.maker) : ''}</span></div>
+    <div class="one">${esc(p.one)}</div>
+    <h3>플레이에서 보인 것</h3>${seen.length ? list(seen) : empty('아직 없어요')}
+    <h3>지금 장면에서의 관계 · ${esc(W.scenes[cur].d)}</h3>${rel.length ? list(rel, 'rel') : empty('아직 없어요')}
+    ${p.mind && p.mind.length ? `<h3>내가 읽은 속마음</h3>${list(p.mind.map(x => `<li>${esc(x)}</li>`))}` : ''}
+    <h3>말투</h3>${p.voice.length ? list(p.voice.map(x => `<li>${esc(x)}</li>`)) : empty('아직 비어 있어요')}
+    <h3>뿌리 · 선택의 이유</h3>${p.root ? `<p>${esc(p.root)}</p>` : empty('캐릭터 공방에서 함께 채워요')}`;
+  document.querySelectorAll('.spine').forEach(s => s.classList.toggle('on', s.dataset.id === sel));
+}
+
+function drawScene() {
+  const s = W.scenes[cur];
+  $('#sd').textContent = `${s.d} · #${cur + 1}`; $('#st').textContent = s.t;
+  document.querySelectorAll('.tick').forEach((t, i) => { t.classList.toggle('on', i === cur); t.classList.toggle('past', i < cur); });
+  document.querySelectorAll('.scene').forEach((c, i) => { c.classList.toggle('on', i === cur); c.classList.toggle('future', i > cur); });
+  $('#ssumlb').innerHTML = `${esc(s.when || s.d)} · ${esc(s.t)}<a class="open" href="${esc(s.url)}" target="_blank" rel="noopener">노션에서 열기</a>`;
+  $('#ssum').textContent = s.s;
+  const clues = (s.clue || '').split(' · ').filter(Boolean).map(c => c.startsWith('⭐') ? `<li class="star">${esc(c.replace(/^⭐\s*/, ''))}</li>` : `<li>${esc(c)}</li>`);
+  $('#sextra').innerHTML = (clues.length ? `<div class="clue"><div class="lb">숨은 실마리</div>${list(clues)}</div>` : '')
+    + (s.nx ? `<div class="nxq"><span class="lb">다음 질문</span> ${esc(s.nx)}</div>` : '');
+  $('#schips').innerHTML = W.rels.filter(r => r.at === cur).map(r => `<span class="chip ${r.sure ? 'sure' : 'guess'}" title="${esc(r.face || '')}">${esc(P[r.a].name)} → ${esc(P[r.b].name)} · ${esc(r.txt)}</span>`).join('');
+  $('#range').value = cur;
+}
+
+function go(i, scroll) {
+  cur = Math.max(0, Math.min(W.scenes.length - 1, i));
+  drawScene(); drawMap(); drawCard();
+  if (scroll) { const el = document.querySelector(`.scene[data-i="${cur}"]`); el && el.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); }
+}
+function pick(id) { sel = id; drawMap(); drawCard(); }
+
+function showWork(wi) {
+  W = DATA.works[wi];
+  if (timer) { clearInterval(timer); timer = null; $('#play').textContent = '▶ 처음부터'; }
+  document.querySelectorAll('.work').forEach((b, i) => b.classList.toggle('on', i === wi));
+  $('#wtitle').textContent = W.name;
+  const last = W.scenes[W.scenes.length - 1];
+  $('#wmeta').innerHTML = `${esc(W.kind)} · ${esc(W.status)} · 장면 <b>${W.scenes.length}</b>${last ? ` · <b>${esc(last.d)}</b>까지` : ''}`;
+  const qs = W.questions.map(q => `<li>${esc(q)}</li>`), plan = W.plan.map(q => `<li>${esc(q)}</li>`);
+  $('#board').innerHTML = `<div class="note" style="--tw:64px"><div class="lb">지난 이야기</div><p>${esc(W.recap || W.one).replace(/\n/g, '<br>')}</p></div>`
+    + (qs.length ? `<div class="note q" style="--r:1.4deg; --tape: rgba(239,235,162,.75); --tl: 40%"><div class="lb">열린 질문</div>${list(qs)}</div>` : '')
+    + (plan.length ? `<div class="note q" style="--r:-1.2deg; --qc:#fde9ee; --tape: rgba(228,205,215,.8); --tl: 18px"><div class="lb">정해 둔 전개</div>${list(plan)}</div>` : '');
+  $('#scount').textContent = `${W.scenes.length}개 · 앞으로 갈수록 흐리게`;
+  const range = $('#range'); range.max = Math.max(0, W.scenes.length - 1);
+  $('#ticks').innerHTML = W.scenes.map((s, i) => `<span class="tick" data-i="${i}" title="${esc(s.d + ' ' + s.t)}"></span>`).join('');
+  $('#scenes').innerHTML = W.scenes.map((s, i) => `<div class="scene" data-i="${i}"><div class="d"><span>${esc(s.d)}</span><span class="no">#${i + 1}</span></div><div class="t">${esc(s.t)}</div>${s.nx ? `<div class="nx">다음 — ${esc(s.nx)}</div>` : ''}</div>`).join('');
+  $('#spines').innerHTML = W.people.map((id, i) => { const p = P[id]; return `<div class="spine${p.mine ? ' mine' : ''}" data-id="${id}" style="--c:${COLORS[i % COLORS.length]};--h:${[116, 124, 100, 92, 108, 96, 112, 88][i % 8]}px"><span>${esc(p.name)}</span><small>${esc(role(p))}</small></div>`; }).join('');
+  const mine = W.people.find(id => P[id].mine) || W.people[0];
+  sel = mine;
+  const ps = (P[mine] && P[mine].paste) || {};
+  const blank = '노션 인물 페이지의 「붙여넣기본」이 아직 비어 있어요.';
+  $('#pname').textContent = P[mine] ? `${P[mine].name} · 이 작품` : '';
+  $('#p1').textContent = ps.profile || blank; $('#p2').textContent = ps.note || blank;
+  $('#plen').textContent = ps.profile ? `${ps.profile.length}자` : ''; $('#ulen').textContent = ps.note ? `${ps.note.length} / 2,000자` : '';
+  $('#foot').innerHTML = (W.changes[0] ? `<span>바뀐 것 · ${esc(W.changes[0])}</span><span>·</span>` : '') + `<span>매시간 갱신</span>`;
+  document.querySelectorAll('.tick').forEach(t => t.onclick = () => go(+t.dataset.i, true));
+  document.querySelectorAll('.scene').forEach(c => c.onclick = () => go(+c.dataset.i, false));
+  document.querySelectorAll('.spine').forEach(s => s.onclick = () => pick(s.dataset.id));
+  go(W.scenes.length - 1, true);
+}
+
+function start() {
+  P = DATA.people;
+  $('#upd').textContent = DATA.updated ? `· ${DATA.updated.slice(5).replace('-', '/')} 기준` : '';
+  $('#works').innerHTML = DATA.works.map((w, i) => `<button class="work" data-w="${i}"><span class="dot"></span>${esc(w.name)}</button>`).join('');
+  document.querySelectorAll('.work').forEach(b => b.onclick = () => showWork(+b.dataset.w));
+  $('#range').oninput = e => go(+e.target.value, true);
+  $('#play').onclick = () => {
+    if (timer) { clearInterval(timer); timer = null; $('#play').textContent = '▶ 처음부터'; return; }
+    go(0, true); $('#play').textContent = '■ 멈춤';
+    timer = setInterval(() => { if (cur >= W.scenes.length - 1) { clearInterval(timer); timer = null; $('#play').textContent = '▶ 처음부터'; return; } go(cur + 1, true); }, 1400);
+  };
+  document.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
+    try { await navigator.clipboard.writeText($('#' + b.dataset.copy).textContent); b.textContent = '복사됨'; setTimeout(() => b.textContent = '복사', 1200); } catch (e) { b.textContent = '길게 눌러 복사'; }
+  });
+  document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
+    document.body.dataset.tab = b.dataset.t;
+    document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
+    window.scrollTo(0, 0);
+  });
+  mq.addEventListener('change', drawMap);
+  if (DATA.works.length) showWork(0);
+}
+
+// 밝게 / 어둡게 — 다른 위젯과 같은 키에 기억
+(() => {
+  const r = document.documentElement;
+  try { const t = localStorage.getItem('widget-theme'); if (t === 'light' || t === 'dark') r.dataset.theme = t; } catch (e) {}
+  $('#theme').onclick = () => {
+    const dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    r.dataset.theme = dark ? 'light' : 'dark';
+    try { localStorage.setItem('widget-theme', r.dataset.theme); } catch (e) {}
+  };
+})();
+
+function notice(text) { $('#app').innerHTML = `<p class="notice">${text}</p>`; }
+(async () => {
+  if (window.PREVIEW_DATA) DATA = window.PREVIEW_DATA;
+  else {
+    const k = new URLSearchParams(location.hash.slice(1)).get('k');
+    if (!k) return notice('주소에 열쇠가 없어요. 노션에 넣은 주소를 그대로 써 주세요.');
+    try { DATA = await decrypt(await (await fetch('workroom.enc', { cache: 'no-store' })).json(), b64(k)); }
+    catch (e) { return notice('작업실을 불러오지 못했어요.'); }
+  }
+  start();
+})();
+</script>
+</body>
+</html>
