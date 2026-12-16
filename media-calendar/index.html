@@ -471,6 +471,10 @@ const DAY = 864e5;
 // 날짜 더하기는 달력 기준으로 (서머타임이 끝나는 10월 말에 ms로 더하면 하루가 어긋남)
 const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const days = (a, b) => Math.round((b - a) / DAY);
+// 12-16 국자: 띠는 「짧게 끝낸 것」만 — 시작~끝이 7일 안(하루 만에 끝낸 건 표지·포스터만), 아직 읽는·보는 중이면 길이를 모르니 띠 없음.
+// 긴 감상은 띠 없이 표지·포스터로만 (긴 띠가 달 내내 가로질러 지저분했음). 칸마다 띠는 두 줄까지. 독서·감상 캘린더·기기 위젯 같은 규칙
+const SHORT_DAYS = 7, BAND_LANES = 2;
+const isShort = p => !p.open && +p.s !== +p.e && days(p.s, p.e) <= SHORT_DAYS - 1;
 
 // 읽은 기간: 시작한 날 ~ 완독한 날(읽는 중이면 오늘)
 function periods() {
@@ -563,14 +567,15 @@ function drawHang(grid, start) {
   for (const [id, b] of Object.entries(DATA.books)) if (b.done && !b.start) {
     const d = toDate(b.done); if (d >= gStart && d <= gEnd) list.push({ id, b, s: d, e: d, open: false, single: true });
   }
-  const n = lanesFor(list, gStart, N);
+  const banded = list.filter(isShort);
+  const n = Math.min(BAND_LANES, lanesFor(banded, gStart, N));
   const cw = grid.clientWidth / 7;
   const TOP = 38, PITCH = 10, H = 6;
   const tagDay = p => p.open ? p.s : p.e;
   const tagged = list.filter(p => tagDay(p) >= gStart && tagDay(p) <= gEnd);
   let rowH = ROWH;
   // 표지는 칸 안에 들어오는 만큼 크게 (띠 위로 22% 솟음)
-  const low = Math.max(0, ...tagged.map(p => p.lane));
+  const low = Math.max(0, ...tagged.map(p => p.lane || 0));
   const PH = Math.round(clamp((rowH - 8 - (TOP + low * PITCH + H / 2)) / .78, 39, cw * .44 * 1.5)), PW = Math.round(PH / 1.5), LIFT = Math.round(PH * .22);
   // 12-12: 포스터는 칸 크기에 맞춰 그리므로(QH) 칸이 커져야 하는 건 띠가 많을 때뿐 (포스터 최소 높이 30px)
   const need = Math.max(TOP + n * PITCH + 8, tagged.length ? 34 + 30 + 8 : 0);
@@ -585,9 +590,10 @@ function drawHang(grid, start) {
   HANG_AT = {};
   tagged.forEach(p => { const k = dayNum(tagDay(p)); (HANG_AT[k] ||= []); if (HANG_AT[k].length < 2) HANG_AT[k].push(p.id); });
   const lanes = document.createElement('div'); lanes.className = 'lanes';
-  list.forEach(p => {
+  banded.forEach(p => {
+    if (p.lane >= BAND_LANES) return;
     const y0 = TOP + p.lane * PITCH;
-    if (!p.single) for (let r = 0; r < ROWS; r++) {
+    for (let r = 0; r < ROWS; r++) {
       const rs = addDays(gStart, 7 * r), re = addDays(rs, 6);
       if (p.e < rs || p.s > re) continue;
       const a = p.s > rs ? p.s : rs, z = p.e < re ? p.e : re, first = +a === +p.s, last = +z === +p.e;
@@ -647,8 +653,8 @@ function libStats(y, m) {
   return parts.length > 1 ? parts.join(' · ') : `${m + 1}월 · 기록 없음`;
 }
 
-// ── 기기 위젯: 영상·게임만 본 기간 띠 (12-09, 국자 요청). 날짜 아래 얇게, 포스터·표지는 그 아래 ──────
-// 책(id가 b로 시작)은 여러 권을 몇 달씩 겹쳐 읽어서 띠를 그리지 않는다 (독서 캘린더 12-01 결정과 같음)
+// ── 기기 위젯: 본·읽은 기간 띠 (12-09). 날짜 아래 얇게, 포스터·표지는 그 아래 ──────
+// 12-16 국자: 책도 띠 — 단, 영상·게임과 같이 7일 안에 끝낸 것만 (isShort). 예전엔 책은 몇 달씩 겹쳐 읽어 띠를 뺐음
 function weeksTitle(start) {
   const e = new Date(start); e.setDate(start.getDate() + WEEKS * 7 - 1);
   return start.getMonth() === e.getMonth() ? `${MON[e.getMonth()]} ${e.getFullYear()}` : `${MON[start.getMonth()]} – ${MON[e.getMonth()]} ${e.getFullYear()}`;
@@ -660,15 +666,15 @@ function drawWidgetBands(grid, start) {
   const N = ROWS * 7, gStart = toDate(iso(start)), gEnd = addDays(gStart, N - 1);
   const ms = WEEKS ? gStart : new Date(Math.floor(cur / 12), cur % 12, 1), me = WEEKS ? gEnd : new Date(Math.floor(cur / 12), cur % 12 + 1, 0);
   // 하루 만에 다 본 작품(영화 등)은 띠 없이 포스터만 (12-09 국자)
-  const list = periods().filter(p => !String(p.id).startsWith('b') && p.s <= me && p.e >= ms && (p.open || +p.s !== +p.e)).sort((a, b) => a.s - b.s);
+  const list = periods().filter(p => p.s <= me && p.e >= ms && isShort(p)).sort((a, b) => a.s - b.s);
   if (!list.length) return;
-  const n = Math.min(3, lanesFor(list, gStart, N));
+  const n = Math.min(BAND_LANES, lanesFor(list, gStart, N));
   const cw = grid.clientWidth / 7, TOP = 23, PITCH = 5, H = 3;
   // 노션 감상 캘린더처럼 포스터가 띠에 걸쳐 매달림 (띠 위로 조금 솟게)
   grid.style.setProperty('--ctop', (TOP - 4) + 'px');
   const lanes = document.createElement('div'); lanes.className = 'lanes';
   list.forEach(p => {
-    if (p.lane >= 3) return;
+    if (p.lane >= BAND_LANES) return;
     for (let r = 0; r < ROWS; r++) {
       const rs = addDays(gStart, 7 * r), re = addDays(rs, 6);
       if (p.e < rs || p.s > re) continue;
@@ -678,23 +684,32 @@ function drawWidgetBands(grid, start) {
       const a = new Date(Math.max(+p.s, lo)), z = new Date(Math.min(+p.e, hi)), first = +a === +p.s, last = +z === +p.e;
       // 노션 감상 캘린더처럼 시작한 날·다 본 날 칸 가운데에서 시작·끝 → 다 본 날 포스터 뒤로 띠가 들어가 「이 띠 = 이 포스터」 (12-09 국자)
       // 다른 작품 포스터 뒤를 지나는 칸은 흐리게 → 하루씩 끊어서 흐림 여부가 같은 날끼리 묶어 그린다
-      const ends = last && !p.open, i0 = days(rs, a), i1 = days(rs, z);
-      // 12-12: 책 표지(완독·읽은 날) 뒤를 지날 때도 흐리게 — 반투명 표지 뒤로 띠가 비쳐 지저분했음
+      const i0 = days(rs, a), i1 = days(rs, z);
+      // 12-12: 다른 작품·책 표지가 있는 칸은 칸 전체를 흐리게 (깔끔하게 칸 단위로 끊김)
       const foreign = i => { const ids = POSTERS[iso(addDays(rs, i))] || []; const cell = grid.children[r * 7 + i];
         const cov = cell ? [...cell.querySelectorAll('.covers img')].map(x => x.dataset.id) : [];
         return ids.some(x => x !== p.id) || cov.some(x => x !== String(p.id)); };
-      for (let i = i0; i <= i1;) {
-        const dim = foreign(i); let j = i;
-        while (j < i1 && foreign(j + 1) === dim) j++;
-        const isS = first && i === i0, isE = j === i1;
-        const x0 = i * cw + (isS ? WANCH : 0), x1 = j * cw + (isE && ends ? WANCH : cw - (isE && last ? 3 : 0));
-        const d = document.createElement('div');
-        d.className = 'seg wb' + (isE && last && p.open ? ' open' : '') + (dim ? ' behind' : '');
-        const rl = isS ? 2 : 0, rr = isE && last && !ends ? 2 : 0;
-        d.style.cssText = `background:${bookColor(p.b)};left:${x0}px;width:${Math.max(3, x1 - x0)}px;top:${r * ROWH + TOP + p.lane * PITCH}px;height:${H}px;border-radius:${rl}px ${rr}px ${rr}px ${rl}px`;
-        lanes.appendChild(d);
-        i = j + 1;
+      // 12-16: 띠는 표지 뒤로 숨김 — 위젯은 바탕이 투명할 수 있어 반투명 표지 뒤로 띠가 비치므로, 표지 자리를 아예 비우고 그린다
+      const parts = [];
+      for (let i = i0; i <= i1; i++) {
+        let L = i * cw + (first && i === i0 ? WANCH : 0), R = i * cw + (last && i === i1 ? WANCH : cw);
+        const cell = grid.children[r * 7 + i], cv = cell && cell.querySelector('.covers.one'), dim = foreign(i);
+        const iv = [];
+        if (cv) { const cL = i * cw + cv.offsetLeft, cR = cL + cv.offsetWidth;
+          if (L < cL) iv.push([L, Math.min(R, cL)]); if (R > cR) iv.push([Math.max(L, cR), R]); }
+        else iv.push([L, R]);
+        iv.filter(([x0, x1]) => x1 - x0 > .5).forEach(([x0, x1]) => {
+          const q = parts[parts.length - 1];
+          if (q && q.dim === dim && Math.abs(q.x1 - x0) < .5) q.x1 = x1; else parts.push({ x0, x1, dim });
+        });
       }
+      // 12-16: 줄이 바뀌는 자리(칸 맨 왼쪽·오른쪽)에 남는 짧은 토막은 뺌
+      parts.filter(q => !(q.x1 - q.x0 < 8 && (q.x0 < 1 || q.x1 > 7 * cw - 1))).forEach(({ x0, x1, dim }) => {
+        const d = document.createElement('div');
+        d.className = 'seg wb' + (dim ? ' behind' : '');
+        d.style.cssText = `background:${bookColor(p.b)};left:${x0}px;width:${x1 - x0}px;top:${r * ROWH + TOP + p.lane * PITCH}px;height:${H}px`;
+        lanes.appendChild(d);
+      });
     }
   });
   grid.appendChild(lanes);
