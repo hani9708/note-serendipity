@@ -394,6 +394,7 @@ function drawCard() {
   const empty = t => `<div class="empty">${t}</div>`;
   $('#pcard').innerHTML = `<div class="hd"><b>${esc(p.name)}</b><span class="k">${esc(p.kind)} · ${esc(role(p))}${p.maker ? ' · ' + esc(p.maker === '나' ? '내가 만듦' : p.maker) : ''}</span></div>
     <div class="one">${esc(p.one)}</div>
+    ${p.canon && p.canon.length ? `<h3>원작 설정</h3>${list(p.canon.map(x => x.startsWith('⭐') ? `<li><b>${esc(x.replace(/^⭐\s*/, ''))}</b></li>` : `<li>${esc(x)}</li>`))}` : ''}
     <h3>플레이에서 보인 것</h3>${seen.length ? list(seen) : empty('아직 없어요')}
     <h3>지금 장면에서의 관계 · ${esc(W.scenes[cur].d)}</h3>${rel.length ? list(rel, 'rel') : empty('아직 없어요')}
     ${p.mind && p.mind.length ? `<h3>내가 읽은 속마음</h3>${list(p.mind.map(x => `<li>${esc(x)}</li>`))}` : ''}
