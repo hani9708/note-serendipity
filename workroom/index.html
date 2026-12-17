@@ -81,7 +81,9 @@
   .node .ini { font-size: 11.5px; font-weight: 600; fill: var(--node-ink); }
   .node .nm { font-size: 13px; fill: var(--text); }
   .node .rl { font-size: 11px; fill: var(--muted); }
-  .node.off circle { opacity: .4; } .node.off .nm { fill: var(--muted); }
+  .node.off circle, .node.off image { opacity: .35; } .node.off image { filter: grayscale(1); } .node.off .nm { fill: var(--muted); }
+  .node.lead .nm { font-size: 14px; font-weight: 600; }
+  .node .ini.big { font-size: 14px; }
   .node.sel .ring { stroke: var(--text); }
   .now { display: flex; align-items: baseline; gap: 10px; margin: 4px 0 8px; flex-wrap: wrap; }
   .now .d { font-size: 12px; color: var(--muted); white-space: nowrap; }
@@ -274,35 +276,39 @@ function dayChips(box) {
   box.querySelectorAll('[data-step]').forEach(b => b.onclick = () => go(cur + +b.dataset.step));
 }
 
-/* 관계 — 동그라미 + 방향마다 호칭 화살표 (StoryMetic). 화면 폭 그대로 그려서 글자 크기가 일정 */
+/* 관계 — 얼굴 동그라미 + 방향마다 호칭 화살표 (StoryMetic). 주연 둘은 가운데 크게, 조연은 위쪽 호를 따라
+   — 내 인물 쪽과 더 많이 얽힌 사람은 왼쪽, 상대 쪽과 얽힌 사람은 오른쪽. 화면 폭 그대로 그려서 글자 크기가 일정 */
 function layout(wd) {
-  const ids = W.people.slice(), pos = {};
+  const ids = W.people.slice(), pos = {}, rad = {};
   const mine = ids.find(id => P[id].mine) || ids[0];
   const main = ids.find(id => id !== mine && P[id].seat === '상대') || ids.find(id => id !== mine);
-  const rest = ids.filter(id => id !== mine && id !== main);
-  if (wd >= 560) {
-    const ht = 330;
-    pos[mine] = [wd * .32, ht - 70]; if (main) pos[main] = [wd * .68, ht - 70];
-    const top = rest.slice(0, 5), low = rest.slice(5);
-    top.forEach((id, i) => pos[id] = [top.length === 1 ? wd / 2 : wd * (.14 + .72 * i / (top.length - 1)), 44]);
-    low.forEach((id, i) => pos[id] = [i % 2 ? wd * .92 : wd * .08, 160]);
-    return { ht, pos };
-  }
-  const ht = 470;
-  pos[mine] = [wd * .3, 270]; if (main) pos[main] = [wd * .7, 400];
-  rest.forEach((id, i) => pos[id] = i < 3 ? [wd * (.17 + .33 * i), 40] : [i % 2 ? wd * .85 : wd * .15, 150 + Math.floor((i - 3) / 2) * 0]);
-  return { ht, pos };
+  const ties = id => { let a = 0, b = 0; W.rels.forEach(r => { const o = r.a === id ? r.b : r.b === id ? r.a : null; if (o === mine) a++; if (o === main) b++; }); return { a, b, n: W.rels.filter(r => r.a === id || r.b === id).length }; };
+  const rest = ids.filter(id => id !== mine && id !== main).map(id => ({ id, ...ties(id) }));
+  const big = wd >= 560 ? 36 : 30, mid = wd >= 560 ? 25 : 21, small = wd >= 560 ? 19 : 17;
+  const maxN = Math.max(1, ...rest.map(r => r.n));
+  rad[mine] = big; if (main) rad[main] = big;
+  rest.forEach(r => rad[r.id] = r.n >= maxN * .45 ? mid : small);
+  rest.sort((x, y) => (y.a - y.b) - (x.a - x.b) || y.n - x.n);
+  const wide = wd >= 560, ht = wide ? 360 : 400, cx = wd / 2, cy = wide ? 256 : 292;
+  pos[mine] = [cx - wd * (wide ? .2 : .23), cy]; if (main) pos[main] = [cx + wd * (wide ? .2 : .23), cy];
+  const rx = wd * (wide ? .41 : .39), ry = wide ? 205 : 232, n = rest.length;
+  const a0 = n > 5 ? 188 : 200, a1 = n > 5 ? 352 : 340;
+  rest.forEach((r, i) => {
+    const ang = (n === 1 ? 270 : a0 + (a1 - a0) * i / (n - 1)) * Math.PI / 180;
+    pos[r.id] = [cx + rx * Math.cos(ang), cy + ry * Math.sin(ang)];
+  });
+  return { ht, pos, rad };
 }
 function drawMap() {
   const box = $('#map'); const wd = Math.max(300, Math.round(box.clientWidth || 640));
-  const st = stateAt(cur), seen = seenBy(cur), here = new Set(W.scenes[cur].w), L = layout(wd), R = 22;
+  const st = stateAt(cur), seen = seenBy(cur), here = new Set(W.scenes[cur].w), L = layout(wd), Rof = id => L.rad[id] || 20;
   let edges = '';
   st.forEach(r => {
     const A = L.pos[r.a], B = L.pos[r.b]; if (!A || !B) return;
     const dx = B[0] - A[0], dy = B[1] - A[1], len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
-    const bend = st.has(r.b + '>' + r.a) ? 34 : 16, nx = -uy * bend, ny = ux * bend;
+    const bend = st.has(r.b + '>' + r.a) ? 30 : 12, nx = -uy * bend, ny = ux * bend;
     // 이름표가 동그라미 아래에 있어서, 아래로 나가는 선·아래에서 들어오는 선은 이름표만큼 더 띄운다
-    const s0 = R + 5 + (uy > .35 ? 34 * uy : 0), e0 = R + 7 + (uy < -.35 ? -34 * uy : 0);
+    const s0 = Rof(r.a) + 6 + (uy > .35 ? 30 * uy : 0), e0 = Rof(r.b) + 8 + (uy < -.35 ? -30 * uy : 0);
     const sx = A[0] + ux * s0, sy = A[1] + uy * s0, ex = B[0] - ux * e0, ey = B[1] - uy * e0;
     const cx = (sx + ex) / 2 + nx, cy = (sy + ey) / 2 + ny, mx = (sx + 2 * cx + ex) / 4, my = (sy + 2 * cy + ey) / 4;
     const now = r.at === cur, lab = (r.call || '').split(' · ')[0];
@@ -311,13 +317,20 @@ function drawMap() {
   });
   let nodes = '';
   W.people.forEach(id => {
-    const xy = L.pos[id]; if (!xy) return; const p = P[id];
-    nodes += `<g class="node${here.has(id) ? '' : ' off'}${id === sel ? ' sel' : ''}" data-id="${id}">
-      <circle cx="${xy[0]}" cy="${xy[1]}" r="${R}" fill="${col(id)}"/>
-      ${p.mine ? `<circle cx="${xy[0]}" cy="${xy[1]}" r="${R + 3.5}" fill="none" stroke="var(--rule)" stroke-width="1.3"/>` : ''}
-      <text class="ini" x="${xy[0]}" y="${xy[1] + 4}" text-anchor="middle">${esc(ini(id))}</text>
-      <text class="nm" x="${xy[0]}" y="${xy[1] + R + 18}" text-anchor="middle">${esc(p.name)}</text>
-      <text class="rl" x="${xy[0]}" y="${xy[1] + R + 33}" text-anchor="middle">${esc(p.seat || '')}${seen.has(id) ? '' : ' · 아직'}</text></g>`;
+    const xy = L.pos[id]; if (!xy) return; const p = P[id], R = Rof(id), [x, y] = xy, lead = R >= 30, ly = y + R + (p.mine ? 24 : 18);
+    const pic = p.img
+      ? `<clipPath id="cp-${id}"><circle cx="${x}" cy="${y}" r="${R}"/></clipPath>
+         <circle cx="${x}" cy="${y}" r="${R}" fill="${col(id)}"/>
+         <image class="pic" href="${p.img}" x="${x - R}" y="${y - R}" width="${R * 2}" height="${R * 2}" clip-path="url(#cp-${id})" preserveAspectRatio="xMidYMid slice"/>
+         <circle cx="${x}" cy="${y}" r="${R}" fill="none" stroke="${col(id)}" stroke-width="${lead ? 3 : 2.2}"/>`
+      : `<circle cx="${x}" cy="${y}" r="${R}" fill="${col(id)}"/>
+         <text class="ini${lead ? ' big' : ''}" x="${x}" y="${y + (lead ? 5 : 4)}" text-anchor="middle">${esc(ini(id))}</text>`;
+    nodes += `<g class="node${here.has(id) ? '' : ' off'}${id === sel ? ' sel' : ''}${lead ? ' lead' : ''}" data-id="${id}">
+      ${pic}
+      ${p.mine ? `<circle cx="${x}" cy="${y}" r="${R + 4.5}" fill="none" stroke="var(--rule)" stroke-width="1.3"/>` : ''}
+      <circle class="ring" cx="${x}" cy="${y}" r="${R + (p.mine ? 8 : 4)}" fill="none" stroke="transparent" stroke-width="1.4"/>
+      <text class="nm" x="${x}" y="${ly}" text-anchor="middle">${esc(p.name)}</text>
+      <text class="rl" x="${x}" y="${ly + 15}" text-anchor="middle">${esc(p.seat || '')}${seen.has(id) ? '' : ' · 아직'}</text></g>`;
   });
   box.innerHTML = `<svg viewBox="0 0 ${wd} ${L.ht}" width="${wd}" height="${L.ht}" style="max-width:100%;height:auto"><defs>
     <marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M1,1 L7,4 L1,7" fill="none" stroke="var(--faint)" stroke-width="1.3"/></marker>
