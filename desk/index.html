@@ -6,38 +6,39 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title>책상</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  /* Notion 기본 색 — note-serendipity 위젯과 같은 값 */
+  /* Notion 기본 색 — 책 속 문장 위젯(quotes/)과 같은 값 */
   :root {
     --bg: #ffffff;
-    --text: rgb(55, 53, 47);
+    --text: rgb(40, 38, 36);
     --muted: rgba(55, 53, 47, 0.5);
-    --line: rgba(55, 53, 47, 0.16);
+    --faint: rgba(55, 53, 47, 0.3);
+    --line: rgba(55, 53, 47, 0.09);
+    --rule: rgba(55, 53, 47, 0.7);
     --underline: rgba(55, 53, 47, 0.25);
-    --hover: rgba(55, 53, 47, 0.08);
+    --hover: rgba(55, 53, 47, 0.05);
     --dot: rgba(55, 53, 47, 0.2);
+    --qm: rgba(55, 53, 47, .62);
+    --hl: rgba(167, 112, 214, .30);   /* 형광펜: 표현 수집함 문장 보라 */
+    --slot: rgba(167, 112, 214, .13); /* 뼈대의 ( ) 빈칸 */
     color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #191919;
-      --text: rgba(255, 255, 255, 0.81);
-      --muted: rgba(255, 255, 255, 0.45);
-      --line: rgba(255, 255, 255, 0.14);
-      --underline: rgba(255, 255, 255, 0.28);
-      --hover: rgba(255, 255, 255, 0.06);
-      --dot: rgba(255, 255, 255, 0.22);
+      --bg: #191919; --text: rgba(255, 255, 255, 0.86); --muted: rgba(255, 255, 255, 0.45); --faint: rgba(255, 255, 255, 0.24);
+      --line: rgba(255, 255, 255, 0.08); --rule: rgba(255, 255, 255, 0.55); --underline: rgba(255, 255, 255, 0.28);
+      --hover: rgba(255, 255, 255, 0.05); --dot: rgba(255, 255, 255, 0.22); --qm: rgba(255, 255, 255, .58);
+      --hl: rgba(170, 120, 230, .36); --slot: rgba(170, 120, 230, .18);
       color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
-    --bg: #191919;
-    --text: rgba(255, 255, 255, 0.81);
-    --muted: rgba(255, 255, 255, 0.45);
-    --line: rgba(255, 255, 255, 0.14);
-    --underline: rgba(255, 255, 255, 0.28);
-    --hover: rgba(255, 255, 255, 0.06);
-    --dot: rgba(255, 255, 255, 0.22);
+    --bg: #191919; --text: rgba(255, 255, 255, 0.86); --muted: rgba(255, 255, 255, 0.45); --faint: rgba(255, 255, 255, 0.24);
+    --line: rgba(255, 255, 255, 0.08); --rule: rgba(255, 255, 255, 0.55); --underline: rgba(255, 255, 255, 0.28);
+    --hover: rgba(255, 255, 255, 0.05); --dot: rgba(255, 255, 255, 0.22); --qm: rgba(255, 255, 255, .58);
+    --hl: rgba(170, 120, 230, .36); --slot: rgba(170, 120, 230, .18);
     color-scheme: dark;
   }
 
@@ -47,38 +48,41 @@
     background: var(--bg);
     color: var(--text);
     font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple SD Gothic Neo", "Noto Sans KR", "Apple Color Emoji", Arial, sans-serif;
-    font-size: 16px;
+    font-size: 14px;
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
   }
+  .serif { font-family: "Noto Serif KR", serif; }
   main {
     min-height: 100%;
     display: grid;
-    grid-template-columns: minmax(0, 3fr) 1px minmax(0, 7fr);
-    gap: 0 28px;
-    padding: 12px 4px 10px;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
+    gap: 0 36px;
+    padding: 10px 4px 10px;
   }
-  .seam { background: var(--line); }
-  section { min-width: 0; display: flex; flex-direction: column; }
+  /* 칸마다 굵은 가로줄 + 작은 회색 제목 (책 속 문장 위젯과 같은 틀) */
+  section { min-width: 0; display: flex; flex-direction: column; border-top: 1px solid var(--rule); padding-top: 7px; }
 
   /* 머리 줄: 조작 버튼은 제목 바로 옆(왼쪽)에 — 노션 embed 오른쪽 위는 노션 도구 막대가 덮음 */
   .head {
-    display: flex; align-items: center; gap: 10px;
-    color: var(--muted); font-size: 13px;
-    white-space: nowrap;
+    display: flex; align-items: center; gap: 8px;
+    color: var(--muted); font-size: 12px;
+    white-space: nowrap; min-height: 22px;
   }
   .head .label { overflow: hidden; text-overflow: ellipsis; }
-  .controls { display: flex; align-items: center; gap: 4px; flex: none; }
-  .dots { display: flex; gap: 2px; }
+  .head .range { color: var(--faint); }
+  .controls { display: flex; align-items: center; gap: 2px; flex: none; }
+  .dots { display: flex; gap: 0; }
   .dots button, .theme {
     border: 0; background: none; color: inherit; cursor: pointer;
     border-radius: 4px; font: inherit;
   }
-  .dots button { width: 18px; height: 18px; display: grid; place-items: center; padding: 0; }
+  .dots button { width: 18px; height: 22px; display: grid; place-items: center; padding: 0; }
   .dots button::before {
-    content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--dot);
+    content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--dot);
+    transition: width .3s ease, background .3s ease;
   }
-  .dots button[aria-current="true"]::before { background: var(--text); opacity: .7; }
+  .dots button[aria-current="true"]::before { width: 12px; border-radius: 3px; background: var(--muted); }
   .dots button:hover, .theme:hover { background: var(--hover); }
   .theme { width: 22px; height: 22px; display: grid; place-items: center; padding: 0; }
   .theme svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; }
@@ -86,48 +90,63 @@
 
   .body {
     flex: 1;
-    display: flex; flex-direction: column; justify-content: center;
-    padding: 12px 0 4px;
+    display: flex; flex-direction: column; justify-content: flex-start;
+    padding: 26px 0 14px; /* 두 칸 모두 위에서 시작 — 첫 줄 높이가 맞도록 */
     transition: opacity .35s ease;
   }
   .body.fading { opacity: 0; }
 
   /* 초점 */
-  .focus-text { font-size: 15px; word-break: keep-all; overflow-wrap: anywhere; }
-  .focus-text.none { color: var(--muted); }
-  .sub { margin-top: 8px; font-size: 13px; color: var(--muted); }
-  a.quiet { color: inherit; text-decoration: none; border-bottom: 1px solid var(--underline); }
-  a.quiet:hover { border-bottom-color: var(--text); color: var(--text); }
+  .focus-text { font-size: 16px; line-height: 1.9; padding-top: 1px; font-weight: 500; word-break: keep-all; overflow-wrap: anywhere; }
+  .focus-text.none { color: var(--muted); font-weight: 400; }
+  .sub { margin-top: 12px; font-size: 12px; color: var(--muted); }
+  a.quiet { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; border-radius: 4px; padding: 2px 6px 2px 0; }
+  a.quiet::after { content: "↗"; font-size: 11px; opacity: .7; transition: transform .2s ease; }
+  a.quiet:hover { color: var(--text); }
+  a.quiet:hover::after { transform: translate(1px, -1px); }
 
-  /* 오늘의 문장 */
+  /* 오늘의 문장 — ❝ + 명조 (책 속 문장 위젯과 같은 모양) */
+  .sentence { position: relative; padding-left: 24px; }
+  .sentence .qm {
+    position: absolute; left: 0; top: 7px; font-size: 19px; line-height: 1; color: var(--qm);
+    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", sans-serif;
+  }
   .sentence a {
     color: inherit; text-decoration: none;
-    font-size: 17px; font-weight: 500;
+    font-size: 17px; line-height: 1.9;
     word-break: keep-all; overflow-wrap: anywhere;
   }
-  .sentence a:hover { box-shadow: inset 0 -1px 0 var(--underline); }
-  .meta { margin-top: 10px; font-size: 13px; color: var(--muted); word-break: keep-all; }
-  .meta div + div { margin-top: 1px; }
+  /* 형광펜: 평소엔 안 보이고, 마우스를 올리면 왼쪽부터 칠해짐 */
+  .mk { background-image: linear-gradient(var(--hl), var(--hl)); background-repeat: no-repeat; background-size: 0% 52%; background-position: 0 78%;
+        -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-size .45s cubic-bezier(.3,.7,.2,1); padding: 0 1px; }
+  .sentence:hover .mk { background-size: 100% 52%; }
+
+  /* 뼈대: 문장과 다른 목소리 — 왼쪽 점선 + ( ) 빈칸은 옅은 보라 칸 */
+  .bone {
+    margin: 12px 0 0 24px; padding-left: 10px; border-left: 2px dotted var(--faint);
+    font-size: 12.5px; line-height: 1.85; color: var(--text); opacity: .78; word-break: keep-all;
+  }
+  .bone .slot { background: var(--slot); border-radius: 3px; padding: 1px 3px; color: var(--text); }
+  .meta { margin: 10px 0 0 24px; font-size: 12px; color: var(--muted); word-break: keep-all; }
+  .meta b { font-weight: 600; color: var(--text); }
 
   .empty { color: var(--muted); font-size: 13px; }
 
   @media (max-width: 560px) {
-    main { grid-template-columns: 1fr; gap: 14px 0; }
-    .seam { height: 1px; }
+    main { grid-template-columns: 1fr; gap: 18px 0; }
   }
-  @media (prefers-reduced-motion: reduce) { .body { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .body, .mk, .dots button::before { transition: none; } }
 </style>
 </head>
 <body>
 <main>
   <section>
-    <div class="head"><span class="label" id="focus-label">🎯 이번 주 초점</span></div>
+    <div class="head"><span class="label" id="focus-label">이번 주 초점</span></div>
     <div class="body" id="focus"></div>
   </section>
-  <div class="seam"></div>
   <section>
     <div class="head">
-      <span class="label" id="sentence-label">📎 오늘의 문장</span>
+      <span class="label" id="sentence-label">오늘의 문장</span>
       <span class="controls">
         <nav class="dots" id="dots" aria-label="최근 문장 고르기"></nav>
         <button class="theme" id="theme" type="button"></button>
@@ -191,7 +210,9 @@
   }
 
   function drawFocus(f) {
-    document.getElementById("focus-label").textContent = "🎯 " + (f.range ? f.range + " 초점" : "이번 주 초점");
+    const lab = document.getElementById("focus-label");
+    lab.replaceChildren("이번 주 초점");
+    if (f.range) lab.append(" ", el("span", "range", f.range));
     const t = el("p", "focus-text" + (f.text ? "" : " none"), f.text || "없음");
     const parts = [t];
     if (f.report) {
@@ -204,19 +225,37 @@
     focusEl.replaceChildren(...parts);
   }
 
+  // 뼈대의 ( ) 빈칸만 따로 감싼다
+  function bone(text) {
+    const d = el("div", "bone");
+    text.split(/(\([^()]*\))/).forEach(part => {
+      if (!part) return;
+      d.append(/^\(.*\)$/.test(part) ? el("span", "slot", part.slice(1, -1)) : part);
+    });
+    return d;
+  }
+
   function drawSentence() {
     const s = data.sentences[index];
-    document.getElementById("sentence-label").textContent = index === 0 ? "📎 오늘의 문장" : "📎 " + s.label;
+    const lab = document.getElementById("sentence-label");
+    lab.replaceChildren("오늘의 문장");
+    if (index !== 0) lab.append(" ", el("span", "range", s.label));
     const p = el("p", "sentence");
-    const a = el("a", null, s.text);
+    p.appendChild(el("span", "qm", "❝"));
+    const a = el("a", "serif");
+    a.appendChild(el("span", "mk", s.text));
     a.href = NOTION(s.id); a.target = "_blank"; a.rel = "noopener";
     p.appendChild(a);
-    const meta = el("div", "meta");
-    if (s.bone) meta.appendChild(el("div", null, "✍️ " + s.bone));
+    const parts = [p];
+    if (s.bone) parts.push(bone(s.bone));
     const tail = [...(s.tags || [])];
-    if (s.book) tail.push(s.book);
-    if (tail.length) meta.appendChild(el("div", null, tail.join(" · ")));
-    sentenceEl.replaceChildren(p, ...(meta.children.length ? [meta] : []));
+    if (tail.length || s.book) {
+      const meta = el("p", "meta");
+      if (s.book) { meta.appendChild(el("b", null, s.book)); if (tail.length) meta.append(" · "); }
+      meta.append(tail.join(" · "));
+      parts.push(meta);
+    }
+    sentenceEl.replaceChildren(...parts);
     [...dots.children].forEach((b, i) => b.setAttribute("aria-current", i === index ? "true" : "false"));
   }
 
@@ -274,8 +313,8 @@
       .catch(() => fail("오늘의 문장을 불러오지 못했어요. 노션 페이지를 새로 고쳐 주세요."));
   }
 
-  load();
-  setInterval(load, REFETCH_MS);
+  if (window.PREVIEW_DATA) render(window.PREVIEW_DATA); // 시안 파일 전용 (저장소엔 없음)
+  else { load(); setInterval(load, REFETCH_MS); }
 </script>
 </body>
 </html>
