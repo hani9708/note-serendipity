@@ -23,6 +23,7 @@
     --qm: rgba(55, 53, 47, .62);
     --hl: rgba(167, 112, 214, .30);   /* 형광펜: 표현 수집함 문장 보라 */
     --slot: rgba(167, 112, 214, .13); /* 뼈대의 ( ) 빈칸 */
+    --accent: rgb(150, 100, 205);     /* 오늘 표시 */
     color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
@@ -30,7 +31,7 @@
       --bg: #191919; --text: rgba(255, 255, 255, 0.86); --muted: rgba(255, 255, 255, 0.45); --faint: rgba(255, 255, 255, 0.24);
       --line: rgba(255, 255, 255, 0.08); --rule: rgba(255, 255, 255, 0.55); --underline: rgba(255, 255, 255, 0.28);
       --hover: rgba(255, 255, 255, 0.05); --dot: rgba(255, 255, 255, 0.22); --qm: rgba(255, 255, 255, .58);
-      --hl: rgba(170, 120, 230, .36); --slot: rgba(170, 120, 230, .18);
+      --hl: rgba(170, 120, 230, .36); --slot: rgba(170, 120, 230, .18); --accent: rgb(175, 135, 230);
       color-scheme: dark;
     }
   }
@@ -38,7 +39,7 @@
     --bg: #191919; --text: rgba(255, 255, 255, 0.86); --muted: rgba(255, 255, 255, 0.45); --faint: rgba(255, 255, 255, 0.24);
     --line: rgba(255, 255, 255, 0.08); --rule: rgba(255, 255, 255, 0.55); --underline: rgba(255, 255, 255, 0.28);
     --hover: rgba(255, 255, 255, 0.05); --dot: rgba(255, 255, 255, 0.22); --qm: rgba(255, 255, 255, .58);
-    --hl: rgba(170, 120, 230, .36); --slot: rgba(170, 120, 230, .18);
+    --hl: rgba(170, 120, 230, .36); --slot: rgba(170, 120, 230, .18); --accent: rgb(175, 135, 230);
     color-scheme: dark;
   }
 
@@ -54,14 +55,16 @@
   }
   .serif { font-family: "Noto Serif KR", serif; }
   main {
-    min-height: 100%;
+    min-height: calc(100% - 20px);
     display: grid;
     grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
-    gap: 0 36px;
-    padding: 10px 4px 10px;
+    gap: 0 40px;
+    margin: 10px 4px;
+    padding-top: 7px;
+    border-top: 1px solid var(--rule); /* 두 칸을 잇는 가로줄 하나 */
   }
   /* 칸마다 굵은 가로줄 + 작은 회색 제목 (책 속 문장 위젯과 같은 틀) */
-  section { min-width: 0; display: flex; flex-direction: column; border-top: 1px solid var(--rule); padding-top: 7px; }
+  section { min-width: 0; display: flex; flex-direction: column; }
 
   /* 머리 줄: 조작 버튼은 제목 바로 옆(왼쪽)에 — 노션 embed 오른쪽 위는 노션 도구 막대가 덮음 */
   .head {
@@ -91,15 +94,24 @@
   .body {
     flex: 1;
     display: flex; flex-direction: column; justify-content: flex-start;
-    padding: 26px 0 14px; /* 두 칸 모두 위에서 시작 — 첫 줄 높이가 맞도록 */
+    padding: 20px 0 2px; /* 두 칸 모두 위에서 시작 — 첫 줄 높이가 맞도록 */
     transition: opacity .35s ease;
   }
   .body.fading { opacity: 0; }
 
-  /* 초점 */
-  .focus-text { font-size: 16px; line-height: 1.9; padding-top: 1px; font-weight: 500; word-break: keep-all; overflow-wrap: anywhere; }
-  .focus-text.none { color: var(--muted); font-weight: 400; }
-  .sub { margin-top: 12px; font-size: 12px; color: var(--muted); }
+  /* 초점 — 문장과 같은 명조, 조금 더 크게 (이번 주의 제목) */
+  .focus-text { font-size: 18px; line-height: 1.75; font-weight: 500; word-break: keep-all; overflow-wrap: anywhere; }
+  .focus-text.none { color: var(--muted); font-weight: 400; font-size: 15px; }
+  .sub { margin-top: 10px; font-size: 12px; color: var(--muted); }
+
+  /* 한 주 띠: 지난 날은 회색, 오늘은 보라(문장 형광펜과 같은 색), 남은 날은 옅게 */
+  .week { margin-top: 22px; max-width: 260px; }
+  .week ol { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .week li { font-size: 10.5px; color: var(--faint); text-align: center; }
+  .week li::before { content: ""; display: block; height: 3px; border-radius: 2px; background: var(--line); margin-bottom: 5px; }
+  .week li.past::before { background: var(--dot); }
+  .week li.today { color: var(--text); font-weight: 600; }
+  .week li.today::before { background: var(--accent); }
   a.quiet { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; border-radius: 4px; padding: 2px 6px 2px 0; }
   a.quiet::after { content: "↗"; font-size: 11px; opacity: .7; transition: transform .2s ease; }
   a.quiet:hover { color: var(--text); }
@@ -133,7 +145,7 @@
   .empty { color: var(--muted); font-size: 13px; }
 
   @media (max-width: 560px) {
-    main { grid-template-columns: 1fr; gap: 18px 0; }
+    main { grid-template-columns: 1fr; gap: 22px 0; }
   }
   @media (prefers-reduced-motion: reduce) { .body, .mk, .dots button::before { transition: none; } }
 </style>
@@ -213,7 +225,7 @@
     const lab = document.getElementById("focus-label");
     lab.replaceChildren("이번 주 초점");
     if (f.range) lab.append(" ", el("span", "range", f.range));
-    const t = el("p", "focus-text" + (f.text ? "" : " none"), f.text || "없음");
+    const t = el("p", "focus-text" + (f.text ? " serif" : " none"), f.text || "이번 주 초점이 아직 없어요");
     const parts = [t];
     if (f.report) {
       const sub = el("p", "sub");
@@ -222,6 +234,15 @@
       sub.appendChild(a);
       parts.push(sub);
     }
+    const week = el("div", "week");
+    const ol = el("ol");
+    const today = (new Date().getDay() + 6) % 7; // 월=0
+    "월화수목금토일".split("").forEach((d, i) => {
+      const li = el("li", i < today ? "past" : i === today ? "today" : "", d);
+      ol.appendChild(li);
+    });
+    week.appendChild(ol);
+    parts.push(week);
     focusEl.replaceChildren(...parts);
   }
 
@@ -238,8 +259,10 @@
   function drawSentence() {
     const s = data.sentences[index];
     const lab = document.getElementById("sentence-label");
-    lab.replaceChildren("오늘의 문장");
-    if (index !== 0) lab.append(" ", el("span", "range", s.label));
+    lab.replaceChildren(index === 0 ? "오늘의 문장" : "지난 문장");
+    const now = new Date();
+    const when = index === 0 ? (now.getMonth() + 1) + "/" + now.getDate() + " " + "일월화수목금토"[now.getDay()] : s.label;
+    lab.append(" ", el("span", "range", when));
     const p = el("p", "sentence");
     p.appendChild(el("span", "qm", "❝"));
     const a = el("a", "serif");
