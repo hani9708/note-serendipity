@@ -252,7 +252,7 @@ function tell(msg) { if (bc && W) bc.postMessage({ w: W.id, ...msg }); }
 
 const col = id => PAL[Math.max(0, W.people.indexOf(id)) % PAL.length];
 const name = id => (P[id] || {}).name || '?';
-const ini = id => { const n = name(id); return n.length >= 3 ? n.slice(-2) : n; };
+const ini = id => { const n = name(id); if (n.includes(' ')) { const w = n.split(' '); const t = w[0].length === 1 ? w[w.length-1] : w[0]; return t.length > 3 ? t.slice(0, 3) : t; } return n.length >= 3 ? n.slice(-2) : n; };
 const dayOf = s => parseInt(s.d) || 0;
 const star = t => String(t).startsWith('⭐');
 const unstar = t => String(t).replace(/^⭐\s*/, '');
