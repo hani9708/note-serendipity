@@ -117,8 +117,9 @@
   .plist button.on { background: var(--sel); }
   .plist .nm { font-size: 14px; white-space: nowrap; } .plist button.on .nm { font-weight: 600; }
   .plist .st { font-size: 11.5px; color: var(--muted); margin-left: auto; white-space: nowrap; }
-  .av { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 10.5px; font-weight: 600; color: var(--node-ink); flex: none; }
+  .av { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; white-space: nowrap; letter-spacing: -0.04em; font-size: 10px; font-weight: 600; color: var(--node-ink); flex: none; }
   .av.big { width: 50px; height: 50px; font-size: 16px; }
+  .av.ph { background-size: cover !important; background-position: center !important; color: transparent; }
   .av.mine { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.2px var(--rule); }
   .pc .hd { display: flex; align-items: center; gap: 14px; }
   .pc .hd h3 { font-size: 23px; font-weight: 600; line-height: 1.25; }
@@ -179,6 +180,20 @@
   .wcmd b { font-weight: 600; font-size: 13px; } .wcmd span { display: block; font-size: 12px; color: var(--muted); line-height: 1.45; margin-top: 2px; }
   .wnote { font-size: 12px; color: var(--faint); margin-top: 4px; }
   body.embed[data-view="workshop"] [data-pane~="workshop"] { display: block !important; }
+
+  /* 작품 카드 — ?view=intro : 크랙·블룸 작품 소개처럼 맨 위 한 장 */
+  .icard { padding: 4px 2px 22px; }
+  .icard .ttl { font-size: 26px; font-weight: 600; letter-spacing: -.01em; line-height: 1.3; }
+  .icard .tg { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 16px; }
+  .icard .tg span { font-size: 12px; color: var(--muted); padding: 1px 9px; border: 1px solid var(--line); border-radius: 999px; }
+  .icard .ione { font-size: 17px; line-height: 1.6; font-weight: 600; margin-bottom: 10px; }
+  .icard .intro { font-size: 15px; line-height: 1.9; color: var(--text); opacity: .86; max-width: 760px; }
+  .icard .cast { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 18px; align-items: flex-end; }
+  .icard .cast div { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); }
+  .icard .cast .lead { color: var(--text); font-weight: 600; }
+  .av.mid { width: 36px; height: 36px; font-size: 12px; }
+  .icard .imeta { font-size: 12px; color: var(--faint); margin-top: 14px; }
+  body.embed[data-view="intro"] [data-pane~="intro"], body.embed[data-view="intro"] #story { display: block !important; }
 </style>
 </head>
 <body data-tab="story">
@@ -187,6 +202,7 @@
   <nav class="works" id="works"></nav>
   <div class="titlebar"><h1 class="serif" id="wtitle"></h1><div class="meta" id="wmeta"></div><div class="one serif" id="wone"></div></div>
 
+  <section data-pane="intro"><div class="icard" id="icard"></div></section>
   <section data-pane="story" id="story"></section>
 
   <section data-pane="rel">
@@ -275,6 +291,8 @@ function tell(msg) { if (bc && W) bc.postMessage({ w: W.id, ...msg }); }
 const col = id => PAL[Math.max(0, W.people.indexOf(id)) % PAL.length];
 const name = id => (P[id] || {}).name || '?';
 const ini = id => { const n = name(id); if (n.includes(' ')) { const w = n.split(' '); const t = w[0].length === 1 ? w[w.length-1] : w[0]; return t.length > 3 ? t.slice(0, 3) : t; } return n.length >= 3 ? n.slice(-2) : n; };
+const avatar = (id, extra = '') => { const p = P[id] || {}; const im = p.img ? ` ph" style="background:${col(id)} url('${p.img}')` : `" style="background:${col(id)}`;
+  return `<span class="av${extra}${p.mine ? ' mine' : ''}${im}">${esc(ini(id).slice(0, 2))}</span>`; };
 const dayOf = s => parseInt(s.d) || 0;
 const star = t => String(t).startsWith('⭐');
 const unstar = t => String(t).replace(/^⭐\s*/, '');
@@ -385,7 +403,7 @@ function drawScenes() {
 
 /* 인물 — 이름 목록 + 카드 (JIPIL 「지금까지 알게 된 것」, ⭐ 먼저 5줄) */
 function drawPeople() {
-  $('#plist').innerHTML = W.people.map(id => `<button class="${id === sel ? 'on' : ''}" data-p="${id}"><span class="av${P[id].mine ? ' mine' : ''}" style="background:${col(id)}">${esc(ini(id))}</span><span class="nm">${esc(name(id))}</span><span class="st">${esc(P[id].seat || '')}</span></button>`).join('');
+  $('#plist').innerHTML = W.people.map(id => `<button class="${id === sel ? 'on' : ''}" data-p="${id}">${avatar(id)}<span class="nm">${esc(name(id))}</span><span class="st">${esc(P[id].seat || '')}</span></button>`).join('');
   $('#plist').querySelectorAll('[data-p]').forEach(b => b.onclick = () => pick(b.dataset.p));
   const p = P[sel]; if (!p) return;
   const seen = (p.seen || []).map(x => Array.isArray(x) ? x : [x, '']);
@@ -395,7 +413,7 @@ function drawPeople() {
   const rels = [...stateAt(cur).values()].filter(r => r.a === sel);
   const block = (lab, inner, cls = '', r = '') => `<div class="${cls}"><div class="sec"><div class="lab">${lab}${r ? `<span class="h">${r}</span>` : ''}</div>${inner}</div></div>`;
   const list = xs => `<div class="facts">${xs.map(x => fact([x, ''])).join('')}</div>`;
-  $('#pc').innerHTML = `<div class="hd"><span class="av big${p.mine ? ' mine' : ''}" style="background:${col(sel)}">${esc(ini(sel))}</span>
+  $('#pc').innerHTML = `<div class="hd">${avatar(sel, ' big')}
       <div><h3 class="serif">${esc(p.name)}</h3><div class="m">${esc(p.seat || '')}${p.maker ? ` · ${esc(p.maker === '나' ? '내가 만듦' : p.maker)}` : ''}${p.alias ? ` · 부르는 말 ${esc(p.alias)}` : ''}</div></div></div>
     ${p.one ? `<div class="one serif">${esc(p.one)}</div>` : ''}
     <div class="pgrid">
@@ -421,7 +439,7 @@ function wsPrompt(cmd) {
 }
 function drawWorkshop() {
   const box = $('#wcmds'); if (!box || !W) return;
-  $('#wpick').innerHTML = W.people.map(id => `<button class="${id === sel ? 'on' : ''}" data-p="${id}"><span class="av${P[id].mine ? ' mine' : ''}" style="background:${col(id)}">${esc(ini(id))}</span><span class="nm">${esc(name(id))}</span></button>`).join('');
+  $('#wpick').innerHTML = W.people.map(id => `<button class="${id === sel ? 'on' : ''}" data-p="${id}">${avatar(id)}<span class="nm">${esc(name(id))}</span></button>`).join('');
   $('#wpick').querySelectorAll('[data-p]').forEach(b => b.onclick = () => pick(b.dataset.p));
   box.innerHTML = WS.map(([g, cs]) => `<div class="wgrp"><div class="mini">${g}</div><div class="wcmd">${cs.map(([c, d]) =>
     `<a href="#" data-c="${c}" data-d="${esc(d)}"><b>/${c}</b><span>${d}</span></a>`).join('')}</div></div>`).join('');
@@ -431,6 +449,19 @@ function drawWorkshop() {
     catch (er) { sp.textContent = wsPrompt(a.dataset.c).split('\n')[0]; }
     setTimeout(() => sp.textContent = a.dataset.d, 1800);
   }));
+}
+
+function drawIntro() {
+  const box = $('#icard'); if (!box || !W) return;
+  const rank = id => P[id].mine ? 0 : P[id].seat === '상대' ? 1 : 2;
+  const cast = W.people.slice().sort((a, b) => rank(a) - rank(b));
+  const last = W.scenes[W.scenes.length - 1];
+  box.innerHTML = `<div class="ttl serif">${esc(W.name)}</div>
+    ${(W.tags || []).length ? `<div class="tg">${W.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : '<div style="height:12px"></div>'}
+    ${W.one ? `<div class="ione serif">${esc(W.one)}</div>` : ''}
+    ${W.intro ? `<div class="intro serif">${esc(W.intro).replace(/\n/g, '<br>')}</div>` : ''}
+    <div class="cast">${cast.map(id => `<div class="${rank(id) < 2 ? 'lead' : ''}">${avatar(id, rank(id) < 2 ? ' big' : ' mid')}<span>${esc(name(id).split(' · ')[0])}</span></div>`).join('')}</div>
+    <div class="imeta">${esc([W.kind, W.status, `장면 ${W.scenes.length}개`, last ? `${last.d}까지` : ''].filter(Boolean).join(' · '))}</div>`;
 }
 
 function go(i, quiet) {
@@ -457,6 +488,7 @@ function showWork(wi) {
   $('#p1').textContent = ps.profile || blank; $('#p2').textContent = ps.note || blank;
   $('#plen').textContent = ps.profile ? `${ps.profile.length}자` : ''; $('#ulen').textContent = ps.note ? `${ps.note.length} / 2,000자` : '';
   $('#foot').textContent = (W.changes[0] ? `바뀐 것 · ${W.changes[0]} · ` : '') + '매시간 갱신';
+  drawIntro();
   go(W.scenes.length - 1, true);
 }
 
