@@ -269,7 +269,7 @@
 .pile .sp .tt { position: absolute; inset: 0 4px 0 9px; display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden;
   font-family: "Noto Serif KR", serif; font-weight: 600; font-size: calc(var(--sh) * .72); line-height: 1; color: var(--ink, #fff); letter-spacing: .02em; }
 .pile .sp:hover { transform: translateX(6px) !important; }
-.pile .stand { width: 28px; margin-bottom: 1px; transform: rotate(-4deg); }
+.pile .stand { width: 28px; margin-bottom: 1px; }
 .floor { height: 3px; border-radius: 2px; background: linear-gradient(var(--faint), var(--line)); box-shadow: 0 2px 4px rgba(0,0,0,.08); margin-top: 1px; }
 .ylab2 { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 14px; padding: 0 6px; margin-top: 7px; text-align: center; }
 .ylab2 span { justify-self: center; font-size: 11.5px; font-weight: 600; padding: 1px 8px 2px; background: var(--bg); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 4px 4px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
@@ -438,7 +438,7 @@ function yearsSec(m) {
   const piles = m.years.map(y => {
     const ws = y.ids.map(id => [id, W(id)]).filter(x => x[1]);
     const best = ws.filter(x => x[1].sc != null && x[1].p).sort((a, b) => b[1].sc - a[1].sc)[0];
-    const sp = ws.map(([id, w]) => { const wd = 76 + rnd() * 20, off = (rnd() - .5) * 12, rot = (rnd() - .5) * 1.6;
+    const sp = ws.map(([id, w]) => { const wd = 76 + rnd() * 20, off = (rnd() - .5) * 4, rot = 0;   // 12-19 국자: 쓸데없이 삐뚤빼뚤 → 기울기 없앰
       const a = SPINES[id] || {}, k = a.k || ({ '시리즈': 'series', '예능': 'show' }[w.k] || 'movie');
       const h = (SPINE_T[k] || 22) * .38;   // 감상 현황 책등 두께 × 0.4 (시리즈는 두껍게)
       const band = `<i class="band"${k === 'game' && PLAT[a.pf] ? ` style="background:${PLAT[a.pf]}"` : ''}></i>`;
