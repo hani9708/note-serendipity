@@ -1,7 +1,7 @@
 (() => {
 const KC = { '영화': '#337ea9', '시리즈': '#d9730d', '예능': '#9065b0', '애니메이션': '#337ea9' };
 const css = `
-.hero.fan2 { display: grid; grid-template-columns: 250px 1fr; gap: 26px; align-items: center; }
+.hero.fan2 { display: grid; grid-template-columns: 270px 1fr; gap: 26px; align-items: center; }
 .hand { position: relative; height: 150px; }
 .hand .pt { position: absolute; bottom: 0; width: 74px; border-radius: 3px; transform-origin: 50% 120%;
   box-shadow: 0 0 0 1px rgba(0,0,0,.06), 0 3px 8px rgba(0,0,0,.18); transition: transform .25s cubic-bezier(.2,.8,.2,1); }
@@ -20,10 +20,10 @@ const css = `
 .ylab2 small { display: block; font-weight: 400; font-size: 10.5px; color: var(--muted); }
 .leg2 { display: flex; gap: 12px; font-size: 11.5px; color: var(--muted); margin-top: 12px; }
 .leg2 i { display: inline-block; width: 4px; height: 10px; border-radius: 1px; margin-right: 5px; vertical-align: -1px; }
-.ax2 { display: grid; gap: 14px; }
+.ax2 { display: grid; gap: 6px; }
 .ax2 .row { display: grid; grid-template-columns: 34px 1fr 64px; gap: 8px; align-items: end; }
 .ax2 .nm { font-size: 13px; padding-bottom: 3px; }
-.ax2 .bins { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; height: 64px; align-items: end; border-bottom: 1px solid var(--line); }
+.ax2 .bins { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; height: 84px; align-items: end; border-bottom: 1px solid var(--line); }
 .ax2 .bin { position: relative; height: 100%; }
 .ax2 .bin .pt { position: absolute; left: 50%; width: 22px; margin-left: -11px; border-radius: 1.5px; box-shadow: 0 0 0 1px rgba(0,0,0,.08), 0 1px 3px rgba(0,0,0,.2); }
 .ax2 .bin b { position: absolute; left: 0; right: 0; text-align: center; font-size: 10px; font-weight: 600; color: var(--muted); }
@@ -31,7 +31,7 @@ const css = `
 .ax2 .mt b { display: block; font-family: "Noto Serif KR", serif; font-size: 17px; color: var(--text); }
 .ax2 .sc5 { display: grid; grid-template-columns: 34px 1fr 64px; gap: 8px; font-size: 10px; color: var(--faint); }
 .ax2 .sc5 div { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; text-align: center; }
-.gmap { position: relative; height: 230px; margin: 4px 0 0; }
+.gmap { position: relative; height: 260px; margin: 4px 0 0; }
 .gmap .base { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--faint); }
 .gmap .base span { position: absolute; left: 0; top: 2px; font-size: 10px; color: var(--faint); }
 .gb { position: absolute; transform: translate(-50%, -50%); text-align: center; }
@@ -39,7 +39,7 @@ const css = `
 .gb:hover .disc { transform: scale(1.12) rotate(-4deg); }
 .gb .tg { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 6px) rotate(var(--tr, -2deg)); white-space: nowrap; font-size: 11px; font-weight: 600;
   padding: 1px 7px 2px; border-radius: 3px; background: var(--tagbg); color: var(--tagc); box-shadow: 0 1px 2px rgba(0,0,0,.1); }
-.gb.dim { opacity: .55; } .gb.dim .tg { display: none; }
+.gb.dim { opacity: .7; z-index: 0 !important; } .gb.dim .tg { display: none; }
 .gmap .ax { position: absolute; right: 0; bottom: -2px; font-size: 10px; color: var(--faint); }
 .memo-row { display: flex; gap: 16px; padding-top: 4px; }
 .memo-it { position: relative; width: 70px; flex: none; }
@@ -59,7 +59,7 @@ window.heroMedia = function (m) {
   const h = oldHero(m); if (!h) return h;
   const best = Object.entries(DATA.works).filter(([, w]) => w.p && w.sc != null).sort((a, b) => b[1].sc - a[1].sc).slice(0, 5);
   const n = best.length;
-  return h.replace('<div class="hero">', `<div class="hero fan2"><div class="hand">${best.map(([id], i) => { const r = (i - (n - 1) / 2) * 9, x = 14 + i * 36; const w = W(id);
+  return h.replace('<div class="hero">', `<div class="hero fan2"><div class="hand">${best.map(([id], i) => { const r = (i - (n - 1) / 2) * 9, x = 34 + i * 34; const w = W(id);
     return `<a class="pt" href="${w.u}" target="_blank" data-id="${id}" style="background-image:url('${w.p}');left:${x}px;transform:rotate(${r}deg);--r2:${(r * 1.6).toFixed(1)}deg;z-index:${i}"></a>`; }).join('')}</div><div>`).replace(/<\/div>$/, '</div></div>');
 };
 
@@ -85,10 +85,10 @@ window.axesSec = function (m) {
   if (!m.axes.length) return '';
   const rows = m.axes.map(a => {
     const bins = a.ids.map((ids, i) => {
-      const shown = ids.slice(0, 14), n = ids.length;
+      const shown = ids.slice(0, 12), n = ids.length;
       const cards = shown.map((id, j) => { const w = W(id); if (!w) return ''; const r = (rnd() - .5) * 14;
-        return `<a class="pt" href="${w.u}" target="_blank" data-id="${id}" style="bottom:${j * 2.6}px;transform:rotate(${r.toFixed(1)}deg);background-image:url('${w.p}');z-index:${j}"></a>`; }).join('');
-      return `<div class="bin">${cards}${n ? `<b style="bottom:${(shown.length - 1) * 2.6 + 36}px">${n}</b>` : ''}</div>`;
+        return `<a class="pt" href="${w.u}" target="_blank" data-id="${id}" style="bottom:${j * 2.2}px;transform:rotate(${r.toFixed(1)}deg);background-image:url('${w.p}');z-index:${j}"></a>`; }).join('');
+      return `<div class="bin">${cards}${n ? `<b style="bottom:${(shown.length - 1) * 2.2 + 36}px">${n}</b>` : ''}</div>`;
     }).join('');
     const tag = a.sd >= 0.75 ? '넓게 퍼짐' : a.three >= 0.6 ? `3점 ${pct(a.three)}` : '';
     return `<div class="row"><span class="nm">${a.k}</span><div class="bins">${bins}</div><div class="mt"><b>${f2(a.avg)}</b>${tag}</div></div>`;
@@ -103,16 +103,16 @@ window.genreSec = function (m) {
   const gs = m.genres.filter(g => g.avg != null); if (gs.length < 4) return '';
   const note = m.genreNote || {}, low = new Set(note.often_low || []), hot = new Set([...(note.often_low || []), ...(note.rare_high || []), ...(note.often_high || [])]);
   const xmax = Math.max(...gs.map(g => g.n)) * 1.08, ys = gs.map(g => g.avg);
-  const ymin = Math.min(...ys) - .12, ymax = Math.max(...ys) + .12, H = 230;
+  const ymin = Math.min(...ys) - .12, ymax = Math.max(...ys) + .12, H = 260;
   const X = n => 6 + 86 * n / xmax, Y = v => 14 + (H - 46) * (1 - (v - ymin) / (ymax - ymin));
   const badges = gs.map((g, i) => {
     const best = g.ids.map(id => [id, W(id)]).filter(x => x[1] && x[1].p).sort((a, b) => (b[1].sc ?? 0) - (a[1].sc ?? 0))[0];
-    const d = 16 + Math.sqrt(g.rn) * 6, on = hot.has(g.k), isLow = low.has(g.k);
+    const on = hot.has(g.k), d = on ? 22 + Math.sqrt(g.rn) * 5 : 6 + Math.sqrt(g.rn) * 2, isLow = low.has(g.k);
     const ring = isLow ? 'rgba(222,128,72,.9)' : on ? 'rgba(72,108,158,.8)' : 'var(--line)';
     const tagbg = isLow ? 'rgba(247,150,92,.28)' : 'rgba(158,192,118,.42)';
     const k = popKey(() => `<div class="h">${g.k}</div><div class="m">${g.n}편 · 평균 ${f2(g.avg)} (별점 ${g.rn}편)</div>${popPosters(g.ids)}`);
     return `<div class="gb ${on ? '' : 'dim'}" data-pop="${k}" style="left:${X(g.n).toFixed(1)}%;top:${Y(g.avg).toFixed(1)}px;--ring:${ring};--tagbg:${tagbg};--tagc:var(--text);--tr:${(i % 2 ? 2 : -2.5)}deg;z-index:${on ? 2 : 1}">
-      <span class="disc" style="width:${d.toFixed(0)}px;height:${d.toFixed(0)}px;background-image:url('${best ? best[1].p : ''}')"></span><span class="tg">${g.k}</span></div>`;
+      <span class="disc" style="width:${d.toFixed(0)}px;height:${d.toFixed(0)}px;background-image:url('${on && best ? best[1].p : ''}')${on ? '' : ';background-color:var(--faint);box-shadow:none'}"></span><span class="tg">${g.k}</span></div>`;
   }).join('');
   const head = note.often_low?.length ? `자주 보는 <span class="mk red">${join(note.often_low)}</span>엔 점수가 짜요.` : '자주 보는 장르와 좋아하는 장르가 비슷해요.';
   return sec('자주 보는 장르 · 좋아하는 장르', '위로 갈수록 점수 높음 · 배지 = 그 장르 최애', head,
