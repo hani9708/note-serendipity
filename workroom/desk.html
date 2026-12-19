@@ -11,18 +11,18 @@
      말투는 작업실 위젯과 같음: 흰 바탕 · 위 진한 가는 줄 · 작은 회색 이름표 · 명조 본문 */
   :root {
     --bg: #ffffff; --text: rgb(40, 38, 36); --soft: rgba(40, 38, 36, .78); --muted: rgba(55, 53, 47, 0.52); --faint: rgba(55, 53, 47, 0.3);
-    --line: rgba(55, 53, 47, 0.1); --rule: rgba(55, 53, 47, 0.75); --hover: rgba(55, 53, 47, 0.045); --sel: rgba(55, 53, 47, 0.07);
+    --line: rgba(55, 53, 47, 0.1); --rule: rgba(55, 53, 47, 0.75); --hover: rgba(55, 53, 47, 0.045); --sel: rgba(55, 53, 47, 0.07); --hl: rgba(231, 209, 140, .45);
     --node-ink: rgba(40, 38, 36, .85); --ok: #6b8f4e; --warn: #b4533c; color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --bg: #191919; --text: rgba(255,255,255,.86); --soft: rgba(255,255,255,.72); --muted: rgba(255,255,255,.47); --faint: rgba(255,255,255,.24);
-      --line: rgba(255,255,255,.09); --rule: rgba(255,255,255,.55); --hover: rgba(255,255,255,.05); --sel: rgba(255,255,255,.08); color-scheme: dark;
+      --line: rgba(255,255,255,.09); --rule: rgba(255,255,255,.55); --hover: rgba(255,255,255,.05); --sel: rgba(255,255,255,.08); --hl: rgba(231, 209, 140, .3); color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
     --bg: #191919; --text: rgba(255,255,255,.86); --soft: rgba(255,255,255,.72); --muted: rgba(255,255,255,.47); --faint: rgba(255,255,255,.24);
-    --line: rgba(255,255,255,.09); --rule: rgba(255,255,255,.55); --hover: rgba(255,255,255,.05); --sel: rgba(255,255,255,.08); color-scheme: dark;
+    --line: rgba(255,255,255,.09); --rule: rgba(255,255,255,.55); --hover: rgba(255,255,255,.05); --sel: rgba(255,255,255,.08); --hl: rgba(231, 209, 140, .3); color-scheme: dark;
   }
   * { box-sizing: border-box; margin: 0; }
   body { background: var(--bg); color: var(--text);
@@ -75,6 +75,16 @@
   .bar { height: 3px; background: var(--line); margin-top: 5px; border-radius: 2px; overflow: hidden; }
   .bar i { display: block; height: 3px; background: var(--text); transition: width .4s; }
 
+  /* 표지 — 작품 DB 「표지」에 그림을 넣으면 책 한 권처럼 */
+  .hero.has-cover { grid-template-columns: 150px minmax(0, 1fr) 340px; gap: 34px; }
+  .cover { width: 150px; aspect-ratio: 3 / 4.3; border-radius: 3px 6px 6px 3px; overflow: hidden; position: relative; background: var(--cv, #2b2723);
+    box-shadow: 0 8px 22px rgba(0,0,0,.35), inset 3px 0 0 rgba(255,255,255,.08); transition: transform .2s; display: block; }
+  .cover:hover { transform: translateY(-4px); }
+  .cover img { position: absolute; inset: 0 0 30% 0; width: 100%; height: 70%; object-fit: cover; object-position: center 25%; }
+  .cover .ttl { position: absolute; left: 0; right: 0; bottom: 0; height: 30%; color: #fff; padding: 8px 10px; font-family: "Noto Serif KR", serif; font-size: 13.5px; line-height: 1.35; font-weight: 600; word-break: keep-all; }
+  .cover .ttl small { display: block; font-size: 10px; font-weight: 400; opacity: .7; margin-top: 3px; }
+  @media (max-width: 1100px) { .hero.has-cover { grid-template-columns: 130px minmax(0, 1fr); } .hero.has-cover > :last-child { grid-column: 1 / -1; } .hero.has-cover .cover { width: 130px; } }
+
   /* 얼굴 */
   .av { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; white-space: nowrap; letter-spacing: -0.04em;
     font-size: 10px; font-weight: 600; color: var(--node-ink); flex: none; }
@@ -109,25 +119,35 @@
   .cmd .done { color: var(--ok); border-color: var(--ok); }
   .cmd .gap { flex: 1; }
 
-  .beats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 18px; }
-  .col { min-height: 90px; border-radius: 6px; padding: 2px; transition: background .12s; }
+  .beats { display: flex; flex-direction: column; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
+  .col { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 10px; padding: 10px 2px 4px; border-top: 1px solid var(--line); border-radius: 4px; transition: background .12s; }
   .col.over { background: var(--sel); }
-  .bh { font-size: 12px; color: var(--muted); margin: 0 2px 6px; display: flex; justify-content: space-between; }
-  .bh .now { color: var(--text); font-weight: 600; }
-  .card { border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; font-size: 12.5px; line-height: 1.55; margin-bottom: 6px; background: var(--bg);
+  .bh { font-size: 12px; color: var(--muted); padding-top: 6px; display: flex; flex-direction: column; gap: 1px; font-family: "Noto Serif KR", "Apple Myungjo", serif; }
+  .bh .n { font-size: 16px; color: var(--text); line-height: 1.3; }
+  .bh .now { color: var(--text); font-weight: 600; font-size: 11.5px; align-self: flex-start; padding: 0 2px; margin-left: -2px; background: linear-gradient(transparent 58%, var(--hl) 58%); }
+  .lane { min-width: 0; }
+  .card { border: 0; border-bottom: 1px dotted var(--line); border-radius: 0; padding: 8px 2px; font-size: 14px; line-height: 1.7; margin: 0; background: transparent;
     word-break: keep-all; cursor: grab; position: relative; }
-  .card:hover { border-color: var(--faint); }
-  .card.past { border-left: 3px solid var(--text); }
+  .card:hover { background: var(--hover); }
+  .card.past { color: var(--soft); }
+  .card .who { float: left; display: flex; gap: 2px; margin: 3px 8px 0 0; }
+  .card .who .av { width: 19px; height: 19px; font-size: 7.5px; }
   .card.drag { opacity: .4; }
   .card [contenteditable] { display: block; margin: 0; padding: 0; cursor: text; }
   .card [contenteditable]:hover, .card [contenteditable]:focus { background: none; box-shadow: none; }
-  .card:focus-within { border-color: var(--faint); box-shadow: 0 0 0 3px var(--sel); cursor: auto; }
-  .card .mv { display: none; position: absolute; right: 3px; bottom: 2px; gap: 1px; }
+  .card:focus-within { border-radius: 6px; box-shadow: inset 0 0 0 1px var(--line), 0 0 0 3px var(--sel); cursor: auto; }
+  .card .mv { display: none; position: absolute; right: 4px; top: 4px; gap: 1px; background: var(--bg); }
   .card:focus-within .mv { display: flex; }
   .card .mv button { font-size: 11px; color: var(--muted); padding: 0 4px; line-height: 1.4; }
   .card .mv button:hover { background: var(--hover); color: var(--text); }
-  .ghost { display: block; width: 100%; border: 1px dashed var(--line); border-radius: 6px; padding: 5px; font-size: 12px; color: var(--faint); text-align: center; }
-  .ghost:hover { border-color: var(--faint); color: var(--muted); }
+  .ghost { display: block; width: 100%; border: 1px dashed transparent; border-radius: 6px; padding: 3px 10px 5px; font-size: 12px; color: var(--faint); text-align: left; }
+  .ghost:hover { border-color: var(--line); color: var(--muted); }
+  .ms { margin: 0 0 18px; }
+  .ms a { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto 64px; gap: 8px; align-items: baseline; padding: 5px 2px; border-bottom: 1px solid var(--line); font-size: 13.5px; line-height: 1.6; }
+  .ms a:hover { background: var(--hover); }
+  .ms .no { color: var(--muted); font-size: 12px; } .ms .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ms .s { font-size: 11.5px; color: var(--muted); } .ms .n { font-size: 12px; color: var(--muted); text-align: right; }
+  .card .mv [data-ms] { font-size: 11px; }
 
   .mini { font-size: 12px; color: var(--muted); margin: 0 0 4px; display: flex; gap: 6px; }
   .mini span { color: var(--faint); }
@@ -190,11 +210,23 @@
   .over500 { color: var(--warn) !important; border-color: var(--warn) !important; }
   @media (max-width: 900px) { .two { grid-template-columns: minmax(0, 1fr); gap: 30px; } }
   @media (max-width: 760px) { .hero { grid-template-columns: minmax(0, 1fr); gap: 22px; } }
+  @media (max-width: 760px) {
+    .hero.has-cover { grid-template-columns: 104px minmax(0, 1fr); column-gap: 16px; row-gap: 0; }
+    .hero.has-cover > div:nth-child(2) { display: contents; }
+    .hero.has-cover .cover { width: 104px; grid-row: 1 / 3; align-self: start; }
+    .hero.has-cover .tg { grid-column: 2; }
+    .hero.has-cover .cover .ttl { font-size: 11.5px; padding: 7px 8px; }
+    .hero.has-cover .one { grid-column: 2; align-self: start; }
+    .hero.has-cover .intro { grid-column: 1 / -1; margin-top: 16px; }
+    .hero.has-cover > :last-child { grid-column: 1 / -1; margin-top: 22px; }
+  }
   @media (max-width: 520px) {
     main { padding: 4px 4px 20px; }
-    .beats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .col { grid-template-columns: 44px minmax(0, 1fr); gap: 6px; }
     .one { font-size: 19px; }
-    .sx th:not(.t) { width: 54px !important; }
+    .sx th:not(.t) { width: 50px !important; }
+    .st { min-width: 0; padding: 0 4px; font-size: 10.5px; letter-spacing: -.02em; }
+    .sx td { font-size: 12.5px; }
   }
 </style>
 </head>
@@ -247,6 +279,7 @@ const dash = id => id.replace(/-/g, '').replace(/^(.{8})(.{4})(.{4})(.{4})(.{12}
 const plain = id => String(id || '').replace(/-/g, '');
 const DRAWER = QS.has('drawer');            // 캐릭터 서랍 — 작품 없는 내 인물 + 끌림 노트
 const MUSE_DB = '43bc8494352681f58c65c0e6605fde9d';
+const MANU_DB = '43bc8494352681ed9ff6fabe88b98e8e';   // 원고 (한 행 = 한 회차)
 let MUSES = [];
 
 let DATA, W, P, sel = null, field = '성격';
@@ -269,6 +302,7 @@ function prop(props, n) {
   if (p.type === 'title' || p.type === 'rich_text') return rtText(v).trim();
   if (p.type === 'select') return (v || {}).name || '';
   if (p.type === 'relation') return (v || []).map(x => plain(x.id));
+  if (p.type === 'files') { const f = (v || [])[0]; return f ? ((f.file || {}).url || (f.external || {}).url || '') : ''; }
   return v;
 }
 const btext = b => rtText((b[b.type] || {}).rich_text);
@@ -338,7 +372,7 @@ function fromData() {
   W = DRAWER ? { id: 'drawer', name: '캐릭터 서랍', people: [], tags: [], plan: [], questions: [] } : (DATA.works.find(w => w.id === WANT) || DATA.works[0]);
   P = {};
   Object.entries(DATA.people || {}).forEach(([id, p]) => { P[id] = { ...p, card: parseCard(p.card || ''), loaded: false }; });
-  Object.assign(W, { beats: parseBeats(W.beats_txt ?? W.plan_txt ?? ''), qs: parseQs(W.qs_txt ?? ''), conflict: W.conflict || '', stake: W.stake || '', ending: W.ending || '', next: W.next || '', secrets: parseSecrets(W.secrets_txt || ''), pairs: parsePairs(W.pairs_txt || ''), xcols: [] });
+  Object.assign(W, { beats: parseBeats(W.beats_txt ?? W.plan_txt ?? ''), qs: parseQs(W.qs_txt ?? ''), conflict: W.conflict || '', stake: W.stake || '', ending: W.ending || '', next: W.next || '', secrets: parseSecrets(W.secrets_txt || ''), pairs: parsePairs(W.pairs_txt || ''), xcols: [], manu: W.manu || [] });
   if (W.beats_txt == null && (W.plan || []).length) W.beats = W.plan.map(t => ({ st: '위기', t }));
   if (W.qs_txt == null && (W.questions || []).length) W.qs = W.questions.map(t => ({ t, done: false }));
   sel = W.people.find(id => P[id] && P[id].mine) || W.people[0];
@@ -371,12 +405,27 @@ async function loadWork() {
   const pr = pg.properties;
   W.one = prop(pr, '한 줄'); W.intro = prop(pr, '작품 소개');
   W.tags = (prop(pr, '태그') || '').split('·').map(t => t.trim()).filter(Boolean);
+  if (pr['표지']) W.cover = prop(pr, '표지') || '';
   if (pr['갈등']) { W.conflict = prop(pr, '갈등'); W.stake = prop(pr, '걸린 것'); W.ending = prop(pr, '결말'); W.next = prop(pr, '다음 장면');
     W.beats = parseBeats(prop(pr, '전개')); W.qs = parseQs(prop(pr, '열린 질문')); }
   if (pr['비밀 장부']) W.secrets = parseSecrets(prop(pr, '비밀 장부'));
   if (pr['관계 설계']) W.pairs = parsePairs(prop(pr, '관계 설계'));
   const ppl = await relay('query', { db: PEOPLE_DB, body: { filter: { property: '작품', relation: { contains: dash(W.id) } }, page_size: 100 } });
   (ppl.results || []).forEach(mergePerson);
+  try {
+    const ms = await relay('query', { db: MANU_DB, body: { filter: { property: '작품', relation: { contains: dash(W.id) } }, sorts: [{ property: '회차', direction: 'ascending' }], page_size: 100 } });
+    W.manu = (ms.results || []).map(x => { const q = x.properties; return { id: plain(x.id), t: prop(q, '제목'), no: prop(q, '회차'), st: prop(q, '상태'), one: prop(q, '한 줄'), n: prop(q, '글자 수') || 0, url: x.url }; });
+  } catch (e) { console.warn(e); }
+}
+async function createManu(text) {
+  const no = Math.max(0, ...W.manu.map(m => m.no || 0)) + 1, t = text.length > 40 ? text.slice(0, 38) + '…' : text;
+  status(`${no}화 만드는 중…`, 'busy');
+  const pg = await relay('create', { db: MANU_DB, properties: { '제목': { title: toRt(t) }, '작품': { relation: [{ id: dash(W.id) }] }, '회차': { number: no },
+    '상태': { select: { name: '✏️ 초고' } }, '한 줄': { rich_text: toRt(text) } } });
+  W.manu.push({ id: plain(pg.id), t, no, st: '✏️ 초고', one: text, n: 0, url: pg.url });
+  status(`${no}화를 만들었어요 · 원고 DB`);
+  try { window.open(pg.url, '_blank'); } catch (e) {}
+  return pg;
 }
 const loading = {};
 function loadPerson(id) {
@@ -495,7 +544,8 @@ function drawMeter() {
 
 function drawHero() {
   const cast = W.people.slice().sort((a, b) => rank(a) - rank(b));
-  $('#hero').innerHTML = `<div>
+  $('#hero').classList.toggle('has-cover', !!W.cover);
+  $('#hero').innerHTML = `${W.cover ? `<a class="cover" href="${esc(W.url || '#')}" target="_blank" rel="noopener" title="표지 · 노션 작품 페이지 「표지」에서 바꿔요"><img src="${esc(W.cover)}" alt=""><span class="ttl">${esc(W.name)}<small>${esc(W.kind || '')}${(W.manu || []).length ? ` · ${W.manu.length}화` : ''}</small></span></a>` : ''}<div>
       <div class="tg" id="tags" title="눌러서 고치기">${W.tags.length ? W.tags.map(t => `<span>${esc(t)}</span>`).join('') : '<span class="ph">+ 장르 · 키워드</span>'}</div>
       ${ce('class="one serif" data-wk="one" data-prop="한 줄"', W.one, '이 이야기를 한 문장으로')}
       ${ce('class="intro serif" data-wk="intro" data-prop="작품 소개"', W.intro, '어떤 이야기인지 3~5문장. 캐릭터와 전개를 채우다 보면 쓸 말이 생겨요.')}
@@ -650,17 +700,31 @@ async function copy(btn, text) {
 }
 function pick(id) { if (!P[id]) return; sel = id; drawChar(); }
 
+/* 전개 카드에 나오는 인물 얼굴 (이름 또는 성 뺀 이름이 글에 있으면) */
+function whoIn(t) {
+  const ids = W.people.filter(id => { const n = (P[id] || {}).name || ''; return n && (t.includes(n) || (n.length === 3 && t.includes(n.slice(1)))); });
+  return ids.length ? `<span class="who">${ids.slice(0, 3).map(id => avatar(id)).join('')}</span>` : '';
+}
+
+/* 원고 목록 — 회차 · 제목 · 상태 · 글자 수, 누르면 노션 원고 페이지 */
+function manuHtml() {
+  const ms = W.manu || [], total = ms.reduce((a, m) => a + (m.n || 0), 0);
+  return `<div class="mini">원고<span>· ${ms.length ? `${ms.length}화 · ${total.toLocaleString()}자` : '전개 카드를 누르고 ✎ 회차로 만들어요'}</span></div>
+    <div class="ms">${ms.map(m => `<a href="${esc(m.url)}" target="_blank" rel="noopener"><span class="no">${m.no ?? '·'}화</span><span class="t serif">${esc(m.t || '제목 없음')}</span><span class="s">${esc((m.st || '').replace(/^\S+\s/, ''))}</span><span class="n">${(m.n || 0).toLocaleString()}자</span></a>`).join('')}</div>`;
+}
+
 /* 전개 칸 */
 function drawPlot() {
   const box = $('#plot');
   const filled = STAGES.filter(st => W.beats.some(b => b.st === st && b.t.trim()));
   const nowSt = filled[filled.length - 1];
   box.innerHTML = `<div class="lab"><b>전개</b><span class="h">카드를 끌어 옮기기 · 글자를 다 지우면 카드도 지워져요</span></div>
-    <div class="beats">${STAGES.map(st => `<div class="col" data-st="${st}"><div class="bh"><span>${st}</span>${st === nowSt ? '<span class="now">지금</span>' : ''}</div>
+    <div class="beats">${STAGES.map(st => `<div class="col" data-st="${st}"><div class="bh"><span class="n">${['Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ'][STAGES.indexOf(st)]}</span><span>${st}</span>${st === nowSt ? '<span class="now">지금</span>' : ''}</div><div class="lane">
       ${W.beats.map((b, i) => [b, i]).filter(([b]) => b.st === st).map(([b, i]) => `<div class="card${STAGES.indexOf(st) < STAGES.indexOf(nowSt) ? ' past' : ''}" draggable="true" data-i="${i}">
-        ${ce(`class="serif" data-beat="${i}"`, b.t, '무슨 일이 일어나나')}
-        <span class="mv"><button data-mv="-1" title="앞 단계로">‹</button><button data-mv="1" title="다음 단계로">›</button></span></div>`).join('')}
-      <button class="ghost" data-add="${st}">+</button></div>`).join('')}</div>
+        ${whoIn(b.t)}${ce(`class="serif" data-beat="${i}"`, b.t, '무슨 일이 일어나나')}
+        <span class="mv"><button data-ms title="이 카드로 원고 회차 만들기">✎ 회차</button><button data-mv="-1" title="앞 단계로">↑</button><button data-mv="1" title="다음 단계로">↓</button></span></div>`).join('')}
+      <button class="ghost" data-add="${st}">+ ${st}</button></div></div>`).join('')}</div>
+    ${manuHtml()}
     <div class="mini">열린 질문<span>· 거두면 체크</span></div>
     <div id="qs">${W.qs.map((q, i) => `<div class="q${q.done ? ' done' : ''}"><input type="checkbox" data-qc="${i}" ${q.done ? 'checked' : ''}>${ce(`data-q="${i}"`, q.t, '')}</div>`).join('')}</div>
     ${ce('class="qadd" id="qadd"', '', '+ 질문 더하기')}
@@ -676,7 +740,11 @@ function drawPlot() {
       if (!W.beats[+el.dataset.beat]?.t.trim() && !box.contains(document.activeElement)) { W.beats.splice(+el.dataset.beat, 1); saveBeats(); drawPlot(); }
     }, 150));
   });
-  box.querySelectorAll('[data-mv]').forEach(b => b.addEventListener('mousedown', e => e.preventDefault()));
+  box.querySelectorAll('[data-mv], [data-ms]').forEach(b => b.addEventListener('mousedown', e => e.preventDefault()));
+  box.querySelectorAll('[data-ms]').forEach(b => b.onclick = () => {
+    const t = (W.beats[+b.closest('.card').dataset.i] || {}).t || ''; if (!t.trim()) return;
+    createManu(t.trim()).then(drawPlot).catch(e => status('못 만듦 · ' + e.message, 'bad'));
+  });
   box.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => {
     const i = +b.closest('.card').dataset.i, s = STAGES.indexOf(W.beats[i].st) + +b.dataset.mv;
     if (s < 0 || s >= STAGES.length) return;
