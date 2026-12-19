@@ -6,8 +6,8 @@ const css = `
 .hand .pt { position: absolute; bottom: 0; width: 74px; border-radius: 3px; transform-origin: 50% 120%;
   box-shadow: 0 0 0 1px rgba(0,0,0,.06), 0 3px 8px rgba(0,0,0,.18); transition: transform .25s cubic-bezier(.2,.8,.2,1); }
 .hand:hover .pt { transform: rotate(var(--r2)) translateY(-4px) !important; }
-.pile-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 14px; align-items: end; height: 190px; padding: 0 6px; }
-.pile { position: relative; display: flex; flex-direction: column-reverse; align-items: center; height: 100%; justify-content: flex-start; }
+.pile-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 14px; align-items: end; min-height: 120px; padding: 0 6px; }
+.pile { position: relative; display: flex; flex-direction: column-reverse; align-items: center; }
 .pile .sp { position: relative; display: block; height: 8px; border-radius: 1.5px; margin-top: 1px; aspect-ratio: auto; background-size: cover;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 -1px 0 rgba(0,0,0,.25), 0 1px 1.5px rgba(0,0,0,.18); transition: transform .15s; }
 .pile .sp::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--kc); border-radius: 1.5px 0 0 1.5px; }
@@ -39,6 +39,7 @@ const css = `
 .gb:hover .disc { transform: scale(1.12) rotate(-4deg); }
 .gb .tg { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 6px) rotate(var(--tr, -2deg)); white-space: nowrap; font-size: 11px; font-weight: 600;
   padding: 1px 7px 2px; border-radius: 3px; background: var(--tagbg); color: var(--tagc); box-shadow: 0 1px 2px rgba(0,0,0,.1); }
+.gb[style*='--tagtop'] .tg { top: auto; bottom: 100%; transform: translate(-50%, -6px) rotate(var(--tr)); }
 .gb.dim { opacity: .7; z-index: 0 !important; } .gb.dim .tg { display: none; }
 .gmap .ax { position: absolute; right: 0; bottom: -2px; font-size: 10px; color: var(--faint); }
 .memo-row { display: flex; gap: 16px; padding-top: 4px; }
@@ -111,7 +112,7 @@ window.genreSec = function (m) {
     const ring = isLow ? 'rgba(222,128,72,.9)' : on ? 'rgba(72,108,158,.8)' : 'var(--line)';
     const tagbg = isLow ? 'rgba(247,150,92,.28)' : 'rgba(158,192,118,.42)';
     const k = popKey(() => `<div class="h">${g.k}</div><div class="m">${g.n}편 · 평균 ${f2(g.avg)} (별점 ${g.rn}편)</div>${popPosters(g.ids)}`);
-    return `<div class="gb ${on ? '' : 'dim'}" data-pop="${k}" style="left:${X(g.n).toFixed(1)}%;top:${Y(g.avg).toFixed(1)}px;--ring:${ring};--tagbg:${tagbg};--tagc:var(--text);--tr:${(i % 2 ? 2 : -2.5)}deg;z-index:${on ? 2 : 1}">
+    return `<div class="gb ${on ? '' : 'dim'}" data-pop="${k}" style="left:${X(g.n).toFixed(1)}%;top:${Y(g.avg).toFixed(1)}px;--ring:${ring};--tagbg:${tagbg};--tagc:var(--text);--tr:${(i % 2 ? 2 : -2.5)}deg;${isLow && i % 2 ? '--tagtop:auto' : ''};z-index:${on ? 2 : 1}">
       <span class="disc" style="width:${d.toFixed(0)}px;height:${d.toFixed(0)}px;background-image:url('${on && best ? best[1].p : ''}')${on ? '' : ';background-color:var(--faint);box-shadow:none'}"></span><span class="tg">${g.k}</span></div>`;
   }).join('');
   const head = note.often_low?.length ? `자주 보는 <span class="mk red">${join(note.often_low)}</span>엔 점수가 짜요.` : '자주 보는 장르와 좋아하는 장르가 비슷해요.';
