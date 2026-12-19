@@ -156,12 +156,45 @@
   .seed span { flex: 1; }
   .ghost.sm { width: auto; padding: 0 8px; font-size: 11.5px; white-space: nowrap; flex: none; }
   .muse .made { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  /* 견본 · 관계 설계 · 비밀 장부 (12-19 밤) */
+  .samples { display: grid; gap: 2px; }
+  .samples .r { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 8px; align-items: baseline; padding: 4px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; line-height: 1.7; }
+  .samples .r:last-child { border-bottom: 0; }
+  .samples .k { font-size: 12px; color: var(--muted); }
+  .guide { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.7; }
+  .guide b { font-weight: 600; color: var(--soft); }
+  .pair { margin-top: 12px; border: 1px solid var(--line); border-radius: 7px; padding: 9px 12px 8px; }
+  .pair .ph2 { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .pair .ph2 button { display: flex; align-items: center; gap: 5px; padding: 2px 8px 2px 2px; border-radius: 999px; font-size: 12.5px; color: var(--muted); }
+  .pair .ph2 button:hover { background: var(--hover); }
+  .pair .ph2 button.on { background: var(--sel); color: var(--text); font-weight: 600; }
+  .pair .r { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 8px; align-items: baseline; padding: 4px 0; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.65; }
+  .pair .k { font-size: 12px; color: var(--muted); word-break: keep-all; }
+  .pair .v { word-break: keep-all; min-height: 1.6em; }
+  .sx { margin-top: 18px; }
+  .sx table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .sx th { font-weight: 400; font-size: 11.5px; color: var(--muted); padding: 0 2px 6px; vertical-align: bottom; }
+  .sx th .av { margin: 0 auto 3px; }
+  .sx th.t { text-align: left; width: auto; }
+  .sx td { border-top: 1px solid var(--line); padding: 5px 2px; vertical-align: top; font-size: 13px; line-height: 1.6; }
+  .sx td.c { text-align: center; }
+  .sx td .serif { word-break: keep-all; }
+  .st { display: inline-block; min-width: 46px; font-size: 11.5px; line-height: 1.6; padding: 0 6px; border-radius: 999px; border: 1px solid transparent; color: var(--faint); white-space: nowrap; }
+  .st:hover { border-color: var(--faint); }
+  .st.s1 { color: var(--muted); border-color: var(--line); }
+  .st.s2 { color: var(--text); border: 1px dashed var(--faint); }
+  .st.s3 { color: var(--warn); border-color: var(--warn); }
+  .st.s4 { color: var(--bg); background: var(--text); }
+  .sx .legend { font-size: 11.5px; color: var(--faint); margin-top: 6px; }
+  .sx .addcol { font: inherit; font-size: 11.5px; color: var(--faint); background: transparent; border: 1px dashed var(--line); border-radius: 5px; padding: 1px 2px; width: 100%; }
+  .over500 { color: var(--warn) !important; border-color: var(--warn) !important; }
   @media (max-width: 900px) { .two { grid-template-columns: minmax(0, 1fr); gap: 30px; } }
   @media (max-width: 760px) { .hero { grid-template-columns: minmax(0, 1fr); gap: 22px; } }
   @media (max-width: 520px) {
     main { padding: 4px 4px 20px; }
     .beats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .one { font-size: 19px; }
+    .sx th:not(.t) { width: 54px !important; }
   }
 </style>
 </head>
@@ -193,7 +226,11 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 const PAL = ['#e4cdd7', '#a4b8d1', '#d5e3a7', '#efeba2', '#e7d18c', '#d6c4ac', '#c9c1e3', '#b9ddd3'];
 const WORKS_DB = '438c849435268162a167d6de8e2ad964', PEOPLE_DB = '438c84943526813d8b40dfe23f430e88';
 const STAGES = ['시작', '전환점', '위기', '결말'];
-const FIELDS = ['외모', '뿌리', '성격', '말투', '관계', '비밀'];
+const FIELDS = ['외모', '뿌리', '성격', '말투', '견본', '관계', '비밀'];
+const SEC = f => f === '견본' ? '말투 견본' : f;   // 카드 코드 블록의 ## 이름
+const SAMPLE_K = ['평소', '흔들릴 때', '선을 그을 때'];
+const KNOW = ['', '모름', '의심', '잘못 믿음', '앎'];
+const PAIR_K = [['끌림', '서로를 붙잡아 두는 것'], ['갈등 트리거', '이것만 건드리면 터진다'], ['파국 조건', '이렇게 되면 끝난다']];
 const HINT = {
   외모: '키 · 머리 · 눈 · 첫인상 · 버릇처럼 보이는 것',
   뿌리: '이 사람이 그렇게 선택하는 이유 한두 문장 (무엇이 모자랐고, 그래서 무엇을 바라나)',
@@ -201,6 +238,7 @@ const HINT = {
   말투: '누구에게 어떤 말씨 · 자주 하는 말 · 긴장하면',
   관계: '상대마다 한 줄 · 부르는 말',
   비밀: '아직 아무도 모르는 것 · 이야기를 움직일 것',
+  견본: '',
 };
 const CMD = { 외모: '외모', 뿌리: '뿌리', 성격: '성격', 말투: '말투' };
 const QS = new URLSearchParams(location.search);
@@ -272,21 +310,35 @@ function parseCard(s) {
   return out;
 }
 const cardText = card => card.filter(x => x.t.trim()).map(x => `## ${x.h}\n${x.t.trim()}`).join('\n\n');
-function getF(p, f) { if (f === '뿌리') return p.root || ''; const s = (p.card || []).find(x => x.h === f); return s ? s.t : ''; }
+function getF(p, f) { if (f === '뿌리') return p.root || ''; const s = (p.card || []).find(x => x.h === SEC(f)); return s ? s.t : ''; }
 function setF(p, f, v) {
   if (f === '뿌리') { p.root = v; return; }
   p.card = p.card || [];
-  let s = p.card.find(x => x.h === f);
-  if (!s) { s = { h: f, t: '' }; const order = FIELDS.filter(x => x !== '뿌리'); const at = p.card.findIndex(x => order.indexOf(x.h) > order.indexOf(f)); at < 0 ? p.card.push(s) : p.card.splice(at, 0, s); }
+  let s = p.card.find(x => x.h === SEC(f));
+  if (!s) { s = { h: SEC(f), t: '' }; const order = FIELDS.filter(x => x !== '뿌리').map(SEC); const at = p.card.findIndex(x => order.indexOf(x.h) > order.indexOf(SEC(f))); at < 0 ? p.card.push(s) : p.card.splice(at, 0, s); }
   s.t = v;
 }
-const level = t => { const n = String(t || '').trim().length; return n === 0 ? 0 : n < 40 ? 1 : n < 120 ? 2 : 3; };
+const level = (t, f) => { if (f === '견본') return parseSamples(t).filter(x => x.trim()).length; const n = String(t || '').trim().length; return n === 0 ? 0 : n < 40 ? 1 : n < 120 ? 2 : 3; };
+/* 말투 견본 — 「평소 · …」 세 줄 */
+function parseSamples(t) { const out = SAMPLE_K.map(() => ''); const rest = [];
+  String(t || '').split('\n').map(l => l.trim()).filter(Boolean).forEach(l => { const i = SAMPLE_K.findIndex(k => l.startsWith(k + ' · ')); if (i >= 0 && !out[i]) out[i] = l.slice(SAMPLE_K[i].length + 3); else rest.push(l.replace(/^[-•]\s*/, '')); });
+  rest.forEach(l => { const i = out.findIndex(x => !x); if (i >= 0) out[i] = l; }); return out; }
+const samplesText = a => a.map((v, i) => v.trim() ? `${SAMPLE_K[i]} · ${v.trim()}` : '').filter(Boolean).join('\n');
+/* 관계 설계 — 「가은 ↔ 호진 · 끌림 · …」 「가은 → 호진 · 속마음 · …」 */
+function parsePairs(s) { const m = {}; String(s || '').split('\n').forEach(l => { const a = l.split(' · '); if (a.length >= 3) m[a[0].trim() + '|' + a[1].trim()] = a.slice(2).join(' · ').trim(); }); return m; }
+const pairsText = () => Object.entries(W.pairs).filter(([, v]) => v.trim()).map(([k, v]) => { const [a, b] = k.split('|'); return `${a} · ${b} · ${v.trim()}`; }).join('\n');
+const pairKey = (a, b) => [a, b].sort().join(' ↔ ');
+/* 비밀 장부 — 「비밀 | 가은:앎 · 호진:잘못 믿음」 */
+function parseSecrets(s) { return String(s || '').replace(/\\([|~])/g, '$1').split('\n').map(l => l.trim()).filter(Boolean).map(l => { const i = l.lastIndexOf(' | '); const t = i > 0 ? l.slice(0, i) : l, k = {};
+  if (i > 0) l.slice(i + 3).split(' · ').forEach(x => { const j = x.indexOf(':'); if (j > 0) { const st = x.slice(j + 1).trim(); if (KNOW.includes(st) && st) k[x.slice(0, j).trim()] = st; } });
+  return { t: t.trim(), k }; }); }
+const secretsText = () => W.secrets.filter(x => x.t.trim()).map(x => { const e = Object.entries(x.k).filter(([, v]) => v); return x.t.trim() + (e.length ? ' | ' + e.map(([n, v]) => `${n}:${v}`).join(' · ') : ''); }).join('\n');
 
 function fromData() {
   W = DRAWER ? { id: 'drawer', name: '캐릭터 서랍', people: [], tags: [], plan: [], questions: [] } : (DATA.works.find(w => w.id === WANT) || DATA.works[0]);
   P = {};
   Object.entries(DATA.people || {}).forEach(([id, p]) => { P[id] = { ...p, card: parseCard(p.card || ''), loaded: false }; });
-  Object.assign(W, { beats: parseBeats(W.beats_txt ?? W.plan_txt ?? ''), qs: parseQs(W.qs_txt ?? ''), conflict: W.conflict || '', stake: W.stake || '', ending: W.ending || '', next: W.next || '' });
+  Object.assign(W, { beats: parseBeats(W.beats_txt ?? W.plan_txt ?? ''), qs: parseQs(W.qs_txt ?? ''), conflict: W.conflict || '', stake: W.stake || '', ending: W.ending || '', next: W.next || '', secrets: parseSecrets(W.secrets_txt || ''), pairs: parsePairs(W.pairs_txt || ''), xcols: [] });
   if (W.beats_txt == null && (W.plan || []).length) W.beats = W.plan.map(t => ({ st: '위기', t }));
   if (W.qs_txt == null && (W.questions || []).length) W.qs = W.questions.map(t => ({ t, done: false }));
   sel = W.people.find(id => P[id] && P[id].mine) || W.people[0];
@@ -321,6 +373,8 @@ async function loadWork() {
   W.tags = (prop(pr, '태그') || '').split('·').map(t => t.trim()).filter(Boolean);
   if (pr['갈등']) { W.conflict = prop(pr, '갈등'); W.stake = prop(pr, '걸린 것'); W.ending = prop(pr, '결말'); W.next = prop(pr, '다음 장면');
     W.beats = parseBeats(prop(pr, '전개')); W.qs = parseQs(prop(pr, '열린 질문')); }
+  if (pr['비밀 장부']) W.secrets = parseSecrets(prop(pr, '비밀 장부'));
+  if (pr['관계 설계']) W.pairs = parsePairs(prop(pr, '관계 설계'));
   const ppl = await relay('query', { db: PEOPLE_DB, body: { filter: { property: '작품', relation: { contains: dash(W.id) } }, page_size: 100 } });
   (ppl.results || []).forEach(mergePerson);
 }
@@ -485,12 +539,16 @@ function drawChar() {
   box.innerHTML = `<div class="lab"><b>캐릭터</b><span class="h">고치면 바로 노션 인물 페이지에 저장</span></div>
     <div class="pick">${W.people.slice().sort((a, b) => DRAWER ? 0 : rank(a) - rank(b)).map(id => `<button class="${id === sel ? 'on' : ''}" data-p="${id}">${avatar(id)}${esc(P[id].name)}</button>`).join('')}<button class="add" id="addp">+ 새 인물</button></div>
     ${ce(`class="ch1 serif" data-p1="${sel}"`, p.one || '', `${p.name}을 한 문장으로`)}
-    <div class="fields">${FIELDS.map(f => { const l = level(getF(p, f)); return `<button class="${f === field ? 'on' : ''}" data-f="${f}"><span>${f}</span><span class="lv">${[0, 1, 2].map(i => `<i class="${i < l ? '' : 'o'}"></i>`).join('')}</span></button>`; }).join('')}</div>
-    <div class="edit"><div class="eh"><span><b>${field === '뿌리' ? '뿌리 · 선택의 이유' : '## ' + field}</b></span><span id="cnt"></span></div>
-      <textarea id="ta" rows="4" placeholder="${esc(HINT[field])}" ${p.loaded ? '' : 'disabled'}>${esc(v)}</textarea></div>
+    <div class="fields">${FIELDS.map(f => { const l = level(getF(p, f), f); return `<button class="${f === field ? 'on' : ''}" data-f="${f}"><span>${f}</span><span class="lv">${[0, 1, 2].map(i => `<i class="${i < l ? '' : 'o'}"></i>`).join('')}</span></button>`; }).join('')}</div>
+    <div class="edit"><div class="eh"><span><b>${field === '뿌리' ? '뿌리 · 선택의 이유' : '## ' + SEC(field)}</b></span><span id="cnt"></span></div>
+      ${field === '견본' ? `<div class="samples">${parseSamples(v).map((x, i) => `<div class="r"><span class="k">${SAMPLE_K[i]}</span>${p.loaded ? ce(`class="serif" data-smp="${i}"`, x, i === 0 ? '아무에게나 하는 말 한 줄' : i === 1 ? '감정이 새어 나올 때' : '거절하거나 밀어낼 때') : '<span class="k">불러오는 중…</span>'}</div>`).join('')}</div>`
+        : `<textarea id="ta" rows="4" placeholder="${esc(HINT[field])}" ${p.loaded ? '' : 'disabled'}>${esc(v)}</textarea>`}
+      ${field === '뿌리' ? '<div class="guide"><b>막히면</b> · 왜 가까운 사람을 밀어내나 · 무엇을 가진 순간 무너지나 · 누구 앞에서만 다른 선택을 하나</div>' : ''}
+      ${field === '견본' ? '<div class="guide">상황별 대사가 아니라 말씨의 결 · AI가 그대로 따라 하기 쉬우니 한 줄씩만</div>' : ''}</div>
+    ${field === '관계' && !DRAWER ? pairBox() : ''}
     <div class="cmd">${[CMD[field], field === '외모' ? '그림' : '', '평가', '변화', '근거'].filter(Boolean).map(c => `<button data-c="${c}">/${c}</button>`).join('')}
       ${field === '외모' ? '<a href="https://pixai.art" target="_blank" rel="noopener">PixAI 열기 ↗</a>' : ''}
-      <span class="gap"></span>${DRAWER ? `<select id="tow" class="tow"><option value="">작품에 넣기…</option>${DATA.works.map(w => `<option value="${w.id}">${esc(w.name)}</option>`).join('')}</select>` : ''}${p.note ? '<button data-copy="note">유저노트 복사</button>' : ''}<a href="${esc(p.url || ('https://app.notion.com/p/' + sel))}" target="_blank" rel="noopener">노션에서 열기 ↗</a></div>`;
+      <span class="gap"></span>${DRAWER ? `<select id="tow" class="tow"><option value="">작품에 넣기…</option>${DATA.works.map(w => `<option value="${w.id}">${esc(w.name)}</option>`).join('')}</select>` : ''}${field === '외모' && !DRAWER ? (() => { const n = getF(p, '외모').length; return `<button data-copy="look" class="${n > 500 ? 'over500' : ''}" title="크랙 대화 프로필 칸 · 500자">대화 프로필 복사 · ${n.toLocaleString()}/500</button>`; })() : ''}${p.note ? `<button data-copy="note" class="${p.note.length > 2000 ? 'over500' : ''}" title="크랙 유저노트 칸 · 2,000자">유저노트 복사 · ${p.note.length.toLocaleString()}/2,000</button>` : ''}<a href="${esc(p.url || ('https://app.notion.com/p/' + sel))}" target="_blank" rel="noopener">노션에서 열기 ↗</a></div>`;
   bindCE(box);
   box.querySelectorAll('.pick [data-p]').forEach(b => b.onclick = () => pick(b.dataset.p));
   $('#addp').onclick = e => askName(e.currentTarget, n => createPerson(n));
@@ -502,20 +560,81 @@ function drawChar() {
   };
   box.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { field = b.dataset.f; drawChar(); const t = $('#ta'); if (t && !t.disabled) t.focus(); });
   const ta = $('#ta');
-  const grow = () => { ta.style.height = 'auto'; ta.style.height = Math.max(120, ta.scrollHeight) + 'px'; counter(); };
-  ta.addEventListener('input', () => {
-    const id = sel, f = field;
-    setF(P[id], f, ta.value); grow();
-    const btn = box.querySelector(`[data-f="${f}"] .lv`); const l = level(ta.value); btn.innerHTML = [0, 1, 2].map(i => `<i class="${i < l ? '' : 'o'}"></i>`).join('');
+  const changed = (id, f, val) => {
+    setF(P[id], f, val);
+    const btn = box.querySelector(`[data-f="${f}"] .lv`); const l = level(val, f); btn.innerHTML = [0, 1, 2].map(i => `<i class="${i < l ? '' : 'o'}"></i>`).join('');
     queue((f === '뿌리' ? 'root:' : 'card:') + id, () => savePersonField(id, f), 1000);
-  });
-  requestAnimationFrame(grow);
+    const lk = box.querySelector('[data-copy="look"]'); if (lk && f === '외모') { lk.textContent = `대화 프로필 복사 · ${val.length.toLocaleString()}/500`; lk.classList.toggle('over500', val.length > 500); }
+  };
+  if (ta) {
+    const grow = () => { ta.style.height = 'auto'; ta.style.height = Math.max(120, ta.scrollHeight) + 'px'; counter(); };
+    ta.addEventListener('input', () => { changed(sel, field, ta.value); grow(); });
+    requestAnimationFrame(grow);
+  } else requestAnimationFrame(counter);
+  box.querySelectorAll('[data-smp]').forEach(el => el.addEventListener('input', () => {
+    const vals = [...box.querySelectorAll('[data-smp]')].map(readCE); changed(sel, '견본', samplesText(vals)); counter();
+  }));
+  bindPair(box);
   box.querySelectorAll('[data-c]').forEach(b => b.onclick = () => copy(b, wsPrompt(b.dataset.c)));
   const nb = box.querySelector('[data-copy="note"]'); if (nb) nb.onclick = () => copy(nb, p.note);
+  const lb = box.querySelector('[data-copy="look"]'); if (lb) lb.onclick = () => copy(lb, getF(P[sel], '외모'));
   if (!p.loaded) {
-    loadPerson(sel).then(() => { if (sel === Object.keys(P).find(k => P[k] === p) && document.activeElement !== $('#ta')) drawChar(); })
+    loadPerson(sel).then(() => { if (sel === Object.keys(P).find(k => P[k] === p) && !(document.activeElement && box.contains(document.activeElement) && document.activeElement.matches('textarea,[contenteditable]'))) drawChar(); })
       .catch(e => status('인물을 못 불러옴 · ' + e.message, 'bad'));
   }
+}
+
+/* 관계 설계 — 고른 인물과 상대 한 쌍 (캐디터 「두 개의 화살표」 + 끌림 · 트리거 · 파국) */
+let partner = null;
+function pairBox() {
+  const others = W.people.filter(id => id !== sel && P[id]).sort((a, b) => rank(a) - rank(b));
+  if (!others.length) return '';
+  if (!others.includes(partner)) partner = others.find(id => rank(id) < 2) || others[0];
+  const a = P[sel].name, b = P[partner].name, pk = pairKey(a, b);
+  const row = (k, key, ph) => `<div class="r"><span class="k">${esc(k)}</span>${ce(`class="v serif" data-pk="${esc(key)}"`, W.pairs[key] || '', ph)}</div>`;
+  return `<div class="pair"><div class="ph2"><span>쌍 설계 · 누구와</span>${others.map(id => `<button class="${id === partner ? 'on' : ''}" data-pp="${id}">${avatar(id)}${esc(P[id].name)}</button>`).join('')}</div>
+    ${PAIR_K.map(([k, ph]) => row(k, pk + '|' + k, ph)).join('')}
+    ${row(`${a} → ${b}`, `${a} → ${b}|속마음`, `${a}이 ${b}에게 드러내지 않는 속마음`)}
+    ${row(`${b} → ${a}`, `${b} → ${a}|속마음`, `${b}이 ${a}에게 드러내지 않는 속마음`)}</div>`;
+}
+function bindPair(box) {
+  box.querySelectorAll('[data-pp]').forEach(b => b.onclick = () => { partner = b.dataset.pp; drawChar(); });
+  box.querySelectorAll('[data-pk]').forEach(el => {
+    el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); el.blur(); } });
+    el.addEventListener('input', () => { W.pairs[el.dataset.pk] = readCE(el); saveWorkProp('관계 설계', pairsText()); });
+  });
+}
+
+/* 비밀 장부 — 누가 무엇을 아나 (JIPIL 인물 지식 4단계 · NotoMantra Who Knows What) */
+function secretCols() {
+  const names = new Set(W.secrets.flatMap(x => Object.keys(x.k)));
+  return W.people.filter(id => P[id] && (rank(id) < 2 || names.has(P[id].name) || W.xcols.includes(id))).sort((a, b) => rank(a) - rank(b));
+}
+function secretsHtml() {
+  const cols = secretCols(), rest = W.people.filter(id => P[id] && !cols.includes(id));
+  return `<div class="sx"><div class="mini">비밀 장부<span>· 누가 무엇을 아나 · 칸을 누르면 바뀜</span></div>
+    <table><thead><tr><th class="t"></th>${cols.map(id => `<th style="width:64px">${avatar(id)}${esc(P[id].name)}</th>`).join('')}${rest.length ? `<th style="width:70px"><select class="addcol" id="addcol"><option value="">+ 인물</option>${rest.map(id => `<option value="${id}">${esc(P[id].name)}</option>`).join('')}</select></th>` : ''}</tr></thead>
+    <tbody>${W.secrets.map((x, i) => `<tr><td>${ce(`class="serif" data-sx="${i}"`, x.t, '')}</td>${cols.map(id => { const st = x.k[P[id].name] || ''; const n = KNOW.indexOf(st);
+      return `<td class="c"><button class="st s${n}" data-sk="${i}" data-sn="${esc(P[id].name)}" title="${esc(P[id].name)} · ${st || '표시 안 함'}">${st || '·'}</button></td>`; }).join('')}${rest.length ? '<td></td>' : ''}</tr>`).join('')}</tbody></table>
+    ${ce('class="qadd" id="sxadd"', '', '+ 비밀 더하기 (아직 드러나지 않은 사실 한 줄)')}
+    <div class="legend">· 표시 안 함 → 모름 → 의심 → 잘못 믿음 → 앎</div></div>`;
+}
+function bindSecrets(box) {
+  const save = () => saveWorkProp('비밀 장부', secretsText());
+  box.querySelectorAll('[data-sk]').forEach(b => b.onclick = () => {
+    const x = W.secrets[+b.dataset.sk], n = b.dataset.sn, i = (KNOW.indexOf(x.k[n] || '') + 1) % KNOW.length;
+    if (KNOW[i]) x.k[n] = KNOW[i]; else delete x.k[n];
+    b.textContent = KNOW[i] || '·'; b.className = 'st s' + i; b.title = `${n} · ${KNOW[i] || '표시 안 함'}`; save();
+  });
+  box.querySelectorAll('[data-sx]').forEach(el => {
+    el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); el.blur(); } });
+    el.addEventListener('input', () => { W.secrets[+el.dataset.sx].t = readCE(el); save(); });
+    el.addEventListener('blur', () => { if (!W.secrets[+el.dataset.sx]?.t.trim()) { W.secrets.splice(+el.dataset.sx, 1); save(); setTimeout(drawPlot, 0); } });
+  });
+  const ac = box.querySelector('#addcol'); if (ac) ac.onchange = () => { if (ac.value) { W.xcols.push(ac.value); drawPlot(); } };
+  const sa = box.querySelector('#sxadd');
+  sa.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); sa.blur(); } });
+  sa.addEventListener('blur', () => { const t = readCE(sa); if (t) { W.secrets.push({ t, k: {} }); save(); drawPlot(); } });
 }
 function counter() {
   const p = P[sel], c = $('#cnt'); if (!c || !p) return;
@@ -545,8 +664,9 @@ function drawPlot() {
     <div class="mini">열린 질문<span>· 거두면 체크</span></div>
     <div id="qs">${W.qs.map((q, i) => `<div class="q${q.done ? ' done' : ''}"><input type="checkbox" data-qc="${i}" ${q.done ? 'checked' : ''}>${ce(`data-q="${i}"`, q.t, '')}</div>`).join('')}</div>
     ${ce('class="qadd" id="qadd"', '', '+ 질문 더하기')}
+    ${secretsHtml()}
     <div class="next"><small>다음 장면을 부르는 한 줄</small>${ce('class="serif" data-wk="next" data-prop="다음 장면"', W.next, '다음에 무엇이 궁금해지나')}</div>`;
-  bindCE(box);
+  bindCE(box); bindSecrets(box);
   const saveBeats = () => { saveWorkProp('전개', beatsText()); drawMeter(); };
   const saveQs = () => saveWorkProp('열린 질문', qsText());
   box.querySelectorAll('[data-beat]').forEach(el => {
