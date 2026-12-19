@@ -435,7 +435,8 @@ function drawChar() {
     <div class="fields">${FIELDS.map(f => { const l = level(getF(p, f)); return `<button class="${f === field ? 'on' : ''}" data-f="${f}"><span>${f}</span><span class="lv">${[0, 1, 2].map(i => `<i class="${i < l ? '' : 'o'}"></i>`).join('')}</span></button>`; }).join('')}</div>
     <div class="edit"><div class="eh"><span><b>${field === '뿌리' ? '뿌리 · 선택의 이유' : '## ' + field}</b></span><span id="cnt"></span></div>
       <textarea id="ta" rows="4" placeholder="${esc(HINT[field])}" ${p.loaded ? '' : 'disabled'}>${esc(v)}</textarea></div>
-    <div class="cmd">${[CMD[field], '평가', '변화', '근거'].filter(Boolean).map(c => `<button data-c="${c}">/${c}</button>`).join('')}
+    <div class="cmd">${[CMD[field], field === '외모' ? '그림' : '', '평가', '변화', '근거'].filter(Boolean).map(c => `<button data-c="${c}">/${c}</button>`).join('')}
+      ${field === '외모' ? '<a href="https://pixai.art" target="_blank" rel="noopener">PixAI 열기 ↗</a>' : ''}
       <span class="gap"></span>${p.note ? '<button data-copy="note">유저노트 복사</button>' : ''}<a href="${esc(p.url || ('https://app.notion.com/p/' + sel))}" target="_blank" rel="noopener">노션에서 열기 ↗</a></div>`;
   bindCE(box);
   box.querySelectorAll('.pick [data-p]').forEach(b => b.onclick = () => pick(b.dataset.p));
