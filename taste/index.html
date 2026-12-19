@@ -259,17 +259,21 @@
 .hand:hover .pt { transform: rotate(var(--r2)) translateY(-4px) !important; }
 .pile-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 14px; align-items: end; min-height: 100px; padding: 0 6px; }
 .pile { position: relative; display: flex; flex-direction: column-reverse; align-items: center; }
-.pile .sp { position: relative; display: block; height: 7.5px; border-radius: 1.5px; margin-top: .5px; aspect-ratio: auto; background-size: cover;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 -1px 0 rgba(0,0,0,.25), 0 1px 1.5px rgba(0,0,0,.18); transition: transform .15s; }
-.pile .sp::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--kc); border-radius: 1.5px 0 0 1.5px; }
+.pile .sp { position: relative; display: block; height: var(--sh, 9px); border-radius: 0 1.5px 1.5px 0; margin-top: .5px; aspect-ratio: auto; overflow: hidden;
+  background: var(--c, #888); box-shadow: inset 0 0 0 1px rgba(55,53,47,.16), 0 1px 1.5px rgba(0,0,0,.16); transition: transform .15s; }
+/* 12-19 국자: 포스터 조각은 어수선 → 감상 현황 책등(포스터 색 + 공식 로고)을 눕혀서. 왼쪽 끝 띠 = 꽂혔을 때 윗띠(게임은 플랫폼 색) */
+.pile .sp::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,.14) 0%, rgba(255,255,255,0) 45%, rgba(0,0,0,.06) 75%, rgba(0,0,0,.22) 100%); }
+.pile .sp .band { position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: rgba(0,0,0,.28); }
+.pile .sp .lg { position: absolute; left: 50%; top: 50%; width: var(--lw); height: var(--lh); transform: translate(-50%, -50%); background: center/contain no-repeat; }
+.pile .sp .tt { position: absolute; inset: 0 4px 0 9px; display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden;
+  font-family: "Noto Serif KR", serif; font-weight: 600; font-size: calc(var(--sh) * .72); line-height: 1; color: var(--ink, #fff); letter-spacing: .02em; }
 .pile .sp:hover { transform: translateX(6px) !important; }
 .pile .stand { width: 32px; margin-bottom: 2px; transform: rotate(-4deg); }
 .floor { height: 3px; border-radius: 2px; background: linear-gradient(var(--faint), var(--line)); box-shadow: 0 2px 4px rgba(0,0,0,.08); margin-top: 1px; }
 .ylab2 { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 14px; padding: 0 6px; margin-top: 7px; text-align: center; }
 .ylab2 span { justify-self: center; font-size: 11.5px; font-weight: 600; padding: 1px 8px 2px; background: var(--bg); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 4px 4px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
 .ylab2 small { display: block; font-weight: 400; font-size: 10.5px; color: var(--muted); }
-.leg2 { display: flex; gap: 12px; font-size: 11.5px; color: var(--muted); margin-top: 6px; }
-.leg2 i { display: inline-block; width: 4px; height: 10px; border-radius: 1px; margin-right: 5px; vertical-align: -1px; }
 .ax2 { display: grid; gap: 6px; }
 .ax2 .row { display: grid; grid-template-columns: 40px 1fr 60px; gap: 8px; align-items: end; }
 .ax2 .nm { font-size: 13px; padding-bottom: 3px; white-space: nowrap; }
@@ -356,6 +360,9 @@ const popPosters = ids => ids.length ? `<div class="ps">${ids.slice(0, 10).map(i
 
 /* ---------- 🎬 영상 (Archive) ---------- */
 const KC = { '영화': '#337ea9', '시리즈': '#d9730d', '예능': '#9065b0', '애니메이션': '#337ea9' };   // 책등 왼쪽 띠 = 노션 매체 색 (올해의 작품 액자 띠와 같음)
+const SPINE_T = { movie: 22, stage: 22, series: 30, show: 24, docu: 24, game: 24 };   // 감상 현황 책등 두께 (archive/index.html SPINE)
+const PLAT = { 'Steam': '#2a475e', 'Switch 2': '#e60012', 'PS5': '#0070d1', '모바일': '#8a8a8a' };   // 감상 현황과 같은 값
+let SPINES = {};   // 작품 id → 감상 현황 책등 (archive/media.enc, 같은 열쇠)
 const rnd = (s => () => (s = (s * 9301 + 49297) % 233280) / 233280)(7);   // 더미 모양 고정 씨앗
 
 function heroText(m) {
@@ -431,16 +438,22 @@ function yearsSec(m) {
   const piles = m.years.map(y => {
     const ws = y.ids.map(id => [id, W(id)]).filter(x => x[1]);
     const best = ws.filter(x => x[1].sc != null && x[1].p).sort((a, b) => b[1].sc - a[1].sc)[0];
-    const sp = ws.map(([id, w]) => { const wd = 74 + rnd() * 22, off = (rnd() - .5) * 14, rot = (rnd() - .5) * 2.4;
-      return `<a class="pt sp" href="${w.u}" target="_blank" data-id="${id}" style="width:${wd.toFixed(0)}%;background:${w.c || '#888'}${w.p ? ` url('${w.p}') center ${(25 + rnd() * 40).toFixed(0)}%/cover no-repeat` : ''};--kc:${KC[w.k] || '#9b9a97'};transform:translateX(${off.toFixed(1)}px) rotate(${rot.toFixed(2)}deg)"></a>`; }).join('');
+    const sp = ws.map(([id, w]) => { const wd = 76 + rnd() * 20, off = (rnd() - .5) * 12, rot = (rnd() - .5) * 1.6;
+      const a = SPINES[id] || {}, k = a.k || ({ '시리즈': 'series', '예능': 'show' }[w.k] || 'movie');
+      const h = (SPINE_T[k] || 22) * .4;   // 감상 현황 책등 두께 × 0.4 (시리즈는 두껍게)
+      const band = `<i class="band"${k === 'game' && PLAT[a.pf] ? ` style="background:${PLAT[a.pf]}"` : ''}></i>`;
+      let inner = '';
+      if (a.l) { let lh = h - 2.5, lw = lh * (a.la || 3); if (lw > 100) { lw = 100; lh = lw / (a.la || 3); }
+        inner = `<i class="lg" style="--lw:${lw.toFixed(1)}px;--lh:${lh.toFixed(1)}px;background-image:url('${a.l}');filter:${a.lum != null && a.lum < .55 ? 'drop-shadow(0 0 .5px rgba(255,255,255,.6))' : 'drop-shadow(0 0 .5px rgba(0,0,0,.5))'}"></i>`; }
+      else if (h >= 10) inner = `<span class="tt">${esc(w.t)}</span>`;
+      return `<a class="pt sp" href="${w.u}" target="_blank" data-id="${id}" style="width:${wd.toFixed(0)}%;--sh:${h.toFixed(1)}px;--c:${a.c || w.c || '#888'};--ink:${a.ink || '#fff'};transform:translateX(${off.toFixed(1)}px) rotate(${rot.toFixed(2)}deg)">${band}${inner}</a>`; }).join('');
     const stand = best ? `<a class="pt stand" href="${best[1].u}" target="_blank" data-id="${best[0]}" style="background-image:url('${best[1].p}')"></a>` : '';
     return `<div class="pile">${sp}${stand}</div>`;
   }).join('');
   const s = m.shift;
   const head = s ? `${yr(s.early.from, s.early.to)}엔 <span class="mk">영화가 ${pct(s.early.movie)}</span>였는데, ${yr(s.late.from, s.late.to)}엔 <span class="mk" style="--c:var(--hl-series)">시리즈·예능이 ${pct(1 - s.late.movie)}</span>로 늘었어요.` : '';
   return sec('취향이 옮겨 간 길', '해마다 쌓인 작품 · 맨 위는 그해 가장 좋았던 한 편', head,
-    `<div class="pile-row">${piles}</div><div class="floor"></div><div class="ylab2">${m.years.map(y => `<span>${y.y}<small>${flag(y.top?.[0])}</small></span>`).join('')}</div>
-     <div class="leg2"><span><i style="background:${KC['영화']}"></i>영화</span><span><i style="background:${KC['시리즈']}"></i>시리즈</span><span><i style="background:${KC['예능']}"></i>예능</span><span style="margin-left:auto">책등 = 포스터 한 줄</span></div>` +
+    `<div class="pile-row">${piles}</div><div class="floor"></div><div class="ylab2">${m.years.map(y => `<span>${y.y}<small>${flag(y.top?.[0])}</small></span>`).join('')}</div>` +
     (s ? `<p class="cap">처음엔 ${flag(s.early.country)} 작품이 가장 많았고, 요즘은 ${flag(s.late.country)} 작품이 가장 많아요 · 애니메이션 ${pct(s.early.anime)} → ${pct(s.late.anime)}</p>` : ''), 'wide');
 }
 
@@ -755,6 +768,10 @@ function notice(text) { document.getElementById('app').innerHTML = `<p class="no
   try {
     const blob = await (await fetch('taste.enc', { cache: 'no-store' })).json();
     DATA = await decrypt(blob, b64(k));
+    try {   // 12-19 감상 현황 책등(로고·책등 색)을 함께 읽는다. 못 읽으면 포스터 색 책등
+      const mb = await (await fetch('../archive/media.enc', { cache: 'no-store' })).json();
+      for (const it of (await decrypt(mb, b64(k))).items || []) { const id = (String(it.u).match(/[0-9a-f]{32}/) || [])[0]; if (id) SPINES[id] = it; }
+    } catch (e) {}
     render();
   } catch (e) { notice('취향 분석을 불러오지 못했어요.'); }
 })();
