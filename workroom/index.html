@@ -167,6 +167,18 @@
   body.embed .sd, body.embed .pc { max-height: calc(100vh - 92px); overflow: auto; padding: 4px 6px 0 4px; }
   body.embed .slist, body.embed .plist { max-height: calc(100vh - 92px); overflow: auto; padding: 4px 2px 0 4px; }
   @media (max-width: 640px) { body.embed .sd, body.embed .pc, body.embed .slist { max-height: none; } }
+
+  /* 캐릭터 공방 — ?view=workshop : 인물을 고르고 커맨드를 누르면 Claude 데스크톱 새 대화가 열린다 */
+  .wpick { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 14px; }
+  .wpick button { display: flex; align-items: center; gap: 6px; padding: 4px 8px 4px 4px; border-radius: 6px; }
+  .wpick button.on { background: var(--sel); } .wpick button.on .nm { font-weight: 600; }
+  .wgrp { margin-bottom: 14px; } .wgrp .mini { margin: 0 0 6px; }
+  .wcmd { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; }
+  .wcmd a { display: block; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; color: inherit; text-decoration: none; }
+  .wcmd a:hover { background: var(--hover); }
+  .wcmd b { font-weight: 600; font-size: 13px; } .wcmd span { display: block; font-size: 12px; color: var(--muted); line-height: 1.45; margin-top: 2px; }
+  .wnote { font-size: 12px; color: var(--faint); margin-top: 4px; }
+  body.embed[data-view="workshop"] [data-pane~="workshop"] { display: block !important; }
 </style>
 </head>
 <body data-tab="story">
@@ -205,6 +217,14 @@
         <div class="pbox"><div class="ph"><b>대화 프로필</b><span id="plen"></span><button data-copy="p1">복사</button></div><pre id="p1"></pre></div>
         <div class="pbox"><div class="ph"><b>유저노트</b><span id="ulen"></span><button data-copy="p2">복사</button></div><pre id="p2"></pre></div>
       </div>
+    </div>
+  </section>
+
+  <section data-pane="workshop">
+    <div class="sec"><div class="lab"><b>캐릭터 공방</b><button class="theme" title="밝게 / 어둡게"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.2"/><path d="M8 2.8v10.4a5.2 5.2 0 0 0 0-10.4z" fill="currentColor"/></svg></button><span class="h">누르면 커맨드가 복사돼요 · 「캐릭터 공방」 스레드에 붙여넣기</span></div>
+      <div class="wpick" id="wpick"></div>
+      <div id="wcmds"></div>
+      <div class="wnote">복사가 안 되면 버튼을 길게 눌러 주세요</div>
     </div>
   </section>
 
@@ -389,12 +409,36 @@ function drawPeople() {
   const m = $('#more'); if (m) m.onclick = () => { showAll = !showAll; drawPeople(); };
 }
 
+// 캐릭터 공방 커맨드 (persona-workshop 스킬과 같은 목록)
+const WS = [
+  ['만들기', [['외모','첫인상부터 버릇까지 하나씩 묻고 바로 피드백'],['뿌리','뿌리 도우미 7문항을 하나씩'],['성격','겉과 속, 몰릴 때, 누구 앞에서만'],['말투','세 상황에서 직접 한 줄씩'],['성취향','성향·가치관·끌림과 트리거를 성격과 이어서']]],
+  ['분석', [['평가','AI가 읽은 인상 · 점수 · 고칠 문장 전후'],['변화','시작 → 지금 → 흑화와 긍정 두 갈림길, 근거 장면과'],['근거','성격·애착이 드러난 장면을 #번호로'],['차이','설정과 플레이가 어긋나는 곳'],['비교시험','두 버전을 같은 장면에 넣어 비교']]],
+  ['이야기 · 내보내기', [['전개','열린 질문에서 전개안 3~5개'],['점검','크랙·블룸·제타 글자 수에 맞추기'],['정리','정한 것을 노션 인물 페이지에 반영'],['목록','지금 이 인물에게 필요한 커맨드 추천']]],
+];
+function wsPrompt(cmd) {
+  const p = P[sel] || {}; const nm = (p.name || '').split(' · ')[0];
+  return `/${cmd} ${nm}\n\n작품: ${W.name}\n인물 페이지: https://app.notion.com/p/${String(sel).replace(/-/g, '')}`;
+}
+function drawWorkshop() {
+  const box = $('#wcmds'); if (!box || !W) return;
+  $('#wpick').innerHTML = W.people.map(id => `<button class="${id === sel ? 'on' : ''}" data-p="${id}"><span class="av${P[id].mine ? ' mine' : ''}" style="background:${col(id)}">${esc(ini(id))}</span><span class="nm">${esc(name(id))}</span></button>`).join('');
+  $('#wpick').querySelectorAll('[data-p]').forEach(b => b.onclick = () => pick(b.dataset.p));
+  box.innerHTML = WS.map(([g, cs]) => `<div class="wgrp"><div class="mini">${g}</div><div class="wcmd">${cs.map(([c, d]) =>
+    `<a href="#" data-c="${c}" data-d="${esc(d)}"><b>/${c}</b><span>${d}</span></a>`).join('')}</div></div>`).join('');
+  box.querySelectorAll('a').forEach(a => a.addEventListener('click', async e => {
+    e.preventDefault(); const sp = a.querySelector('span');
+    try { await navigator.clipboard.writeText(wsPrompt(a.dataset.c)); sp.textContent = '복사됨 · 공방 스레드에 붙여넣어 주세요'; }
+    catch (er) { sp.textContent = wsPrompt(a.dataset.c).split('\n')[0]; }
+    setTimeout(() => sp.textContent = a.dataset.d, 1800);
+  }));
+}
+
 function go(i, quiet) {
   cur = Math.max(0, Math.min(W.scenes.length - 1, i));
   if (!quiet) tell({ cur });
-  drawRel(); drawScenes(); drawPeople();
+  drawRel(); drawScenes(); drawPeople(); drawWorkshop();
 }
-function pick(id, quiet) { if (sel !== id) showAll = false; sel = id; drawMap(); drawPeople(); if (!quiet) tell({ sel: id }); }
+function pick(id, quiet) { if (sel !== id) showAll = false; sel = id; drawMap(); drawPeople(); drawWorkshop(); if (!quiet) tell({ sel: id }); }
 
 function showWork(wi) {
   W = DATA.works[wi];
