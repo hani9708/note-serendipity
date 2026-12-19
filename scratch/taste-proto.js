@@ -50,6 +50,24 @@ const css = `
 .memo-it .nt::before { content: ''; position: absolute; top: -6px; left: 50%; margin-left: -16px; width: 32px; height: 11px; background: var(--tape); transform: rotate(-4deg); }
 .memo-it .nt b { display: block; font-family: "Noto Serif KR", serif; font-size: 16px; font-weight: 600; color: var(--ink); }
 .memo-it .nt s { color: #8a8478; text-decoration: none; }
+
+.pv { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.pv-row { display: flex; gap: 14px; padding: 4px 0 6px; }
+.pv-it { position: relative; width: 52px; flex: none; }
+.pv-it .pt { width: 52px; }
+.pv-tag { position: absolute; right: -14px; bottom: -8px; display: flex; flex-direction: column; align-items: flex-end; min-width: 36px; padding: 3px 6px 3px 11px;
+  background: #fbf7ef; color: #2b2925; border-radius: 2px 4px 4px 2px; clip-path: polygon(8px 0, 100% 0, 100% 100%, 8px 100%, 0 50%);
+  box-shadow: 0 1px 3px rgba(0,0,0,.2); transform: rotate(var(--tr)); transform-origin: 0 50%; line-height: 1.05; pointer-events: none;
+  filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.18)); }
+.pv-tag::before { content: ''; position: absolute; left: 5px; top: 50%; width: 4px; height: 4px; margin-top: -2px; border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 1px rgba(0,0,0,.25); }
+.pv-tag s { font-size: 9.5px; color: #8a8478; }
+.pv-tag b { font-family: "Noto Serif KR", serif; font-size: 14px; font-weight: 600; color: rgb(72,108,158); }
+.pv-tag.lo b { color: #b5602f; }
+.pv-dot { position: absolute; top: -8px; right: -10px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  font-family: "Noto Serif KR", serif; font-size: 12px; font-weight: 600; color: #2b2925; background: rgba(190,214,160,1);
+  box-shadow: 0 1px 3px rgba(0,0,0,.22), inset 0 0 0 2px rgba(255,255,255,.5); transform: rotate(var(--tr)); pointer-events: none; }
+.pv-dot.lo { background: rgba(247,186,150,1); }
+.pv-pub { font-size: 10.5px; color: var(--muted); text-align: center; margin-top: 5px; }
 `;
 let st = document.getElementById('proto-css'); if (!st) { st = document.createElement('style'); st.id = 'proto-css'; document.head.appendChild(st); }
 st.textContent = css;
@@ -123,12 +141,16 @@ window.genreSec = function (m) {
 
 window.publicSec = function (m) {
   const p = m.public; if (!p) return '';
-  const it = (x, lo, i) => { const w = W(x.id) || {}; const tp = tapeColor(w.c, ''), pp = tapeColor(w.c, 'paper'), ink = lo ? '#b5602f' : tapeColor(w.c, 'ink');
-    return `<div class="memo-it">${poster(x.id)}<div class="nt" style="--tape:${tp};--paper:${pp};--ink:${ink};--nr:${(i % 2 ? 3 : -3.5)}deg"><b>${f1(x.me)}</b><s>대중 ${f1(x.pub)}</s></div></div>`; };
+  const V = window.PUBV || 'tag';
+  const it = (x, lo, i) => {
+    if (V === 'tag') return `<div class="pv-it">${poster(x.id)}<span class="pv-tag ${lo ? 'lo' : ''}" style="--tr:${i % 2 ? 7 : -6}deg"><s>${f1(x.pub)}</s><b>${f1(x.me)}</b></span></div>`;
+    return `<div class="pv-it">${poster(x.id)}<span class="pv-dot ${lo ? 'lo' : ''}" style="--tr:${i % 2 ? 8 : -8}deg">${f1(x.me)}</span><div class="pv-pub">대중 ${f1(x.pub)}</div></div>`;
+  };
   return sec('나 vs 대중', `TMDB와 비교한 ${p.n}편`,
     `대중보다 평균 <span class="mk">${f1(Math.abs(p.gap))}점</span> ${p.gap < 0 ? '짜게' : '후하게'} 줘요.`,
-    `<div class="duo" style="grid-template-columns:1fr"><div><div class="sub">나만 더 좋아한</div><div class="memo-row">${p.mine.map((x, i) => it(x, false, i)).join('')}</div></div>
-     <div><div class="sub">다들 좋다는데 나는</div><div class="memo-row">${p.theirs.map((x, i) => it(x, true, i + 1)).join('')}</div></div></div>`);
+    `<div class="pv"><div><div class="sub">나만 더 좋아한</div><div class="pv-row">${p.mine.map((x, i) => it(x, false, i)).join('')}</div></div>
+     <div><div class="sub">다들 좋다는데 나는</div><div class="pv-row">${p.theirs.map((x, i) => it(x, true, i + 1)).join('')}</div></div></div>` +
+    (V === 'tag' ? `<p class="cap">가격표 = <s>대중 점수</s> → 내 점수</p>` : ''));
 };
 render();
 return 'ok';
