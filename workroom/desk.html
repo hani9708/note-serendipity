@@ -140,6 +140,22 @@
   .next small { display: block; font-size: 11.5px; color: var(--muted); }
   .next div { font-size: 16px; line-height: 1.6; font-weight: 600; word-break: keep-all; margin-top: 2px; }
 
+  .pick .add { color: var(--faint); border: 1px dashed var(--line); padding: 3px 10px; }
+  .pick .add:hover { color: var(--muted); border-color: var(--faint); }
+  .namein { width: 140px; margin: 0; font-size: 13px; }
+  .tow { font: inherit; font-size: 12.5px; color: var(--soft); background: transparent; border: 1px solid var(--line); border-radius: 5px; padding: 2px 6px; }
+  .lnk { font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 5px; padding: 1px 8px; }
+  .lnk:hover { background: var(--hover); color: var(--text); }
+  .muse { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .muse .mh { display: flex; gap: 8px; align-items: baseline; font-size: 14px; } .muse .mh span { font-size: 12px; color: var(--muted); }
+  .tg.sm { margin: 6px 0 4px; min-height: 0; cursor: default; } .tg.sm span { font-size: 11px; padding: 0 8px; }
+  .muse .core { font-size: 15px; line-height: 1.7; margin: 6px 0; word-break: keep-all; }
+  .seeds { display: grid; gap: 4px; margin-top: 6px; }
+  .seed { display: flex; gap: 8px; align-items: baseline; font-size: 13px; line-height: 1.6; padding-left: 12px; position: relative; word-break: keep-all; }
+  .seed::before { content: ""; position: absolute; left: 0; top: .8em; width: 4px; height: 1px; background: var(--muted); }
+  .seed span { flex: 1; }
+  .ghost.sm { width: auto; padding: 0 8px; font-size: 11.5px; white-space: nowrap; flex: none; }
+  .muse .made { font-size: 12px; color: var(--muted); margin-top: 6px; }
   @media (max-width: 900px) { .two { grid-template-columns: minmax(0, 1fr); gap: 30px; } }
   @media (max-width: 760px) { .hero { grid-template-columns: minmax(0, 1fr); gap: 22px; } }
   @media (max-width: 520px) {
@@ -191,6 +207,9 @@ const QS = new URLSearchParams(location.search);
 const WANT = (QS.get('w') || '').replace(/-/g, '');
 const dash = id => id.replace(/-/g, '').replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5');
 const plain = id => String(id || '').replace(/-/g, '');
+const DRAWER = QS.has('drawer');            // 캐릭터 서랍 — 작품 없는 내 인물 + 끌림 노트
+const MUSE_DB = '43bc8494352681f58c65c0e6605fde9d';
+let MUSES = [];
 
 let DATA, W, P, sel = null, field = '성격';
 
@@ -264,18 +283,37 @@ function setF(p, f, v) {
 const level = t => { const n = String(t || '').trim().length; return n === 0 ? 0 : n < 40 ? 1 : n < 120 ? 2 : 3; };
 
 function fromData() {
-  W = DATA.works.find(w => w.id === WANT) || DATA.works[0];
+  W = DRAWER ? { id: 'drawer', name: '캐릭터 서랍', people: [], tags: [], plan: [], questions: [] } : (DATA.works.find(w => w.id === WANT) || DATA.works[0]);
   P = {};
   Object.entries(DATA.people || {}).forEach(([id, p]) => { P[id] = { ...p, card: parseCard(p.card || ''), loaded: false }; });
   Object.assign(W, { beats: parseBeats(W.beats_txt ?? W.plan_txt ?? ''), qs: parseQs(W.qs_txt ?? ''), conflict: W.conflict || '', stake: W.stake || '', ending: W.ending || '', next: W.next || '' });
   if (W.beats_txt == null && (W.plan || []).length) W.beats = W.plan.map(t => ({ st: '위기', t }));
   if (W.qs_txt == null && (W.questions || []).length) W.qs = W.questions.map(t => ({ t, done: false }));
   sel = W.people.find(id => P[id] && P[id].mine) || W.people[0];
+  MUSES = DATA.muses || [];
 }
 
 /* 지금 노션 내용으로 바꾸기 */
 let liveWork = null;
+function mergePerson(x) {
+  const id = plain(x.id), q = x.properties, p = P[id] || (P[id] = { card: [], root: '', img: '', loaded: false });
+  p.name = prop(q, '이름').split(' · ')[0]; p.one = prop(q, '한 줄 정체'); p.seat = prop(q, '자리'); p.kind = prop(q, '종류');
+  p.mine = (p.kind || '').includes('페르소나'); p.url = x.url;
+  if (!W.people.includes(id)) W.people.push(id);
+  return id;
+}
+async function loadDrawer() {
+  const ppl = await relay('query', { db: PEOPLE_DB, body: { filter: { property: '작품', relation: { is_empty: true } }, sorts: [{ timestamp: 'created_time', direction: 'descending' }], page_size: 100 } });
+  W.people = []; (ppl.results || []).forEach(mergePerson);
+  if (!P[sel] || !W.people.includes(sel)) sel = W.people[0];
+  try {
+    const m = await relay('query', { db: MUSE_DB, body: { sorts: [{ timestamp: 'created_time', direction: 'descending' }], page_size: 50 } });
+    MUSES = (m.results || []).map(x => { const q = x.properties; return { id: plain(x.id), name: prop(q, '캐릭터'), src: prop(q, '출처'), kind: prop(q, '종류'),
+      core: prop(q, '핵심'), seed: prop(q, '씨앗'), axes: ((q['끌림의 축'] || {}).multi_select || []).map(o => o.name), made: prop(q, '만든 인물') || [], url: x.url }; });
+  } catch (e) { console.warn(e); }
+}
 async function loadWork() {
+  if (DRAWER) return loadDrawer();
   const r = await relay('query', { db: WORKS_DB, body: { filter: { property: '이름', title: { equals: W.name } }, page_size: 10 } });
   const pg = (r.results || []).find(x => plain(x.id) === W.id); if (!pg) return;
   const pr = pg.properties;
@@ -284,12 +322,7 @@ async function loadWork() {
   if (pr['갈등']) { W.conflict = prop(pr, '갈등'); W.stake = prop(pr, '걸린 것'); W.ending = prop(pr, '결말'); W.next = prop(pr, '다음 장면');
     W.beats = parseBeats(prop(pr, '전개')); W.qs = parseQs(prop(pr, '열린 질문')); }
   const ppl = await relay('query', { db: PEOPLE_DB, body: { filter: { property: '작품', relation: { contains: dash(W.id) } }, page_size: 100 } });
-  (ppl.results || []).forEach(x => {
-    const id = plain(x.id), q = x.properties, p = P[id] || (P[id] = { card: [], root: '', img: '', loaded: false });
-    p.name = prop(q, '이름').split(' · ')[0]; p.one = prop(q, '한 줄 정체'); p.seat = prop(q, '자리'); p.kind = prop(q, '종류');
-    p.mine = (p.kind || '').includes('페르소나'); p.url = x.url;
-    if (!W.people.includes(id)) W.people.push(id);
-  });
+  (ppl.results || []).forEach(mergePerson);
 }
 const loading = {};
 function loadPerson(id) {
@@ -343,6 +376,25 @@ async function savePersonField(id, f) {
   }
   await relay('block', { id: p.cardId, body: { code: { rich_text: toRt(text) } } });
 }
+async function createPerson(name, one = '', muse = null) {
+  const props = { '이름': { title: toRt(name) }, '종류': { select: { name: '🎭 페르소나' } }, '만든 사람': { select: { name: '나' } } };
+  if (one) props['한 줄 정체'] = { rich_text: toRt(one) };
+  if (!DRAWER) { props['작품'] = { relation: [{ id: dash(W.id) }] }; props['자리'] = { select: { name: W.people.some(id => P[id].mine) ? '조연' : '주인공' } }; }
+  status('인물 만드는 중…', 'busy');
+  const pg = await relay('create', { db: PEOPLE_DB, properties: props });
+  const id = mergePerson(pg); P[id].loaded = true; P[id].card = []; P[id].root = '';
+  if (muse) { try { await relay('update', { id: muse.id, properties: { '만든 인물': { relation: [...muse.made, id].map(x => ({ id: dash(x) })) } } }); muse.made.push(id); } catch (e) { console.warn(e); } }
+  status('인물을 만들었어요 · 노션 인물 DB'); sel = id; field = '뿌리';
+  return id;
+}
+function askName(btn, done) {
+  const inp = document.createElement('input'); inp.className = 'tgin namein'; inp.placeholder = '이름'; btn.replaceWith(inp); inp.focus();
+  let fired = false;
+  const go = () => { if (fired) return; fired = true; const v = inp.value.trim(); if (v) done(v).catch(e => status('못 만듦 · ' + e.message, 'bad')).finally(redraw); else redraw(); };
+  inp.onkeydown = e => { if (e.key === 'Enter') go(); if (e.key === 'Escape') { fired = true; redraw(); } };
+  inp.onblur = go;
+}
+const redraw = () => DRAWER ? (drawChar(), drawMuses()) : (drawHero(), drawChar());
 const saveWorkProp = (name, v) => queue('w:' + name, () => relay('update', { id: W.id, properties: { [name]: { rich_text: toRt(v) } } }));
 const savePersonOne = (id, v) => queue('p1:' + id, () => relay('update', { id, properties: { '한 줄 정체': { rich_text: toRt(v) } } }));
 
@@ -427,19 +479,27 @@ function syncOne(id, src) { document.querySelectorAll(`[data-p1="${id}"]`).forEa
 function drawChar() {
   const p = P[sel];
   const box = $('#char');
-  if (!p) { box.innerHTML = `<div class="lab"><b>캐릭터</b></div><p class="notice">이 작품에 인물이 아직 없어요. 노션 인물 DB에서 만들고 「작품」을 이어 주세요.</p>`; return; }
+  if (!p) { box.innerHTML = `<div class="lab"><b>캐릭터</b></div><div class="pick"><button class="add" id="addp">+ 새 인물</button></div><p class="notice">${DRAWER ? '작품 없는 내 인물이 아직 없어요. 새로 만들거나 끌림 노트 씨앗에서 시작해 보세요.' : '이 작품에 인물이 아직 없어요.'}</p>`;
+    $('#addp').onclick = e => askName(e.currentTarget, n => createPerson(n)); return; }
   const v = getF(p, field);
   box.innerHTML = `<div class="lab"><b>캐릭터</b><span class="h">고치면 바로 노션 인물 페이지에 저장</span></div>
-    <div class="pick">${W.people.slice().sort((a, b) => rank(a) - rank(b)).map(id => `<button class="${id === sel ? 'on' : ''}" data-p="${id}">${avatar(id)}${esc(P[id].name)}</button>`).join('')}</div>
+    <div class="pick">${W.people.slice().sort((a, b) => DRAWER ? 0 : rank(a) - rank(b)).map(id => `<button class="${id === sel ? 'on' : ''}" data-p="${id}">${avatar(id)}${esc(P[id].name)}</button>`).join('')}<button class="add" id="addp">+ 새 인물</button></div>
     ${ce(`class="ch1 serif" data-p1="${sel}"`, p.one || '', `${p.name}을 한 문장으로`)}
     <div class="fields">${FIELDS.map(f => { const l = level(getF(p, f)); return `<button class="${f === field ? 'on' : ''}" data-f="${f}"><span>${f}</span><span class="lv">${[0, 1, 2].map(i => `<i class="${i < l ? '' : 'o'}"></i>`).join('')}</span></button>`; }).join('')}</div>
     <div class="edit"><div class="eh"><span><b>${field === '뿌리' ? '뿌리 · 선택의 이유' : '## ' + field}</b></span><span id="cnt"></span></div>
       <textarea id="ta" rows="4" placeholder="${esc(HINT[field])}" ${p.loaded ? '' : 'disabled'}>${esc(v)}</textarea></div>
     <div class="cmd">${[CMD[field], field === '외모' ? '그림' : '', '평가', '변화', '근거'].filter(Boolean).map(c => `<button data-c="${c}">/${c}</button>`).join('')}
       ${field === '외모' ? '<a href="https://pixai.art" target="_blank" rel="noopener">PixAI 열기 ↗</a>' : ''}
-      <span class="gap"></span>${p.note ? '<button data-copy="note">유저노트 복사</button>' : ''}<a href="${esc(p.url || ('https://app.notion.com/p/' + sel))}" target="_blank" rel="noopener">노션에서 열기 ↗</a></div>`;
+      <span class="gap"></span>${DRAWER ? `<select id="tow" class="tow"><option value="">작품에 넣기…</option>${DATA.works.map(w => `<option value="${w.id}">${esc(w.name)}</option>`).join('')}</select>` : ''}${p.note ? '<button data-copy="note">유저노트 복사</button>' : ''}<a href="${esc(p.url || ('https://app.notion.com/p/' + sel))}" target="_blank" rel="noopener">노션에서 열기 ↗</a></div>`;
   bindCE(box);
   box.querySelectorAll('.pick [data-p]').forEach(b => b.onclick = () => pick(b.dataset.p));
+  $('#addp').onclick = e => askName(e.currentTarget, n => createPerson(n));
+  const mv = $('#tow'); if (mv) mv.onchange = async () => {
+    const wid = mv.value; if (!wid) return; const id = sel, wn = mv.options[mv.selectedIndex].text;
+    try { status('옮기는 중…', 'busy'); await relay('update', { id, properties: { '작품': { relation: [{ id: dash(wid) }] }, '자리': { select: { name: '주인공' } } } });
+      W.people = W.people.filter(x => x !== id); sel = W.people[0]; status(`「${wn}」 작업대로 옮겼어요`); redraw(); }
+    catch (e) { status('못 옮김 · ' + e.message, 'bad'); }
+  };
   box.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { field = b.dataset.f; drawChar(); const t = $('#ta'); if (t && !t.disabled) t.focus(); });
   const ta = $('#ta');
   const grow = () => { ta.style.height = 'auto'; ta.style.height = Math.max(120, ta.scrollHeight) + 'px'; counter(); };
@@ -537,10 +597,36 @@ function drawPlot() {
   qa.addEventListener('blur', () => { const t = readCE(qa); if (t) { const at = W.qs.findIndex(q => q.done); at < 0 ? W.qs.push({ t, done: false }) : W.qs.splice(at, 0, { t, done: false }); saveQs(); drawPlot(); } });
 }
 
-function drawAll() { skeleton(); drawHero(); drawChar(); drawPlot(); }
+function drawerSkeleton() {
+  $('#app').innerHTML = `
+  <div class="sec"><div class="lab"><b>캐릭터 서랍</b><span class="h">아직 작품이 없는 내 인물 · 「작품에 넣기」를 하면 그 작품 작업대로 옮겨 가요</span><span class="sp"></span><span class="save" id="save"></span>${THEME}</div></div>
+  <div class="two" style="margin-top:4px">
+    <div class="sec" id="char"></div>
+    <div class="sec" id="muse"></div>
+  </div>`;
+  bindTheme();
+}
+function drawMuses() {
+  const box = $('#muse'); if (!box) return;
+  box.innerHTML = `<div class="lab"><b>끌림 노트</b><span class="h">끌린 캐릭터의 원리만 가져온 씨앗</span><span class="sp"></span><button class="lnk" id="mcmd">/끌림 복사</button></div>
+    ${MUSES.length ? MUSES.map((m, i) => `<div class="muse">
+      <div class="mh"><b>${esc(m.name)}</b><span>${esc([m.src, m.kind].filter(Boolean).join(' · '))}</span></div>
+      ${m.axes.length ? `<div class="tg sm">${m.axes.map(a => `<span>${esc(a)}</span>`).join('')}</div>` : ''}
+      ${m.core ? `<div class="core serif">${esc(m.core)}</div>` : ''}
+      ${m.seed ? `<div class="seeds">${m.seed.split('\n').filter(x => x.trim()).map((sd, j) => `<div class="seed"><span>${esc(sd.replace(/^[-•]\s*/, ''))}</span><button class="ghost sm" data-m="${i}" data-s="${j}">이 씨앗으로 인물 만들기</button></div>`).join('')}</div>` : ''}
+      ${m.made.length ? `<div class="made">태어난 인물 · ${m.made.map(x => esc((P[x] || {}).name || '노션에서 보기')).join(' · ')}</div>` : ''}
+    </div>`).join('') : '<p class="notice" style="padding:8px 0">아직 비어 있어요. 책 · 영화 · AI 채팅에서 끌린 캐릭터가 생기면 「/끌림 복사」를 눌러 공방 스레드에 붙여 넣어 주세요.</p>'}`;
+  $('#mcmd').onclick = e => copy(e.currentTarget, '/끌림 \n\n(끌린 캐릭터 이름 · 작품 · 마음이 움직인 장면)');
+  box.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
+    const m = MUSES[+b.dataset.m], sd = m.seed.split('\n').filter(x => x.trim())[+b.dataset.s].replace(/^[-•]\s*/, '');
+    askName(b, n => createPerson(n, sd, m));
+  });
+}
+function drawAll() { if (DRAWER) { drawerSkeleton(); drawChar(); drawMuses(); return; } skeleton(); drawHero(); drawChar(); drawPlot(); }
 function refresh() {
   // 쓰는 중인 칸은 건드리지 않는다
   const a = document.activeElement; if (a && (a.isContentEditable || a.tagName === 'TEXTAREA' || a.tagName === 'INPUT')) return setTimeout(refresh, 1500);
+  if (DRAWER) { drawChar(); drawMuses(); return; }
   drawHero(); drawChar(); drawPlot();
 }
 
@@ -563,7 +649,7 @@ function notice(text) { $('#app').innerHTML = `<p class="notice">${text}</p>`; }
     try { DATA = await decrypt(await (await fetch('workroom.enc', { cache: 'no-store' })).json(), b64(k)); }
     catch (e) { return notice('작업대를 불러오지 못했어요.'); }
   }
-  if (!DATA.works.length) return notice('작품이 아직 없어요.');
+  if (!DATA.works.length && !DRAWER) return notice('작품이 아직 없어요.');
   fromData(); drawAll();
   status('노션과 맞추는 중…', 'busy');
   try { await loadWork(); refresh(); status('노션과 맞춤'); }
