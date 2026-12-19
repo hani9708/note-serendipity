@@ -252,19 +252,19 @@
   #pals button.on { color: var(--text); background: var(--hover); font-weight: 600; }
   #pals i { display: inline-flex; gap: 1px; } #pals i b { width: 6px; height: 10px; border-radius: 1px; display: block; }
   /* 12-19 국자: 「다른 위젯처럼 그 자체로 예쁘게」 → 그래프를 포스터로 만든 물건으로 */
-.hero.fan2 { display: grid; grid-template-columns: 270px 1fr; gap: 26px; align-items: center; }
-.hand { position: relative; height: 150px; }
-.hand .pt { position: absolute; bottom: 0; width: 74px; border-radius: 3px; transform-origin: 50% 120%;
+.hero.fan2 { display: grid; grid-template-columns: 250px 1fr; gap: 26px; align-items: center; }
+.hand { position: relative; height: 112px; }
+.hand .pt { position: absolute; bottom: 0; width: 66px; border-radius: 3px; transform-origin: 50% 120%;
   box-shadow: 0 0 0 1px rgba(0,0,0,.06), 0 3px 8px rgba(0,0,0,.18); transition: transform .25s cubic-bezier(.2,.8,.2,1); }
 .hand:hover .pt { transform: rotate(var(--r2)) translateY(-4px) !important; }
 .pile-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 14px; align-items: end; min-height: 120px; padding: 0 6px; }
 .pile { position: relative; display: flex; flex-direction: column-reverse; align-items: center; }
-.pile .sp { position: relative; display: block; height: 8px; border-radius: 1.5px; margin-top: 1px; aspect-ratio: auto; background-size: cover;
+.pile .sp { position: relative; display: block; height: 6.5px; border-radius: 1.5px; margin-top: 1px; aspect-ratio: auto; background-size: cover;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 -1px 0 rgba(0,0,0,.25), 0 1px 1.5px rgba(0,0,0,.18); transition: transform .15s; }
 .pile .sp::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--kc); border-radius: 1.5px 0 0 1.5px; }
-.pile .sp::after { content: ''; position: absolute; right: 5px; top: 2px; bottom: 2px; width: 9px; border-radius: 1px; background: rgba(255,255,255,.55); }
+.pile .sp::after { content: ''; position: absolute; right: 5px; top: 1.5px; bottom: 1.5px; width: 9px; border-radius: 1px; background: rgba(255,255,255,.55); }
 .pile .sp:hover { transform: translateX(6px) !important; }
-.pile .stand { width: 44px; margin-bottom: 2px; transform: rotate(-4deg); }
+.pile .stand { width: 38px; margin-bottom: 2px; transform: rotate(-4deg); }
 .floor { height: 3px; border-radius: 2px; background: linear-gradient(var(--faint), var(--line)); box-shadow: 0 2px 4px rgba(0,0,0,.08); margin-top: 1px; }
 .ylab2 { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 14px; padding: 0 6px; margin-top: 7px; text-align: center; }
 .ylab2 span { justify-self: center; font-size: 11.5px; font-weight: 600; padding: 1px 8px 2px; background: var(--bg); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 4px 4px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
@@ -272,17 +272,17 @@
 .leg2 { display: flex; gap: 12px; font-size: 11.5px; color: var(--muted); margin-top: 12px; }
 .leg2 i { display: inline-block; width: 4px; height: 10px; border-radius: 1px; margin-right: 5px; vertical-align: -1px; }
 .ax2 { display: grid; gap: 6px; }
-.ax2 .row { display: grid; grid-template-columns: 34px 1fr 64px; gap: 8px; align-items: end; }
-.ax2 .nm { font-size: 13px; padding-bottom: 3px; }
-.ax2 .bins { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; height: 84px; align-items: end; border-bottom: 1px solid var(--line); }
+.ax2 .row { display: grid; grid-template-columns: 40px 1fr 60px; gap: 8px; align-items: end; }
+.ax2 .nm { font-size: 13px; padding-bottom: 3px; white-space: nowrap; }
+.ax2 .bins { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; height: 62px; align-items: end; border-bottom: 1px solid var(--line); }
 .ax2 .bin { position: relative; height: 100%; }
-.ax2 .bin .pt { position: absolute; left: 50%; width: 22px; margin-left: -11px; border-radius: 1.5px; box-shadow: 0 0 0 1px rgba(0,0,0,.08), 0 1px 3px rgba(0,0,0,.2); }
+.ax2 .bin .pt { position: absolute; left: 50%; width: 20px; margin-left: -10px; border-radius: 1.5px; box-shadow: 0 0 0 1px rgba(0,0,0,.08), 0 1px 3px rgba(0,0,0,.2); }
 .ax2 .bin b { position: absolute; left: 0; right: 0; text-align: center; font-size: 10px; font-weight: 600; color: var(--muted); }
 .ax2 .mt { font-size: 11px; color: var(--muted); text-align: right; padding-bottom: 3px; line-height: 1.3; }
 .ax2 .mt b { display: block; font-family: "Noto Serif KR", serif; font-size: 17px; color: var(--text); }
-.ax2 .sc5 { display: grid; grid-template-columns: 34px 1fr 64px; gap: 8px; font-size: 10px; color: var(--faint); }
+.ax2 .sc5 { display: grid; grid-template-columns: 40px 1fr 60px; gap: 8px; font-size: 10px; color: var(--faint); }
 .ax2 .sc5 div { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; text-align: center; }
-.gmap { position: relative; height: 260px; margin: 4px 0 0; }
+.gmap { position: relative; height: 215px; margin: 4px 0 0; }
 .gmap .base { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--faint); }
 .gmap .base span { position: absolute; left: 0; top: 2px; font-size: 10px; color: var(--faint); }
 .gb { position: absolute; transform: translate(-50%, -50%); text-align: center; }
@@ -296,7 +296,7 @@
   border-radius: 1.5px; box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 3px 8px rgba(0,0,0,.14); transform: rotate(var(--nr)); }
 
 .pv { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-.pv-row { display: flex; gap: 14px; padding: 4px 0 6px; }
+.pv-row { display: flex; gap: 14px; padding: 4px 0 14px; }
 .pv-it { position: relative; width: 52px; flex: none; }
 .pv-it .pt { width: 52px; }
 .pv-tag { position: absolute; right: -8px; bottom: -8px; display: flex; flex-direction: column; align-items: flex-end; min-width: 36px; padding: 3px 6px 3px 11px;
@@ -352,7 +352,7 @@ function cover(b, cls = '') {
 }
 const sec = (lab, right, head, body, cls = '') =>
   `<section class="sec ${cls}"><div class="lab">${lab}${right ? `<span class="r">${right}</span>` : ''}</div>${head ? `<p class="head">${head}</p>` : ''}${body}</section>`;
-const popPosters = ids => ids.length ? `<div class="ps">${ids.slice(0, 12).map(id => { const w = W(id); return w ? `<span class="pt ${w.p ? '' : 'none'}" style="${w.p ? `background-image:url('${w.p}')` : ''}"></span>` : ''; }).join('')}</div>` : '';
+const popPosters = ids => ids.length ? `<div class="ps">${ids.slice(0, 10).map(id => { const w = W(id); return w ? `<span class="pt ${w.p ? '' : 'none'}" style="${w.p ? `background-image:url('${w.p}')` : ''}"></span>` : ''; }).join('')}</div>` : '';
 
 /* ---------- 🎬 영상 (Archive) ---------- */
 const KC = { '영화': '#337ea9', '시리즈': '#d9730d', '예능': '#9065b0', '애니메이션': '#337ea9' };   // 책등 왼쪽 띠 = 노션 매체 색 (올해의 작품 액자 띠와 같음)
@@ -391,10 +391,10 @@ function axesSec(m) {
   if (!m.axes.length) return '';
   const rows = m.axes.map(a => {
     const bins = a.ids.map((ids, i) => {
-      const shown = ids.slice(0, 12), n = ids.length;
+      const shown = ids.slice(0, 10), n = ids.length;
       const cards = shown.map((id, j) => { const w = W(id); if (!w) return ''; const r = (rnd() - .5) * 14;
-        return `<a class="pt" href="${w.u}" target="_blank" data-id="${id}" style="bottom:${j * 2.2}px;transform:rotate(${r.toFixed(1)}deg);background-image:url('${w.p}');z-index:${j}"></a>`; }).join('');
-      return `<div class="bin">${cards}${n ? `<b style="bottom:${(shown.length - 1) * 2.2 + 36}px">${n}</b>` : ''}</div>`;
+        return `<a class="pt" href="${w.u}" target="_blank" data-id="${id}" style="bottom:${j * 1.6}px;transform:rotate(${r.toFixed(1)}deg);background-image:url('${w.p}');z-index:${j}"></a>`; }).join('');
+      return `<div class="bin">${cards}${n ? `<b style="bottom:${(shown.length - 1) * 1.6 + 32}px">${n}</b>` : ''}</div>`;
     }).join('');
     const tag = a.sd >= 0.75 ? '넓게 퍼짐' : a.three >= 0.6 ? `3점 ${pct(a.three)}` : '';
     return `<div class="row"><span class="nm">${a.k}</span><div class="bins">${bins}</div><div class="mt"><b>${f2(a.avg)}</b>${tag}</div></div>`;
@@ -409,7 +409,7 @@ function genreSec(m) {
   const gs = m.genres.filter(g => g.avg != null); if (gs.length < 4) return '';
   const note = m.genreNote || {}, low = new Set(note.often_low || []), hot = new Set([...(note.often_low || []), ...(note.rare_high || []), ...(note.often_high || [])]);
   const xmax = Math.max(...gs.map(g => g.n)) * 1.08, ys = gs.map(g => g.avg);
-  const ymin = Math.min(...ys) - .12, ymax = Math.max(...ys) + .12, H = 260;
+  const ymin = Math.min(...ys) - .12, ymax = Math.max(...ys) + .12, H = 215;
   const X = n => 6 + 86 * n / xmax, Y = v => 14 + (H - 46) * (1 - (v - ymin) / (ymax - ymin));
   const badges = gs.map((g, i) => {
     const best = g.ids.map(id => [id, W(id)]).filter(x => x[1] && x[1].p).sort((a, b) => (b[1].sc ?? 0) - (a[1].sc ?? 0))[0];
@@ -421,7 +421,7 @@ function genreSec(m) {
       <span class="disc" style="width:${d.toFixed(0)}px;height:${d.toFixed(0)}px;background-image:url('${on && best ? best[1].p : ''}')${on ? '' : ';background-color:var(--faint);box-shadow:none'}"></span><span class="tg">${g.k}</span></div>`;
   }).join('');
   const head = note.often_low?.length ? `자주 보는 <span class="mk red">${join(note.often_low)}</span>엔 점수가 짜요.` : '자주 보는 장르와 좋아하는 장르가 비슷해요.';
-  return sec('자주 보는 장르 · 좋아하는 장르', '위로 갈수록 점수 높음 · 배지 = 그 장르 최애', head,
+  return sec('자주 보는 장르 · 좋아하는 장르', '위 = 점수 높음 · 배지 = 최애', head,
     `<div class="gmap"><div class="base" style="top:${Y(m.base).toFixed(1)}px"><span>내 평균 ${f2(m.base)}</span></div>${badges}<span class="ax">많이 본 장르 →</span></div>` +
     (note.rare_high?.length ? `<p class="cap">적게 봤어도 점수가 높은 <b>${join(note.rare_high)}</b> — 다음에 고를 때 눈여겨볼 곳이에요.</p>` : ''));
 }
