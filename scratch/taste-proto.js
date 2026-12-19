@@ -112,7 +112,7 @@ window.genreSec = function (m) {
     const ring = isLow ? 'rgba(222,128,72,.9)' : on ? 'rgba(72,108,158,.8)' : 'var(--line)';
     const tagbg = isLow ? 'rgba(247,150,92,.28)' : 'rgba(158,192,118,.42)';
     const k = popKey(() => `<div class="h">${g.k}</div><div class="m">${g.n}편 · 평균 ${f2(g.avg)} (별점 ${g.rn}편)</div>${popPosters(g.ids)}`);
-    return `<div class="gb ${on ? '' : 'dim'}" data-pop="${k}" style="left:${X(g.n).toFixed(1)}%;top:${Y(g.avg).toFixed(1)}px;--ring:${ring};--tagbg:${tagbg};--tagc:var(--text);--tr:${(i % 2 ? 2 : -2.5)}deg;${isLow && i % 2 ? '--tagtop:auto' : ''};z-index:${on ? 2 : 1}">
+    return `<div class="gb ${on ? '' : 'dim'}" data-pop="${k}" style="left:${X(g.n).toFixed(1)}%;top:${Y(g.avg).toFixed(1)}px;--ring:${ring};--tagbg:${tagbg};--tagc:var(--text);--tr:${(i % 2 ? 2 : -2.5)}deg;${isLow && [...low].indexOf(g.k) % 2 ? '--tagtop:auto' : ''};z-index:${on ? 2 : 1}">
       <span class="disc" style="width:${d.toFixed(0)}px;height:${d.toFixed(0)}px;background-image:url('${on && best ? best[1].p : ''}')${on ? '' : ';background-color:var(--faint);box-shadow:none'}"></span><span class="tg">${g.k}</span></div>`;
   }).join('');
   const head = note.often_low?.length ? `자주 보는 <span class="mk red">${join(note.often_low)}</span>엔 점수가 짜요.` : '자주 보는 장르와 좋아하는 장르가 비슷해요.';
