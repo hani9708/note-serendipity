@@ -646,7 +646,8 @@ async function decide(pid, ok) {
   } catch (e) { row && row.classList.remove('gone'); status('못 함 · ' + e.message, 'bad'); console.error(e); }
 }
 let propsOpen = false;
-const viewProps = () => (W.props || []).filter(x => !VIEW || VIEW === 'dash' || (KIND_VIEW[x.kind] || 'plot') === VIEW);
+const viewProps = () => (W.props || []).filter(x => !VIEW || VIEW === 'dash' || (KIND_VIEW[x.kind] || 'plot') === VIEW)
+  .filter(x => { if (!PERSON) return true; const n = (P[PERSON] || {}).name || ''; return !!n && ((x.t || '').includes(n) || JSON.stringify(x.job || {}).includes(n)); });   // 인물 페이지엔 그 인물 제안만
 function propsHtml() {
   const ps = viewProps(); if (!ps.length) return '';
   const T = timeline(), byUrl = {}; T.forEach(x => { if (x.url) byUrl[plain(x.url.split('/').pop().split('?')[0])] = x; });
