@@ -111,6 +111,7 @@
   @media (max-width: 900px) { .pgrid, .cgrid { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
   .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; margin-top: 34px; align-items: start; }
   .pick { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 14px; }
+  .one-p .pick { display: none; }
   .pick button { display: flex; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; border-radius: 999px; font-size: 13px; color: var(--muted); }
   .pick button:hover { background: var(--hover); }
   .pick button.on { background: var(--sel); color: var(--text); font-weight: 600; }
@@ -332,6 +333,8 @@ const HINT = {
 const CMD = { 외모: '외모', 뿌리: '뿌리', 성격: '성격', 말투: '말투' };
 const QS = new URLSearchParams(location.search);
 const WANT = (QS.get('w') || '').replace(/-/g, '');
+const PERSON = (QS.get('p') || '').replace(/-/g, '');   // 12-20 인물 페이지 맨 위: 이 인물 하나만 (작품은 인물이 든 작품에서 찾음)
+let WID = WANT, SOLO = null;                          // SOLO = 작업대에 아직 없는 작품의 인물(또는 작품 없는 인물)
 const dash = id => id.replace(/-/g, '').replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5');
 const plain = id => String(id || '').replace(/-/g, '');
 const DRAWER = QS.has('drawer');
@@ -455,13 +458,14 @@ function setKnow(x, n, st) {
 }
 
 function fromData() {
-  W = DRAWER ? { id: 'drawer', name: '캐릭터 서랍', people: [], tags: [], plan: [], questions: [] } : (DATA.works.find(w => w.id === WANT) || DATA.works[0]);
+  W = DRAWER ? { id: 'drawer', name: '캐릭터 서랍', people: [], tags: [], plan: [], questions: [] } : (SOLO ? { id: 'solo', name: '', people: [PERSON], tags: [], plan: [], questions: [] } : (DATA.works.find(w => w.id === WID) || DATA.works[0]));
   P = {};
   Object.entries(DATA.people || {}).forEach(([id, p]) => { P[id] = { ...p, card: parseCard(p.card || ''), loaded: false }; });
   Object.assign(W, { beats: parseBeats(W.beats_txt ?? W.plan_txt ?? ''), qs: parseQs(W.qs_txt ?? ''), conflict: W.conflict || '', stake: W.stake || '', ending: W.ending || '', next: W.next || '', secrets: parseSecrets(W.secrets_txt || ''), pairs: parsePairs(W.pairs_txt || ''), xcols: [], manu: W.manu || [] });
   if (W.beats_txt == null && (W.plan || []).length) W.beats = W.plan.map(t => ({ st: '위기', t }));
   if (W.qs_txt == null && (W.questions || []).length) W.qs = W.questions.map(t => ({ t, done: false }));
   sel = W.people.find(id => P[id] && P[id].mine) || W.people[0];
+  if (PERSON) sel = PERSON;
   MUSES = DATA.muses || [];
 }
 
@@ -486,6 +490,7 @@ async function loadDrawer() {
 }
 async function loadWork() {
   if (DRAWER) return loadDrawer();
+  if (SOLO) { const d = SOLO.page ? SOLO : await relay('page', { id: dash(PERSON) }); SOLO = d; mergePerson({ id: d.page.id, properties: d.page.properties, url: d.page.url }); sel = PERSON; return; }
   try {
     const pr = await relay('query', { db: PROP_DB, body: { filter: { and: [{ property: '작품', relation: { contains: dash(W.id) } }, { property: '상태', select: { equals: '💡 제안' } }] }, sorts: [{ timestamp: 'created_time', direction: 'ascending' }], page_size: 50 } });
     W.props = (pr.results || []).map(x => { const q = x.properties; let job = null; try { job = JSON.parse(prop(q, '반영할 것') || 'null'); } catch (e) {}
@@ -1076,7 +1081,7 @@ try { const t = localStorage.getItem('widget-theme'); if (t === 'light' || t ===
 let syncT = null;
 if (BC) BC.onmessage = e => {
   const m = e.data || {}; if (!W || m.w !== W.id) return;
-  if (m.t === 'pick' && $('#char') && m.id !== sel) pick(m.id, true);
+  if (m.t === 'pick' && $('#char') && m.id !== sel && !PERSON) pick(m.id, true);
   if (m.t === 'saved') { clearTimeout(syncT); syncT = setTimeout(function again() {
     if (Object.keys(jobs).length || busy) { syncT = setTimeout(again, 1500); return; }
     loadWork().then(refresh).catch(() => {});
@@ -1091,7 +1096,20 @@ function notice(text) { $('#app').innerHTML = `<p class="notice">${text}</p>`; }
     try { DATA = await decrypt(await (await fetch('workroom.enc', { cache: 'no-store' })).json(), b64(k)); }
     catch (e) { return notice('작업대를 불러오지 못했어요.'); }
   }
-  if (!DATA.works.length && !DRAWER) return notice('작품이 아직 없어요.');
+  if (WANT === 'TEMPLATE' || PERSON === 'TEMPLATE') return notice('새로 만든 페이지예요 · 매시 20분 동기화 때 이 페이지와 연결돼요.');
+  if (PERSON) {
+    document.body.classList.add('one-p');
+    const hit = DATA.works.find(w => w.id === WANT && (w.people || []).includes(PERSON)) || DATA.works.find(w => (w.people || []).includes(PERSON));
+    if (hit) WID = hit.id;
+    else {
+      try { const d = await relay('page', { id: dash(PERSON) });
+        const rel = (((d.page.properties || {})['작품'] || {}).relation || []).map(x => plain(x.id));
+        const k = rel.find(id => DATA.works.some(w => w.id === id));
+        if (k) WID = k; else SOLO = d;
+      } catch (e) { return notice('이 인물을 불러오지 못했어요 · ' + e.message); }
+    }
+  } else if (WANT && !DRAWER && !DATA.works.some(w => w.id === WANT)) return notice('이 작품은 아직 작업대에 없어요 · 매시 20분 동기화 뒤에 열려요.');
+  if (!DATA.works.length && !DRAWER && !SOLO) return notice('작품이 아직 없어요.');
   fromData(); drawAll();
   status('노션과 맞추는 중…', 'busy');
   try { await loadWork(); refresh(); status('노션과 맞춤'); }
