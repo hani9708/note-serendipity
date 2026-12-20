@@ -46,6 +46,7 @@
   * { box-sizing: border-box; margin: 0; }
   html, body { height: 100%; }
   body {
+    padding: 10px 0; /* 위아래 여백은 body에: main 바깥 여백이 넘쳐 임베드에 스크롤바가 생기지 않게 */
     background: var(--bg);
     color: var(--text);
     font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple SD Gothic Neo", "Noto Sans KR", "Apple Color Emoji", Arial, sans-serif;
@@ -55,11 +56,11 @@
   }
   .serif { font-family: "Noto Serif KR", serif; }
   main {
-    min-height: calc(100% - 20px);
+    min-height: 100%;
     display: grid;
     grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
     gap: 0 40px;
-    margin: 10px 4px;
+    margin: 0 4px;
     padding-top: 7px;
     border-top: 1px solid var(--rule); /* 두 칸을 잇는 가로줄 하나 */
   }
