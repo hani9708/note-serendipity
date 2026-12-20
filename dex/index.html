@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>공부 도감</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap">
+<style>
+  :root {
+    --bg: #ffffff; --text: rgb(55,53,47); --muted: rgba(55,53,47,.5); --faint: rgba(55,53,47,.32);
+    --line: rgba(55,53,47,.12); --card: #ffffff; --hover: rgba(55,53,47,.06);
+    --shadow: 0 0 0 1px rgba(15,15,15,.06), 0 1px 2px rgba(15,15,15,.08);
+    --pop: 0 0 0 1px rgba(15,15,15,.05), 0 3px 6px rgba(15,15,15,.1), 0 9px 24px rgba(15,15,15,.2);
+    --t-default:#e9e8e5; --t-gray:#e3e2e0; --t-brown:#eee0da; --t-orange:#fadec9; --t-yellow:#fdecc8; --t-green:#dbeddb; --t-blue:#d3e5ef; --t-purple:#e8deee; --t-pink:#f5e0e9; --t-red:#ffe2dd;
+    --c-default:#787774; --c-gray:#787774; --c-brown:#9f6b53; --c-orange:#d9730d; --c-yellow:#cb912f; --c-green:#448361; --c-blue:#337ea9; --c-purple:#9065b0; --c-pink:#c14c8a; --c-red:#d44c47;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --dark: 1; } }
+  :root[data-theme="dark"], :root.dk {
+    --bg:#191919; --text:rgba(255,255,255,.81); --muted:rgba(255,255,255,.45); --faint:rgba(255,255,255,.28);
+    --line:rgba(255,255,255,.1); --card:#202020; --hover:rgba(255,255,255,.05);
+    --shadow: 0 0 0 1px rgba(255,255,255,.07); --pop: 0 0 0 1px rgba(255,255,255,.08), 0 3px 6px rgba(0,0,0,.4), 0 9px 24px rgba(0,0,0,.5);
+    --t-default:#2f2f2f; --t-gray:#2f2f2f; --t-brown:#4a3228; --t-orange:#5c3b23; --t-yellow:#56452f; --t-green:#243d30; --t-blue:#143a4e; --t-purple:#3c2d49; --t-pink:#4e2c3c; --t-red:#522e2a;
+    --c-default:#9b9b9b; --c-gray:#9b9b9b; --c-brown:#ba856f; --c-orange:#c77d48; --c-yellow:#ca9849; --c-green:#529e72; --c-blue:#5e87c9; --c-purple:#9d68d3; --c-pink:#d15796; --c-red:#df5452;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--text); padding: 14px 18px 24px;
+    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif; font-size: 13px; }
+  .serif { font-family: "Noto Serif KR", "Apple SD Gothic Neo", serif; }
+  header { display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px; }
+  .theme { border: 0; background: none; color: var(--muted); cursor: pointer; padding: 2px 4px; border-radius: 4px; font-size: 13px; }
+  .theme:hover { background: var(--hover); }
+  h1 { font-size: 16px; font-weight: 600; }
+  .total { color: var(--muted); font-size: 12.5px; }
+  .read { color: var(--text); font-size: 13px; line-height: 1.6; margin: 2px 0 16px; }
+  .read mark { background: rgba(255, 212, 0, .28); color: inherit; padding: 0 2px; border-radius: 2px; }
+  h2 { font-size: 12px; font-weight: 500; color: var(--muted); margin: 0 0 8px; letter-spacing: .02em; }
+  .recent { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 12px; margin-bottom: 22px; }
+  .recent .card .art { aspect-ratio: 3/2; }
+  .recent .card .nm { font-size: 13px; }
+  .subj { margin-bottom: 18px; }
+  .subj-h { display: flex; align-items: baseline; gap: 8px; padding-bottom: 6px; margin-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .subj-h .nm2 { font-size: 15px; font-weight: 600; }
+  .subj-h .meta { color: var(--muted); font-size: 12px; }
+  .sec { display: flex; gap: 6px; align-items: baseline; margin: 8px 0 5px; font-size: 11.5px; color: var(--muted); }
+  .sec i { width: 7px; height: 7px; border-radius: 2px; display: inline-block; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 8px 7px; }
+  .grid .card .nm { display: none; }
+  .grid .card .no { margin-top: 3px; font-size: 10px; }
+  .grid .card .bign { font-size: 12px; }
+  .card { position: relative; cursor: pointer; text-decoration: none; color: inherit; display: block; min-width: 0; }
+  .card .art { aspect-ratio: 3/2; border-radius: 5px; overflow: hidden; box-shadow: var(--shadow); background: var(--t); display: flex; align-items: center; justify-content: center; transition: transform .15s ease, box-shadow .15s ease; }
+  .card:hover .art { transform: translateY(-2px); box-shadow: var(--pop); }
+  .card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .card .bign { font-size: 14px; color: var(--c); font-weight: 600; }
+  .card .no { margin-top: 5px; font-size: 10.5px; color: var(--muted); display: flex; gap: 4px; align-items: center; }
+  .card .lv { color: var(--c); letter-spacing: -1px; }
+  .card .nm { font-size: 11.5px; line-height: 1.35; margin-top: 1px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .past { display: flex; flex-wrap: wrap; gap: 8px; }
+  .shelfbtn { border: 0; background: var(--hover); color: var(--text); border-radius: 6px; padding: 7px 11px; cursor: pointer; font: inherit; display: flex; gap: 8px; align-items: baseline; }
+  .shelfbtn:hover { background: var(--line); }
+  .shelfbtn b { font-weight: 600; }
+  .shelfbtn span { color: var(--muted); font-size: 12px; }
+  .shelfbtn[aria-expanded="true"] { outline: 1px solid var(--line); }
+  #pop { position: fixed; z-index: 10; width: 250px; background: var(--card); border-radius: 8px; box-shadow: var(--pop); padding: 10px; display: none; pointer-events: none; }
+  #pop img { width: 100%; aspect-ratio: 3/2; object-fit: cover; border-radius: 5px; display: block; margin-bottom: 8px; }
+  #pop .t { font-size: 14px; font-weight: 600; line-height: 1.35; }
+  #pop .s { font-size: 11.5px; color: var(--muted); margin: 3px 0 6px; }
+  #pop .tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  #pop .tags span { background: var(--hover); border-radius: 3px; padding: 1px 5px; font-size: 11px; }
+  #pop .go { margin-top: 7px; font-size: 11px; color: var(--faint); }
+  .empty { color: var(--muted); padding: 20px 0; }
+</style>
+</head>
+<body>
+<header><button class="theme" onclick="toggleTheme()" title="테마">◐</button><h1 class="serif">공부 도감</h1><span class="total" id="total"></span></header>
+<p class="read" id="read"></p>
+<div id="app"></div>
+<div id="pop"></div>
+<script>
+// 열쇠는 주소 # 뒤에만 (서버로 안 감). 암호: HMAC-SHA256 카운터 키스트림 + 태그 — 책장과 같음.
+const THEME_KEY = 'widget-theme', THEMES = ['auto', 'light', 'dark'], root = document.documentElement;
+const themeNow = () => { try { return localStorage.getItem(THEME_KEY) || 'auto'; } catch (e) { return 'auto'; } };
+function applyTheme(t) {
+  if (t === 'light' || t === 'dark') root.dataset.theme = t; else delete root.dataset.theme;
+  const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  root.classList.toggle('dk', dark && t === 'auto');
+}
+function toggleTheme() { const n = THEMES[(THEMES.indexOf(themeNow()) + 1) % 3]; try { n === 'auto' ? localStorage.removeItem(THEME_KEY) : localStorage.setItem(THEME_KEY, n); } catch (e) {} applyTheme(n); }
+applyTheme(themeNow());
+addEventListener('storage', e => { if (e.key === THEME_KEY) applyTheme(e.newValue || 'auto'); });
+
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ROMAN = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V' };
+const short = s => (s || '').replace(/^[IVX]+\.\s*/, '').replace(/^Section \d+:\s*/, '').replace(/^[A-Z]\d?\s·\s/, '').replace(/^\d+\s·\s/, '').replace(/ and (bacteriology|diagnostics)$/, '');
+const LVNAME = { 1: '', 2: '2회독', 3: '3회독' };
+let D, ALL = [];
+
+function card(t, s, big) {
+  const art = t.img ? `<img src="${t.img}" alt="" loading="lazy">` : `<span class="bign serif">${esc(t.no)}</span>`;
+  const lv = t.lv >= 2 ? `<span class="lv">${'●'.repeat(t.lv - 1)}</span>` : '';
+  return `<a class="card" href="${esc(t.url)}" target="_blank" rel="noopener" data-i="${t._i}" style="--t:var(--t-${t.c});--c:var(--c-${t.c})">
+    <div class="art">${art}</div>
+    <div class="no">${big ? esc(s.name) + ' · ' + esc(t.no) : (t.img ? esc(t.no) : '')} ${lv}</div>
+    <div class="nm serif">${esc(t.name)}</div></a>`;
+}
+
+function render() {
+  const subs = D.subjects.map(s => ({ ...s, got: s.topics.filter(t => t.lv > 0) }));
+  subs.forEach(s => s.topics.forEach(t => { t._i = ALL.length; t._s = s; ALL.push(t); }));
+  const got = subs.flatMap(s => s.got);
+  if (!got.length) { document.getElementById('app').innerHTML = '<p class="empty">아직 모은 카드가 없어요.</p>'; return; }
+  const up = got.filter(t => t.lv >= 2).length;
+  document.getElementById('total').textContent = `모은 카드 ${got.length}장` + (up ? ` · 그중 두 번 이상 본 카드 ${up}장` : '');
+
+  // 해석 한 줄: 지금 학기 과목에서 가장 많이 모은 칸
+  const cur = subs.filter(s => s.term === subs[0].term && s.got.length);
+  let best = null;
+  cur.forEach(s => { const m = {}; s.got.forEach(t => m[t.sec] = (m[t.sec] || 0) + 1);
+    Object.entries(m).forEach(([k, n]) => { if (!best || n > best.n) best = { s, k, n, all: s.topics.filter(t => t.sec === k).length }; }); });
+  const nowN = cur.reduce((a, s) => a + s.got.length, 0);
+  let line = `이번 학기에 모은 카드는 <mark>${nowN}장</mark>이에요.`;
+  if (best) line += ` 가장 많이 모은 칸은 ${esc(best.s.name)} ${esc(short(best.k))}${best.n === best.all ? `, ${best.n}장이 다 모였어요.` : ` (${best.n}장)예요.`}`;
+  document.getElementById('read').innerHTML = line;
+
+  const recent = [...got].sort((a, b) => (b.e || '').localeCompare(a.e || '')).slice(0, 6);
+  let h = `<h2>최근 모은 카드</h2><div class="recent">${recent.map(t => card(t, t._s, true)).join('')}</div>`;
+
+  const nowSubs = subs.filter(s => s.term === subs[0].term && s.got.length);
+  const pastSubs = subs.filter(s => s.term !== subs[0].term && s.got.length);
+  for (const s of nowSubs) h += album(s, true);
+  if (pastSubs.length) {
+    h += `<h2 style="margin-top:6px">지난 학기</h2><div class="past">${pastSubs.map(s => `<button class="shelfbtn" aria-expanded="false" data-k="${s.key}"><b class="serif">${esc(s.name)}</b><span>${esc(s.term)} · ${s.got.length}장</span></button>`).join('')}</div>`;
+    h += pastSubs.map(s => `<div class="pastalbum" id="pa-${s.key}" hidden>${album(s, false)}</div>`).join('');
+  }
+  document.getElementById('app').innerHTML = h;
+  document.querySelectorAll('.shelfbtn').forEach(b => b.onclick = () => {
+    const el = document.getElementById('pa-' + b.dataset.k), open = el.hidden;
+    document.querySelectorAll('.pastalbum').forEach(x => x.hidden = true);
+    document.querySelectorAll('.shelfbtn').forEach(x => x.setAttribute('aria-expanded', 'false'));
+    el.hidden = !open; b.setAttribute('aria-expanded', String(open));
+  });
+}
+
+function album(s, head) {
+  const secs = [];
+  s.got.forEach(t => { let g = secs.find(x => x.k === t.sec); if (!g) secs.push(g = { k: t.sec, c: t.c, ts: [] }); g.ts.push(t); });
+  let h = `<section class="subj">`;
+  if (head) h += `<div class="subj-h"><span class="nm2 serif">${esc(s.name)}</span><span class="meta">${s.got.length}장</span></div>`;
+  for (const g of secs) {
+    if (secs.length > 1 || g.k) h += `<div class="sec"><i style="background:var(--c-${g.c})"></i>${esc(short(g.k) || '기타')} · ${g.ts.length}</div>`;
+    h += `<div class="grid">${g.ts.map(t => card(t, s, false)).join('')}</div>`;
+  }
+  return h + `</section>`;
+}
+
+// 말풍선 (노션 팝업 모양)
+const pop = document.getElementById('pop');
+document.addEventListener('mouseover', e => {
+  const c = e.target.closest('.card'); if (!c) { pop.style.display = 'none'; return; }
+  const t = ALL[+c.dataset.i], s = t._s;
+  pop.innerHTML = `${t.img ? `<img src="${t.img}" alt="">` : ''}<div class="t serif">${esc(t.name)}</div>
+    <div class="s">${esc(s.name)} · ${esc(t.no)} · ${esc(short(t.sec))}${t.lv >= 2 ? ' · ' + LVNAME[t.lv] : ''}</div>
+    ${(t.dis || []).length ? `<div class="tags">${t.dis.map(d => `<span>${esc(d.split(';')[0])}</span>`).join('')}</div>` : ''}
+    <div class="go">누르면 노션에서 열려요</div>`;
+  const r = c.getBoundingClientRect(), W = 250;
+  let x = r.left + r.width / 2 - W / 2; x = Math.max(8, Math.min(innerWidth - W - 8, x));
+  pop.style.left = x + 'px'; pop.style.display = 'block';
+  const ph = pop.offsetHeight; let y = r.bottom + 8; if (y + ph > innerHeight - 8) y = r.top - ph - 8;
+  pop.style.top = Math.max(8, y) + 'px';
+});
+addEventListener('scroll', () => pop.style.display = 'none', true);
+
+const b64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+async function hmac(key, data) { return new Uint8Array(await crypto.subtle.sign('HMAC', key, data)); }
+function cat(...p) { const o = new Uint8Array(p.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of p) { o.set(x, i); i += x.length; } return o; }
+async function decrypt(blob, rawKey) {
+  const key = await crypto.subtle.importKey('raw', rawKey, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const n = b64(blob.n), c = b64(blob.c), t = b64(blob.t);
+  const tag = (await hmac(key, cat(new TextEncoder().encode('tag'), n, c))).slice(0, 16);
+  if (tag.some((x, i) => x !== t[i])) throw new Error('열쇠가 맞지 않아요');
+  const out = new Uint8Array(c.length), jobs = [];
+  for (let i = 0, ctr = 0; i < c.length; i += 32, ctr++) {
+    const cb = new Uint8Array(4); new DataView(cb.buffer).setUint32(0, ctr);
+    const at = i; jobs.push(hmac(key, cat(n, cb)).then(ks => { for (let j = 0; j < 32 && at + j < c.length; j++) out[at + j] = c[at + j] ^ ks[j]; }));
+    if (jobs.length >= 2048) { await Promise.all(jobs); jobs.length = 0; }
+  }
+  await Promise.all(jobs);
+  return JSON.parse(new TextDecoder().decode(out));
+}
+function notice(t) { document.getElementById('app').innerHTML = `<p class="empty">${t}</p>`; }
+(async () => {
+  if (window.PREVIEW_DATA) { D = window.PREVIEW_DATA; return render(); }
+  const k = new URLSearchParams(location.hash.slice(1)).get('k');
+  if (!k) return notice('주소에 열쇠가 없어요.');
+  notice('카드를 펼치는 중…');
+  try { D = await decrypt(await (await fetch('dex.enc', { cache: 'no-store' })).json(), b64(k)); render(); }
+  catch (e) { notice('도감을 불러오지 못했어요.'); }
+})();
+</script>
+</body>
+</html>
