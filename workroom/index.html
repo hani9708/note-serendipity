@@ -513,6 +513,8 @@ function start() {
     if (m.cur != null && m.cur !== cur) go(m.cur, true);
     if (m.sel && m.sel !== sel && P[m.sel]) pick(m.sel, true);
   };
+  if (WANT === 'TEMPLATE') return notice('새로 만든 페이지예요 · 매시 20분 동기화 때 이 페이지와 연결돼요.');
+  if (VIEW && WANT && !DATA.works.some(w => w.id === WANT)) return notice('이 작품은 아직 작업실에 없어요 · 매시 20분 동기화 뒤에 열려요.');
   if (DATA.works.length) showWork(Math.max(0, DATA.works.findIndex(w => w.id === WANT)));
 }
 
