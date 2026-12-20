@@ -99,7 +99,53 @@
   .v-chars .sec .lab, .v-plot .sec .lab { padding-right: 150px; }
   .lab b { white-space: nowrap; }
   @media (max-width: 520px) { body[class*="v-"] .sec .lab .h { display: none; } }
-  .v-dash #app, .v-secrets #app { padding-top: 22px; }
+  .v-dash #app, .v-secrets #app, .v-threads #app { padding-top: 22px; }
+  /* 복선 — 실 (12-21) */
+  .fs { --nc: 150px; }
+  .fs-ax, .fs-row { display: grid; grid-template-columns: var(--nc) minmax(0, 1fr); align-items: center; }
+  .fs-ax { font-size: 10.5px; color: var(--faint); height: 16px; }
+  .fs-ax .fs-l { height: 16px; } .fs-ax .fs-l span { position: absolute; transform: translateX(-50%); top: 0; }
+  .fs-ax.bot { margin-bottom: 2px; }
+  .fs-row { min-height: 40px; border-radius: 4px; cursor: pointer; transition: background .12s; }
+  .fs-row:hover, .fs-row.on { background: var(--hover); }
+  .fs-n { padding: 4px 10px 4px 4px; line-height: 1.3; min-width: 0; }
+  .fs-n .serif { font-size: 13px; display: block; word-break: keep-all; }
+  .fs-n small { font-size: 10.5px; color: var(--muted); }
+  .fs-n small .ok { color: var(--ok); } .wn { color: var(--warn); }
+  .fs-l { position: relative; height: 40px; margin: 0 8px; }
+  .fs-now { position: absolute; top: 0; bottom: 0; width: 6px; margin-left: -3px; background: var(--hl); }
+  .fs-bar { position: absolute; top: 19px; height: 1.5px; background: var(--rule); }
+  .fs-dash { position: absolute; top: 19px; height: 0; border-top: 1.5px dashed var(--warn); opacity: .85; }
+  .fs-d { position: absolute; top: 14px; width: 11px; height: 11px; margin-left: -5.5px; border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 1.5px var(--rule); transition: transform .12s; }
+  .fs-d.e { top: 16px; width: 7px; height: 7px; margin-left: -3.5px; background: var(--rule); box-shadow: none; }
+  .fs-d.y { background: var(--rule); }
+  .fs-row:hover .fs-d { transform: scale(1.18); }
+  .fs-w { position: absolute; top: 1px; font-size: 10.5px; color: var(--warn); white-space: nowrap; }
+  .fs-empty { position: absolute; top: 11px; font-size: 11.5px; color: var(--faint); }
+  .fs-ed { margin: 2px 0 8px var(--nc); padding: 8px 10px; border-left: 2px solid var(--rule); background: var(--hover); border-radius: 0 4px 4px 0; }
+  .fs-er { margin-bottom: 4px; } .fs-t { font-size: 14px; } .fs-q { font-size: 12.5px; color: var(--soft); }
+  .fs-pos { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .fs-pos label { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .fs-pos input { width: 48px; font: inherit; font-size: 12px; color: var(--text); background: var(--bg); border: 0; border-radius: 4px; padding: 2px 6px; box-shadow: inset 0 0 0 1px var(--line); outline: none; }
+  .fs-pos input:focus { box-shadow: inset 0 0 0 1px var(--faint), 0 0 0 3px var(--sel); }
+  .fs-c { display: inline-flex; align-items: center; gap: 2px; font-size: 11.5px; color: var(--soft); padding: 0 3px 0 7px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); }
+  .fs-c button { color: var(--faint); font-size: 12px; padding: 0 3px; } .fs-c button:hover { color: var(--warn); }
+  .fs-b { font-size: 11.5px; color: var(--soft); padding: 2px 8px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--line); }
+  .fs-b:hover { background: var(--hover); color: var(--text); } .fs-b.del:hover { color: var(--warn); }
+  .fs-pos .sp { flex: 1; }
+  .fs .qadd { margin-top: 8px; }
+  .fs .legend { font-size: 11px; color: var(--muted); margin-top: 6px; }
+  .fs-read { font-size: 12.5px; color: var(--soft); margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line); line-height: 1.7; word-break: keep-all; }
+  .fs-read b { color: var(--text); font-weight: 600; } .fs mark { background: var(--hl); color: inherit; padding: 0 2px; }
+  @media (max-width: 560px) {
+    .fs { --nc: 0px; }
+    .fs-row { grid-template-columns: 1fr; padding-top: 4px; } .fs-ax { grid-template-columns: 0 1fr; }
+    .fs-n { padding: 2px 4px 0; display: flex; gap: 8px; align-items: baseline; } .fs-n .serif { display: inline; }
+    .fs-l { height: 34px; } .fs-bar, .fs-dash { top: 18px; } .fs-d { top: 13px; } .fs-d.e { top: 15px; } .fs-w { top: 0; }
+    .fs-ed { margin-left: 0; }
+  }
+
+  .v-dash .cast { margin-top: 16px; }   /* 12-20 국자: 원이 위 경계선에 붙어 보임 → 왼쪽 태그 줄과 같은 높이로 내림 */
   .v-dash #now { margin-top: 30px; }
   .nowg { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 18px 28px; margin-bottom: 18px; }
   .nc .nk { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
@@ -121,6 +167,26 @@
   .pick button:hover { background: var(--hover); }
   .pick button.on { background: var(--sel); color: var(--text); font-weight: 600; }
   .ch1 { font-size: 17px; line-height: 1.6; margin-bottom: 14px; word-break: keep-all; }
+  /* 12-20 국자: 캐릭터 공방 프로필처럼 — 얼굴 액자 + 이름 · 별칭 · 한 줄 · 꼬리표 · 카드 채움 */
+  .prof { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 18px; align-items: start; margin-bottom: 18px; }
+  .por { aspect-ratio: 4 / 5; border-radius: 10px; background-size: cover; background-position: center 30%; position: relative; overflow: hidden; }
+  .por.none { background: none !important; border: 1px dashed var(--faint); display: grid; place-items: center; text-align: center; }
+  .por.none b { font-family: "Noto Serif KR", "Apple Myungjo", serif; font-size: 22px; font-weight: 600; color: var(--muted); letter-spacing: -0.02em; display: block; }
+  .por.none small { display: block; font-size: 10.5px; color: var(--faint); margin-top: 4px; }
+  .pinfo { min-width: 0; padding-top: 2px; }
+  .pn { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+  .pn b { font-family: "Noto Serif KR", "Apple Myungjo", serif; font-size: 21px; font-weight: 600; letter-spacing: -0.01em; }
+  .pn span { font-size: 12.5px; color: var(--muted); }
+  .prof .ch1 { font-size: 15px; line-height: 1.6; margin: 0 0 9px; color: var(--text); }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 11px; }
+  .chips span { font-size: 12px; padding: 2px 9px; border-radius: 999px; background: var(--sel); color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chips span b { font-weight: 600; color: var(--text); margin-right: 4px; }
+  .pbar { display: flex; align-items: center; gap: 9px; font-size: 11.5px; color: var(--muted); }
+  .pbar .bar { flex: 1; max-width: 180px; height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; }
+  .pbar .bar i { display: block; height: 100%; background: var(--text); border-radius: 4px; transition: width .3s; }
+  .pbar a { margin-left: auto; color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .pbar a:hover { color: var(--text); border-color: var(--faint); }
+  @media (max-width: 520px) { .prof { grid-template-columns: 88px minmax(0, 1fr); gap: 14px; } .pbar a { margin-left: 0; } .pbar { flex-wrap: wrap; } }
   .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; margin-bottom: 12px; }
   .fields button { display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding: 7px 6px; margin: 0 -6px; border-bottom: 1px solid var(--line); border-radius: 0; text-align: left; }
   .fields button:hover { background: var(--hover); }
@@ -344,7 +410,7 @@ const dash = id => id.replace(/-/g, '').replace(/^(.{8})(.{4})(.{4})(.{4})(.{12}
 const plain = id => String(id || '').replace(/-/g, '');
 const DRAWER = QS.has('drawer');
 const VIEW = DRAWER ? '' : (QS.get('view') || '');   // 12-20 작품 페이지 토글마다 하나씩: dash · chars · plot · secrets (없으면 한 장짜리)
-const KIND_VIEW = { '비밀 장부': 'secrets', '열린 질문': 'plot', '전개': 'plot', '다음 장면': 'plot', '관계 설계': 'chars', '인물 기록': 'chars' };
+const KIND_VIEW = { '비밀 장부': 'secrets', '열린 질문': 'plot', '전개': 'plot', '다음 장면': 'plot', '관계 설계': 'chars', '인물 기록': 'chars', '복선': 'threads' };
 const BC = ('BroadcastChannel' in window) ? new BroadcastChannel('desk') : null;   // 같은 작품의 다른 보기와 맞추기
 const tell = m => { try { BC && BC.postMessage({ ...m, w: W && W.id }); } catch (e) {} };            // 캐릭터 서랍 — 작품 없는 내 인물 + 끌림 노트
 const MUSE_DB = '43bc8494352681f58c65c0e6605fde9d';
@@ -439,6 +505,126 @@ function parseSecrets(s) { return String(s || '').replace(/\\([|~])/g, '$1').spl
   return { t: t.trim(), k, h }; }); }
 const chainText = c => c.map(e => e.st + (e.at != null ? '@' + e.at : '')).join('→');
 const secretsText = () => W.secrets.filter(x => x.t.trim()).map(x => { const e = Object.keys(x.k).filter(n => x.k[n]); return x.t.trim() + (e.length ? ' | ' + e.map(n => `${n}:${chainText((x.h || {})[n] || [{ st: x.k[n], at: null }])}`).join(' · ') : ''); }).join('\n');
+/* 복선 — 「떡밥 | 메모 | 심음 3 · 다시 9, 26 · 거둠 31」 (12-21) */
+const FS_POS = /^(심음|다시|거둠)\s/;
+function parseThreads(s) {
+  return String(s || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+    const a = l.split(' | '); let t = a[0], q = '', pos = '';
+    if (a.length >= 3) { q = a.slice(1, -1).join(' | '); pos = a[a.length - 1]; }
+    else if (a.length === 2) { if (FS_POS.test(a[1].trim())) pos = a[1]; else q = a[1]; }
+    const x = { t: t.trim(), q: q.trim(), p: null, e: [], y: null };
+    pos.split(' · ').forEach(part => { const m = part.trim().match(/^(심음|다시|거둠)\s+(.*)$/); if (!m) return;
+      const ns = (m[2].match(/\d+(?:\.\d+)?/g) || []).map(Number);
+      if (m[1] === '심음') x.p = ns[0] ?? null; else if (m[1] === '거둠') x.y = ns[0] ?? null; else x.e = ns; });
+    x.e = [...new Set(x.e)].sort((a, b) => a - b);
+    return x; });
+}
+const fsClean = s => String(s || '').replace(/\s*\|\s*/g, ' / ').replace(/\n/g, ' ').trim();
+const threadsText = () => (W.threads || []).filter(x => x.t.trim()).map(x => {
+  const pos = [x.p != null ? '심음 ' + x.p : '', x.e.length ? '다시 ' + x.e.join(', ') : '', x.y != null ? '거둠 ' + x.y : ''].filter(Boolean).join(' · ');
+  const q = fsClean(x.q); return [fsClean(x.t), q, pos].filter(Boolean).join(' | '); }).join('\n');
+let fsOpen = null;
+const fsUnit = () => (W.scenes || []).length ? '장면' : '화';
+const fsAfter = g => fsUnit() === '화' ? `${g.a}화 뒤 ${g.g}화` : `${g.a}번 장면 뒤 ${g.g}장면`;
+const fsCount = n => ['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉', '열'][n] || n + '개';
+function fsPts(x) { return [x.p, ...x.e, x.y].filter(n => n != null).sort((a, b) => a - b); }
+function fsGap(x, now) {   // 가장 길게 안 나온 구간 [a, b] (b = 다음에 나온 곳, 안 거둔 실은 지금까지)
+  const P = fsPts(x); if (!P.length) return null;
+  const end = x.y != null ? x.y : now;
+  const Q = P.filter(n => end == null || n <= end); if (x.y == null && now != null && Q[Q.length - 1] < now) Q.push(now);
+  let best = null; for (let i = 1; i < Q.length; i++) { const g = Q[i] - Q[i - 1] - 1; if (!best || g > best.g) best = { a: Q[i - 1], b: Q[i], g, open: x.y == null && Q[i] === now && !P.includes(now) }; }
+  return best;
+}
+function threadsHtml() {
+  const TH = W.threads || [], T = timeline(), now = nowNo(), U = fsUnit();
+  const title = {}; T.forEach(x => { title[x.no] = x.t; }); (W.manu || []).forEach(m => { if (m.no != null && !title[m.no]) title[m.no] = m.t; });
+  const nums = TH.flatMap(fsPts); const N = Math.max(now || 0, ...nums, 10);
+  const X = n => ((n - 1) / (N - 1) * 100).toFixed(2) + '%';
+  const tip = n => `${n}${U === '화' ? '화' : ''}${title[n] ? ' 「' + title[n] + '」' : ''}`;
+  const limit = Math.max(6, Math.ceil(N / 3));
+  const step = N <= 12 ? 1 : N <= 40 ? 5 : 10, ticks = [1]; for (let n = step; n < N; n += step) if (n > 1 && N - n >= step / 2) ticks.push(n); ticks.push(N);
+  const st = x => { if (x.y != null && (now == null || x.y <= now)) return now == null ? `<span>거둠 ${x.y}</span>` : `<span class="ok">거둠 ${x.y}</span>`;
+    if (x.y != null) return `<span>${x.y}에서 거둠</span>`;
+    return '<span class="wn">거둘 곳 없음</span>'; };
+  const rows = TH.map((x, i) => {
+    const P = fsPts(x), g = fsGap(x, now), open = fsOpen === i;
+    let lane = '';
+    if (!P.length) lane = '<span class="fs-empty">심은 곳을 정해 주세요</span>';
+    else {
+      const a = P[0], last = P[P.length - 1];
+      lane += `<i class="fs-bar" style="left:${X(a)};width:calc(${X(last)} - ${X(a)})"></i>`;
+      if (x.y == null) { const to = Math.max(now || N, last); if (to > last) lane += `<i class="fs-dash" style="left:${X(last)};width:calc(${X(to)} - ${X(last)})"></i>`; }
+      if (g && g.g >= limit && !(x.y == null && g.open)) lane += `<span class="fs-w" style="left:calc(${X(g.a)} + 10px)">${fsAfter(g)} 동안 안 나옴</span>`;
+      if (x.p != null) lane += `<b class="fs-d p" style="left:${X(x.p)}" title="심음 · ${esc(tip(x.p))}"></b>`;
+      lane += x.e.map(n => `<b class="fs-d e" style="left:${X(n)}" title="다시 · ${esc(tip(n))}"></b>`).join('');
+      if (x.y != null) lane += `<b class="fs-d y" style="left:${X(x.y)}" title="거둠 · ${esc(tip(x.y))}"></b>`;
+    }
+    return `<div class="fs-row${open ? ' on' : ''}" data-fs="${i}"><div class="fs-n"><span class="serif">${esc(x.t)}</span><small>${st(x)}</small></div>
+      <div class="fs-l">${now != null ? `<i class="fs-now" style="left:${X(now)}"></i>` : ''}${lane}</div></div>${open ? fsEditor(x, i, now) : ''}`;
+  }).join('');
+  const axis = `<div class="fs-ax"><span></span><div class="fs-l">${ticks.map(n => `<span style="left:${X(n)}">${n}</span>`).join('')}</div></div>`;
+  // 사실만 — 몇 개 거뒀나 · 한 곳에 모인 곳 · 가장 오래 안 나온 실
+  let read = '';
+  if (TH.length) {
+    const done = TH.filter(x => x.y != null && (now == null || x.y <= now)).length, plan = TH.filter(x => x.y != null && now != null && x.y > now).length, none = TH.filter(x => x.y == null).length;
+    const parts = [now == null ? `거둘 곳 정해 둔 것 <b>${done}</b>` : `거둔 것 <b>${done}</b>`, plan ? `거둘 곳 정해 둔 것 <b>${plan}</b>` : '', none ? `아직 없는 것 <b>${none}</b>` : ''].filter(Boolean);
+    read = `실 ${TH.length}개 · ${parts.join(' · ')}`;
+    const at = {}; TH.forEach(x => new Set(fsPts(x)).forEach(n => { at[n] = (at[n] || 0) + 1; }));
+    const top = Object.entries(at).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0];
+    if (top && top[1] >= 3) read += ` · ${fsCount(top[1])}이 <b>${esc(tip(+top[0]))}</b>에 모여요`;
+    const gs = TH.map(x => ({ x, g: fsGap(x, now) })).filter(o => o.g && o.g.g >= limit).sort((a, b) => b.g.g - a.g.g)[0];
+    if (gs) read += ` · <mark>「${esc(gs.x.t)}」는 ${fsAfter(gs.g)} 동안 안 나와요</mark>`;
+  }
+  return `<div class="fs" id="fsbox"><div class="mini">복선<span>· 떡밥 하나 = 실 하나${now != null ? ` · 지금 ${now}` : ''} · 실을 누르면 고쳐요</span></div>
+    ${TH.length ? axis + rows : ''}
+    ${ce('class="qadd" id="fsadd"', '', '+ 떡밥 더하기 (다시 돌아올 말 · 물건 · 장면 하나)')}
+    <div class="legend">○ 심음 · • 다시 · ● 거둠 · <span class="wn">┄ 아직 안 거둠</span>${now != null ? ' · <mark>&nbsp;</mark> 지금' : ''}${U === '화' ? ' · 숫자 = 회차' : ' · 숫자 = 장면 순서'}</div>
+    ${read ? `<div class="fs-read">${read}</div>` : ''}</div>`;
+}
+function fsEditor(x, i, now) {
+  const chip = (n, k) => `<span class="fs-c">${n}<button data-fx="${k}" title="빼기">×</button></span>`;
+  return `<div class="fs-ed" data-fe="${i}">
+    <div class="fs-er">${ce(`class="serif fs-t" data-ft="t"`, x.t, '떡밥 이름')}</div>
+    <div class="fs-er">${ce(`class="fs-q" data-ft="q"`, x.q, '메모 · 어떻게 돌아오나')}</div>
+    <div class="fs-pos">
+      <label>심음 <input type="number" min="1" data-fp="p" value="${x.p ?? ''}"></label>
+      <label>다시 ${x.e.map((n, k) => chip(n, k)).join('')}<input type="number" min="1" data-fp="e" placeholder="+"></label>
+      <label>거둠 <input type="number" min="1" data-fp="y" value="${x.y ?? ''}"></label>
+      ${now != null ? `<button class="fs-b" data-fn="e">지금(${now})에 나옴</button><button class="fs-b" data-fn="y">지금 거둠</button>` : ''}
+      <span class="sp"></span><button class="fs-b del" data-fdel>지우기</button><button class="fs-b" data-fclose>닫기</button>
+    </div></div>`;
+}
+function bindThreads(box) {
+  const fs = box.querySelector('#fsbox'); if (!fs) return;
+  const save = () => saveWorkProp('복선', threadsText());
+  const redo = () => { const old = $('#fsbox'); if (!old) return; const tmp = document.createElement('div'); tmp.innerHTML = threadsHtml(); old.replaceWith(tmp.firstElementChild); bindCE($('#fsbox')); bindThreads($('#fsbox').parentElement); };
+  fs.querySelectorAll('.fs-row').forEach(r => r.onclick = () => { const i = +r.dataset.fs; fsOpen = fsOpen === i ? null : i; redo(); });
+  const ed = fs.querySelector('.fs-ed');
+  if (ed) {
+    const x = W.threads[+ed.dataset.fe];
+    ed.querySelectorAll('[data-ft]').forEach(el => {
+      el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); el.blur(); } });
+      el.addEventListener('input', () => { x[el.dataset.ft] = readCE(el); save(); });
+      el.addEventListener('blur', () => { if (el.dataset.ft === 't') { const r = fs.querySelector(`.fs-row[data-fs="${ed.dataset.fe}"] .fs-n .serif`); if (r) r.textContent = x.t; } });
+    });
+    ed.querySelectorAll('[data-fp]').forEach(inp => {
+      const go = () => { const v = inp.value.trim() === '' ? null : +inp.value; const k = inp.dataset.fp;
+        if (k === 'e') { if (v != null && !x.e.includes(v)) { x.e.push(v); x.e.sort((a, b) => a - b); } else return; }
+        else { if (x[k] === v) return; x[k] = v; }
+        save(); redo(); const ni = $('#fsbox [data-fp="' + k + '"]'); if (ni && k === 'e') ni.focus(); };
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+      inp.addEventListener('change', go);
+    });
+    ed.querySelectorAll('[data-fx]').forEach(b => b.onclick = () => { x.e.splice(+b.dataset.fx, 1); save(); redo(); });
+    ed.querySelectorAll('[data-fn]').forEach(b => b.onclick = () => { const now = nowNo(); if (now == null) return;
+      if (b.dataset.fn === 'y') x.y = now; else if (!x.e.includes(now) && x.p !== now) { x.e.push(now); x.e.sort((a, c) => a - c); } save(); redo(); });
+    const del = ed.querySelector('[data-fdel]'); if (del) del.onclick = () => { if (del.dataset.sure) { W.threads.splice(+ed.dataset.fe, 1); fsOpen = null; save(); redo(); } else { del.dataset.sure = 1; del.textContent = '한 번 더 누르면 지워요'; } };
+    const cl = ed.querySelector('[data-fclose]'); if (cl) cl.onclick = () => { fsOpen = null; redo(); };
+  }
+  const add = fs.querySelector('#fsadd');
+  if (add) { add.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add.blur(); } });
+    add.addEventListener('blur', () => { const t = readCE(add); if (!t) return; W.threads = W.threads || []; W.threads.push({ t, q: '', p: nowNo(), e: [], y: null }); fsOpen = W.threads.length - 1; save(); redo(); }); }
+}
 /* 시점 — 장면(순서)이 있으면 장면, 없으면 원고 회차 */
 function timeline() {
   const sc = W.scenes || [];
@@ -466,7 +652,7 @@ function fromData() {
   W = DRAWER ? { id: 'drawer', name: '캐릭터 서랍', people: [], tags: [], plan: [], questions: [] } : (SOLO ? { id: 'solo', name: '', people: [PERSON], tags: [], plan: [], questions: [] } : (DATA.works.find(w => w.id === WID) || DATA.works[0]));
   P = {};
   Object.entries(DATA.people || {}).forEach(([id, p]) => { P[id] = { ...p, card: parseCard(p.card || ''), loaded: false }; });
-  Object.assign(W, { beats: parseBeats(W.beats_txt ?? W.plan_txt ?? ''), qs: parseQs(W.qs_txt ?? ''), conflict: W.conflict || '', stake: W.stake || '', ending: W.ending || '', next: W.next || '', secrets: parseSecrets(W.secrets_txt || ''), pairs: parsePairs(W.pairs_txt || ''), xcols: [], manu: W.manu || [] });
+  Object.assign(W, { beats: parseBeats(W.beats_txt ?? W.plan_txt ?? ''), qs: parseQs(W.qs_txt ?? ''), conflict: W.conflict || '', stake: W.stake || '', ending: W.ending || '', next: W.next || '', secrets: parseSecrets(W.secrets_txt || ''), pairs: parsePairs(W.pairs_txt || ''), threads: parseThreads(W.threads_txt || ''), xcols: [], manu: W.manu || [] });
   if (W.beats_txt == null && (W.plan || []).length) W.beats = W.plan.map(t => ({ st: '위기', t }));
   if (W.qs_txt == null && (W.questions || []).length) W.qs = W.questions.map(t => ({ t, done: false }));
   sel = W.people.find(id => P[id] && P[id].mine) || W.people[0];
@@ -478,7 +664,7 @@ function fromData() {
 let liveWork = null;
 function mergePerson(x) {
   const id = plain(x.id), q = x.properties, p = P[id] || (P[id] = { card: [], root: '', img: '', loaded: false });
-  p.name = prop(q, '이름').split(' · ')[0]; p.one = prop(q, '한 줄 정체'); p.seat = prop(q, '자리'); p.kind = prop(q, '종류');
+  p.name = prop(q, '이름').split(' · ')[0]; p.one = prop(q, '한 줄 정체'); p.seat = prop(q, '자리'); p.kind = prop(q, '종류'); p.alias = prop(q, '별칭') || p.alias || '';
   p.mine = (p.kind || '').includes('페르소나'); p.url = x.url;
   if (!W.people.includes(id)) W.people.push(id);
   return id;
@@ -511,6 +697,7 @@ async function loadWork() {
     W.beats = parseBeats(prop(pr, '전개')); W.qs = parseQs(prop(pr, '열린 질문')); }
   if (pr['비밀 장부']) W.secrets = parseSecrets(prop(pr, '비밀 장부'));
   if (pr['관계 설계']) W.pairs = parsePairs(prop(pr, '관계 설계'));
+  if (pr['복선']) W.threads = parseThreads(prop(pr, '복선'));
   const ppl = await relay('query', { db: PEOPLE_DB, body: { filter: { property: '작품', relation: { contains: dash(W.id) } }, page_size: 100 } });
   (ppl.results || []).forEach(mergePerson);
   try {
@@ -626,6 +813,14 @@ async function applyJob(j) {
   if (j.k === 'q') { const at = W.qs.findIndex(q => q.done); const q = { t: j.t, done: false }; at < 0 ? W.qs.push(q) : W.qs.splice(at, 0, q); return putWork('열린 질문', qsText()); }
   if (j.k === 'q_done') { const q = findBy(W.qs, j.s); if (!q) throw new Error('그 질문을 못 찾았어요'); q.done = true; W.qs.sort((a, b) => a.done - b.done); return putWork('열린 질문', qsText()); }
   if (j.k === 'beat') { if (j.s) { const b = findBy(W.beats, j.s); if (b) { b.t = j.t; if (j.st) b.st = j.st; return putWork('전개', beatsText()); } } W.beats.push({ st: STAGES.includes(j.st) ? j.st : '위기', t: j.t }); return putWork('전개', beatsText()); }
+  if (j.k === 'thr') {   // 복선 · {t, s?, q?, p?, e?:[], y?}
+    W.threads = W.threads || [];
+    let x = j.s ? findBy(W.threads, j.s) : findBy(W.threads, j.t);
+    if (!x) { x = { t: j.t || j.s, q: '', p: null, e: [], y: null }; W.threads.push(x); }
+    if (j.t) x.t = j.t; if (j.q) x.q = j.q; if (j.p != null) x.p = +j.p; if (j.y != null) x.y = +j.y;
+    (j.e || []).forEach(n => { if (!x.e.includes(+n)) x.e.push(+n); }); x.e.sort((a, b) => a - b);
+    return putWork('복선', threadsText());
+  }
   if (j.k === 'next') { W.next = j.t; return putWork('다음 장면', j.t); }
   if (j.k === 'pair') { W.pairs[j.key + '|' + j.f] = j.t; return putWork('관계 설계', pairsText()); }
   if (j.k === 'note') {
@@ -758,6 +953,22 @@ function bindCE(root) {
 function syncOne(id, src) { document.querySelectorAll(`[data-p1="${id}"]`).forEach(x => { if (x !== src) x.innerText = P[id].one; }); }
 
 /* 캐릭터 칸 */
+const STUDIO_URL = 'https://claude.ai/artifact/X4rWJT5m6Cs68rHPiKcHoR';
+const filled = p => FIELDS.filter(f => level(getF(p, f), f) >= 1).length;
+function firstLook(p) {   // 외모 칸 첫 마디 → 꼬리표 하나 (긴 문장은 자름)
+  const t = getF(p, '외모').replace(/^[-•·\s]+/, '').split(/[\n.。·,，]/)[0].trim();
+  return t.length > 22 ? t.slice(0, 21) + '…' : t;
+}
+function profHtml(p) {
+  const n = filled(p), kind = (p.kind || '').replace(/[^\p{L}\p{N}\s·]/gu, '').trim(), look = firstLook(p);
+  const chips = [p.seat && `<span><b>자리</b>${esc(p.seat)}</span>`, kind && kind !== p.seat && `<span>${esc(kind)}</span>`, look && `<span title="외모 첫 마디">${esc(look)}</span>`].filter(Boolean).join('');
+  return `<div class="prof">
+    ${p.img ? `<div class="por" style="background-image:url('${p.img}')"></div>` : `<div class="por none"><div><b>${esc(ini(sel))}</b><small>사진 없음</small></div></div>`}
+    <div class="pinfo"><div class="pn"><b>${esc(p.name || '')}</b>${p.alias ? `<span>${esc(p.alias)}</span>` : ''}</div>
+      ${ce(`class="ch1 serif" data-p1="${sel}"`, p.one || '', `${p.name}을 한 문장으로`)}
+      ${chips ? `<div class="chips">${chips}</div>` : ''}
+      <div class="pbar"><span id="pfn">카드 ${n}/${FIELDS.length}칸</span><span class="bar"><i id="pfb" style="width:${Math.round(n / FIELDS.length * 100)}%"></i></span><a href="${STUDIO_URL}#p-${sel}" target="_blank" rel="noopener" title="Claude와 대화하며 이 인물 다듬기">캐릭터 공방 ↗</a></div></div></div>`;
+}
 function drawChar() {
   const p = P[sel];
   const box = $('#char'); if (!box) return;
@@ -766,7 +977,7 @@ function drawChar() {
   const v = getF(p, field);
   box.innerHTML = `<div class="lab"><b>캐릭터</b><span class="h">고치면 바로 노션 인물 페이지에 저장</span></div>
     <div class="pick">${W.people.slice().sort((a, b) => DRAWER ? 0 : rank(a) - rank(b)).map(id => `<button class="${id === sel ? 'on' : ''}" data-p="${id}">${avatar(id)}${esc(P[id].name)}</button>`).join('')}<button class="add" id="addp">+ 새 인물</button></div>
-    ${ce(`class="ch1 serif" data-p1="${sel}"`, p.one || '', `${p.name}을 한 문장으로`)}
+    ${profHtml(p)}
     <div class="fields">${FIELDS.map(f => { const l = level(getF(p, f), f); return `<button class="${f === field ? 'on' : ''}" data-f="${f}"><span>${f}</span><span class="lv">${[0, 1, 2].map(i => `<i class="${i < l ? '' : 'o'}"></i>`).join('')}</span></button>`; }).join('')}${p.mine || p.note ? `<button class="${field === '유저노트' ? 'on' : ''} nt" data-f="유저노트"><span>유저노트</span><span class="lv nl">${(p.note || '').length.toLocaleString()}</span></button>` : ''}</div>
     <div class="edit"><div class="eh"><span><b>${field === '유저노트' ? '크랙 유저노트 · 크랙에 넣는 원문 그대로' : field === '뿌리' ? '뿌리 · 선택의 이유' : '## ' + SEC(field)}</b></span><span id="cnt"></span></div>
       ${field === '유저노트' ? `<textarea id="ta" rows="12" class="notearea" placeholder="크랙 채팅방 메뉴 「유저 노트」 내용을 그대로 붙여 넣어요 · 2,000자" ${p.loaded ? '' : 'disabled'}>${esc(p.note || '')}</textarea><div class="guide">카드 · 뿌리 · 연출 · 속마음은 이 원문을 <b>요약</b>해 나눠 담은 것 · 크랙에는 이 원문을 넣어요</div><div id="nmap" class="nmap"></div>`
@@ -804,6 +1015,7 @@ function drawChar() {
       noteMap(); return;
     }
     setF(P[id], f, val);
+    { const n = filled(P[id]), a = $('#pfn'), b = $('#pfb'); if (a) a.textContent = `카드 ${n}/${FIELDS.length}칸`; if (b) b.style.width = Math.round(n / FIELDS.length * 100) + '%'; }
     const btn = box.querySelector(`[data-f="${f}"] .lv`); const l = level(val, f); btn.innerHTML = [0, 1, 2].map(i => `<i class="${i < l ? '' : 'o'}"></i>`).join('');
     queue((f === '뿌리' ? 'root:' : 'card:') + id, () => savePersonField(id, f), 1000);
     const lk = box.querySelector('[data-copy="look"]'); if (lk && f === '외모') { lk.textContent = `대화 프로필 복사 · ${val.length.toLocaleString()}/500`; lk.classList.toggle('over500', val.length > 500); }
@@ -973,6 +1185,7 @@ function manuHtml() {
 function drawPlot() {
   const box = $('#plot'); if (!box) return;
   if (VIEW === 'secrets') { box.innerHTML = propsHtml() + secretsHtml(); bindCE(box); bindSecrets(box); bindProps(box); return; }
+  if (VIEW === 'threads') { box.innerHTML = propsHtml() + threadsHtml(); bindCE(box); bindThreads(box); bindProps(box); return; }
   const filled = STAGES.filter(st => W.beats.some(b => b.st === st && b.t.trim()));
   const nowSt = filled[filled.length - 1];
   box.innerHTML = `<div class="lab"><b>전개</b><span class="h">카드를 끌어 옮기기 · 글자를 다 지우면 카드도 지워져요</span></div>
