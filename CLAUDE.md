@@ -45,7 +45,7 @@
 
 ## 규칙
 - 평문 JSON·열쇠는 절대 커밋하지 않는다. 평문은 작업 폴더 밖 임시 파일에만.
-- 평문 모양: `{updated, focus:{range, text, report, report_label}, sentences:[{date, label, id, text, bone, tags, book}]}` — `sentences[0]`이 오늘, 최근 3개까지.
+- 평문 모양: `{updated, focus:{range, text, report, report_label}, sentences:[{date, label, id, text, bone, tags, book, author, cover}]}` — `sentences[0]`이 오늘, 최근 3개까지. `author`·`cover`는 책 문장일 때만 (cover = 교보 표지 주소 `https://contents.kyobobook.co.kr/sih/fit-in/700x0/pdt/<ISBN13>.jpg`). 없으면 위젯이 글자만 보여 준다.
 - 크랙 작품 이름은 넣지 않는다 (`book`은 책 문장일 때만).
 - 화면(`index.html`)을 고칠 때만 커밋한다. 매일 데이터는 커밋하지 않는다.
 
