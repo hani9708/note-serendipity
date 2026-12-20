@@ -93,6 +93,22 @@
   .av.mine { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.2px var(--rule); }
 
   /* ── 캐릭터 | 전개 ─────────────────── */
+  /* 보기 하나씩 (작품 페이지 토글) */
+  body[class*="v-"] #app { position: relative; }
+  .vtop { position: absolute; top: 0; right: 0; display: flex; align-items: center; gap: 8px; z-index: 3; }
+  .v-chars .sec .lab, .v-plot .sec .lab { padding-right: 150px; }
+  .lab b { white-space: nowrap; }
+  @media (max-width: 520px) { body[class*="v-"] .sec .lab .h { display: none; } }
+  .v-dash #app, .v-secrets #app { padding-top: 22px; }
+  .v-dash #now { margin-top: 30px; }
+  .nowg { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 18px 28px; margin-bottom: 18px; }
+  .nc .nk { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .nc .nv { font-size: 14px; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .nc .nv .ph { color: var(--faint); }
+  .nc .ns { font-size: 11px; color: var(--faint); margin-top: 4px; }
+  .pgrid, .cgrid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+  .side > .mini:first-child, .side > .props:first-child .mini { margin-top: 0; }
+  @media (max-width: 900px) { .pgrid, .cgrid { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
   .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; margin-top: 34px; align-items: start; }
   .pick { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 14px; }
   .pick button { display: flex; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; border-radius: 999px; font-size: 13px; color: var(--muted); }
@@ -318,7 +334,11 @@ const QS = new URLSearchParams(location.search);
 const WANT = (QS.get('w') || '').replace(/-/g, '');
 const dash = id => id.replace(/-/g, '').replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5');
 const plain = id => String(id || '').replace(/-/g, '');
-const DRAWER = QS.has('drawer');            // 캐릭터 서랍 — 작품 없는 내 인물 + 끌림 노트
+const DRAWER = QS.has('drawer');
+const VIEW = DRAWER ? '' : (QS.get('view') || '');   // 12-20 작품 페이지 토글마다 하나씩: dash · chars · plot · secrets (없으면 한 장짜리)
+const KIND_VIEW = { '비밀 장부': 'secrets', '열린 질문': 'plot', '전개': 'plot', '다음 장면': 'plot', '관계 설계': 'chars', '인물 기록': 'chars' };
+const BC = ('BroadcastChannel' in window) ? new BroadcastChannel('desk') : null;   // 같은 작품의 다른 보기와 맞추기
+const tell = m => { try { BC && BC.postMessage({ ...m, w: W && W.id }); } catch (e) {} };            // 캐릭터 서랍 — 작품 없는 내 인물 + 끌림 노트
 const MUSE_DB = '43bc8494352681f58c65c0e6605fde9d';
 const MANU_DB = '43bc8494352681ed9ff6fabe88b98e8e';   // 원고 (한 행 = 한 회차)
 const PROP_DB = '43cc8494352681ec9b11fe77d6aa296e';   // 제안함 (12-20) — Claude 제안 → 사람이 반영/무시
@@ -359,7 +379,7 @@ function queue(key, fn, wait = 800) {
 async function run(key) {
   const fn = jobs[key]; if (!fn) return; delete jobs[key]; clearTimeout(timers[key]);
   busy++; status('저장 중…', 'busy');
-  try { await fn(); busy--; if (!busy) status('저장됨 · 노션에 반영'); }
+  try { await fn(); busy--; if (!busy) status('저장됨 · 노션에 반영'); tell({ t: 'saved' }); }
   catch (e) { busy--; status('저장 못 함 · ' + e.message, 'bad'); console.error(e); }
 }
 const flush = () => Object.keys(jobs).forEach(run);
@@ -617,12 +637,13 @@ async function decide(pid, ok) {
     await relay('update', { id: pid, properties: { '상태': { select: { name: ok ? '✅ 반영' : '✖ 무시' } }, '결정한 날': { date: { start: new Date().toLocaleDateString('sv') } } } });
     W.props = W.props.filter(p => p !== x);
     status(ok ? `반영됨 · ${x.kind}` : '넘김 · 제안함에 남아요');
-    drawPlot(); if (ok && x.kind === '인물 기록') drawChar();
+    drawPlot(); if (VIEW === 'chars' || (ok && x.kind === '인물 기록')) drawChar(); drawNow(); tell({ t: 'saved' });
   } catch (e) { row && row.classList.remove('gone'); status('못 함 · ' + e.message, 'bad'); console.error(e); }
 }
 let propsOpen = false;
+const viewProps = () => (W.props || []).filter(x => !VIEW || VIEW === 'dash' || (KIND_VIEW[x.kind] || 'plot') === VIEW);
 function propsHtml() {
-  const ps = W.props || []; if (!ps.length) return '';
+  const ps = viewProps(); if (!ps.length) return '';
   const T = timeline(), byUrl = {}; T.forEach(x => { if (x.url) byUrl[plain(x.url.split('/').pop().split('?')[0])] = x; });
   const show = propsOpen ? ps : ps.slice(0, 3);
   return `<div class="props"><div class="mini">제안 ${ps.length}<span>· 새 장면·원고에서 찾은 것 · 반영해야 바이블이 바뀌어요</span></div>
@@ -635,7 +656,7 @@ function propsHtml() {
 function bindProps(box) {
   box.querySelectorAll('[data-ok]').forEach(b => b.onclick = () => decide(b.dataset.ok, true));
   box.querySelectorAll('[data-no]').forEach(b => b.onclick = () => decide(b.dataset.no, false));
-  const m = box.querySelector('#pmore'); if (m) m.onclick = () => { propsOpen = !propsOpen; drawPlot(); };
+  const m = box.querySelector('#pmore'); if (m) m.onclick = () => { propsOpen = !propsOpen; VIEW === 'chars' ? drawChar() : drawPlot(); };
 }
 const saveWorkProp = (name, v) => queue('w:' + name, () => relay('update', { id: W.id, properties: { [name]: { rich_text: toRt(v) } } }));
 const savePersonOne = (id, v) => queue('p1:' + id, () => relay('update', { id, properties: { '한 줄 정체': { rich_text: toRt(v) } } }));
@@ -653,6 +674,12 @@ const ce = (attrs, text, ph) => `<div contenteditable="plaintext-only" spellchec
 const readCE = el => el.innerText.replace(/\u00a0/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
 
 function skeleton() {
+  if (VIEW) {
+    const top = `<div class="vtop"><span class="save" id="save"></span>${THEME}</div>`;
+    $('#app').innerHTML = top + (VIEW === 'dash' ? `<div class="sec"><div class="hero" id="hero"></div></div><div class="sec" id="now"></div>`
+      : VIEW === 'chars' ? `<div class="sec" id="char"></div>` : `<div class="sec" id="plot"></div>`);
+    document.body.classList.add('v-' + VIEW); bindTheme(); return;
+  }
   $('#app').innerHTML = `
   <div class="sec"><div class="lab"><b>작품</b><span class="h">캐릭터와 전개를 채울수록 여기가 자라요</span><span class="sp"></span><span class="save" id="save"></span>${THEME}</div>
     <div class="hero" id="hero"></div></div>
@@ -682,6 +709,7 @@ function drawMeter() {
 }
 
 function drawHero() {
+  if (!$('#hero')) return;
   const cast = W.people.slice().sort((a, b) => rank(a) - rank(b));
   $('#hero').classList.toggle('has-cover', !!W.cover);
   $('#hero').innerHTML = `${W.cover ? `<a class="cover" href="${esc(W.url || '#')}" target="_blank" rel="noopener" title="표지 · 노션 작품 페이지 「표지」에서 바꿔요"><img src="${esc(W.cover)}" alt=""><span class="ttl">${esc(W.name)}<small>${esc(W.kind || '')}${(W.manu || []).length ? ` · ${W.manu.length}화` : ''}</small></span></a>` : ''}<div>
@@ -721,7 +749,7 @@ function syncOne(id, src) { document.querySelectorAll(`[data-p1="${id}"]`).forEa
 /* 캐릭터 칸 */
 function drawChar() {
   const p = P[sel];
-  const box = $('#char');
+  const box = $('#char'); if (!box) return;
   if (!p) { box.innerHTML = `<div class="lab"><b>캐릭터</b></div><div class="pick"><button class="add" id="addp">+ 새 인물</button></div><p class="notice">${DRAWER ? '작품 없는 내 인물이 아직 없어요. 새로 만들거나 끌림 노트 씨앗에서 시작해 보세요.' : '이 작품에 인물이 아직 없어요.'}</p>`;
     $('#addp').onclick = e => askName(e.currentTarget, n => createPerson(n)); return; }
   const v = getF(p, field);
@@ -735,10 +763,17 @@ function drawChar() {
         : `<textarea id="ta" rows="4" placeholder="${esc(HINT[field])}" ${p.loaded ? '' : 'disabled'}>${esc(v)}</textarea>`}
       ${field === '뿌리' ? '<div class="guide"><b>막히면</b> · 왜 가까운 사람을 밀어내나 · 무엇을 가진 순간 무너지나 · 누구 앞에서만 다른 선택을 하나</div>' : ''}
       ${field === '견본' ? '<div class="guide">상황별 대사가 아니라 말씨의 결 · AI가 그대로 따라 하기 쉬우니 한 줄씩만</div>' : ''}</div>
-    ${field === '관계' && !DRAWER ? pairBox() : ''}
+    ${field === '관계' && !DRAWER && VIEW !== 'chars' ? pairBox() : ''}
     <div class="cmd">${(field === '유저노트' ? [] : [CMD[field], field === '외모' ? '그림' : '', '평가', '변화', '근거']).filter(Boolean).map(c => `<button data-c="${c}">/${c}</button>`).join('')}
       ${field === '외모' ? '<a href="https://pixai.art" target="_blank" rel="noopener">PixAI 열기 ↗</a>' : ''}
       <span class="gap"></span>${DRAWER ? `<select id="tow" class="tow"><option value="">작품에 넣기…</option>${DATA.works.map(w => `<option value="${w.id}">${esc(w.name)}</option>`).join('')}</select>` : ''}${field === '외모' && !DRAWER ? (() => { const n = getF(p, '외모').length; return `<button data-copy="look" class="${n > 500 ? 'over500' : ''}" title="크랙 대화 프로필 칸 · 500자">대화 프로필 복사 · ${n.toLocaleString()}/500</button>`; })() : ''}${p.note || field === '유저노트' ? `<button data-copy="note" class="${(p.note || '').length > 2000 ? 'over500' : ''}" title="크랙 유저노트 칸 · 2,000자">유저노트 복사 · ${(p.note || '').length.toLocaleString()}/2,000</button>` : ''}<a href="${esc(p.url || ('https://app.notion.com/p/' + sel))}" target="_blank" rel="noopener">노션에서 열기 ↗</a></div>`;
+  if (VIEW === 'chars') {
+    const lab = box.querySelector('.lab'), main = document.createElement('div'), side = document.createElement('aside'), g = document.createElement('div');
+    g.className = 'cgrid'; side.className = 'side';
+    [...box.children].filter(x => x !== lab).forEach(x => main.appendChild(x));
+    side.innerHTML = propsHtml() + (pairBox() || '');
+    g.append(main, side); box.appendChild(g); bindProps(side);
+  }
   bindCE(box);
   box.querySelectorAll('.pick [data-p]').forEach(b => b.onclick = () => pick(b.dataset.p));
   $('#addp').onclick = e => askName(e.currentTarget, n => createPerson(n));
@@ -888,7 +923,7 @@ async function copy(btn, text) {
   catch (e) { btn.textContent = '복사 안 됨'; }
   setTimeout(() => { btn.textContent = old; btn.classList.remove('done'); }, 1500);
 }
-function pick(id) { if (!P[id]) return; sel = id; drawChar(); }
+function pick(id, quiet) { if (!P[id]) return; sel = id; drawChar(); if (!quiet) tell({ t: 'pick', id }); }
 
 /* 전개 카드에 나오는 인물 얼굴 (이름 또는 성 뺀 이름이 글에 있으면) */
 function whoIn(t) {
@@ -905,22 +940,23 @@ function manuHtml() {
 
 /* 전개 칸 */
 function drawPlot() {
-  const box = $('#plot');
+  const box = $('#plot'); if (!box) return;
+  if (VIEW === 'secrets') { box.innerHTML = propsHtml() + secretsHtml(); bindCE(box); bindSecrets(box); bindProps(box); return; }
   const filled = STAGES.filter(st => W.beats.some(b => b.st === st && b.t.trim()));
   const nowSt = filled[filled.length - 1];
   box.innerHTML = `<div class="lab"><b>전개</b><span class="h">카드를 끌어 옮기기 · 글자를 다 지우면 카드도 지워져요</span></div>
-    ${propsHtml()}
+    ${propsHtml()}${VIEW === 'plot' ? '<div class="pgrid"><div>' : ''}
     <div class="beats">${STAGES.map(st => `<div class="col" data-st="${st}"><div class="bh"><span class="n">${['Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ'][STAGES.indexOf(st)]}</span><span>${st}</span>${st === nowSt ? '<span class="now">지금</span>' : ''}</div><div class="lane">
       ${W.beats.map((b, i) => [b, i]).filter(([b]) => b.st === st).map(([b, i]) => `<div class="card${STAGES.indexOf(st) < STAGES.indexOf(nowSt) ? ' past' : ''}" draggable="true" data-i="${i}">
         ${whoIn(b.t)}${ce(`class="serif" data-beat="${i}"`, b.t, '무슨 일이 일어나나')}
         <span class="mv"><button data-ms title="이 카드로 원고 회차 만들기">✎ 회차</button><button data-mv="-1" title="앞 단계로">↑</button><button data-mv="1" title="다음 단계로">↓</button></span></div>`).join('')}
       <button class="ghost" data-add="${st}">+ ${st}</button></div></div>`).join('')}</div>
-    ${manuHtml()}
+    ${VIEW === 'plot' ? '</div><aside class="side">' : manuHtml()}
     <div class="mini">열린 질문<span>· 거두면 체크</span></div>
     <div id="qs">${W.qs.map((q, i) => `<div class="q${q.done ? ' done' : ''}"><input type="checkbox" data-qc="${i}" ${q.done ? 'checked' : ''}>${ce(`data-q="${i}"`, q.t, '')}</div>`).join('')}</div>
     ${ce('class="qadd" id="qadd"', '', '+ 질문 더하기')}
-    ${secretsHtml()}
-    <div class="next"><small>다음 장면을 부르는 한 줄</small>${ce('class="serif" data-wk="next" data-prop="다음 장면"', W.next, '다음에 무엇이 궁금해지나')}</div>`;
+    ${VIEW === 'plot' ? '' : secretsHtml()}
+    <div class="next"><small>다음 장면을 부르는 한 줄</small>${ce('class="serif" data-wk="next" data-prop="다음 장면"', W.next, '다음에 무엇이 궁금해지나')}</div>${VIEW === 'plot' ? '</aside></div>' : ''}`;
   bindCE(box); bindSecrets(box); bindProps(box);
   const saveBeats = () => { saveWorkProp('전개', beatsText()); drawMeter(); };
   const saveQs = () => saveWorkProp('열린 질문', qsText());
@@ -971,7 +1007,7 @@ function drawPlot() {
     el.addEventListener('input', () => { W.qs[+el.dataset.q].t = readCE(el); saveQs(); });
     el.addEventListener('blur', () => { if (!W.qs[+el.dataset.q]?.t.trim()) { W.qs.splice(+el.dataset.q, 1); saveQs(); setTimeout(drawPlot, 0); } });
   });
-  const qa = $('#qadd');
+  const qa = $('#qadd'); if (!qa) return;
   qa.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); qa.blur(); } });
   qa.addEventListener('blur', () => { const t = readCE(qa); if (t) { const at = W.qs.findIndex(q => q.done); at < 0 ? W.qs.push({ t, done: false }) : W.qs.splice(at, 0, { t, done: false }); saveQs(); drawPlot(); } });
 }
@@ -1001,12 +1037,30 @@ function drawMuses() {
     askName(b, n => createPerson(n, sd, m));
   });
 }
-function drawAll() { if (DRAWER) { drawerSkeleton(); drawChar(); drawMuses(); return; } skeleton(); drawHero(); drawChar(); drawPlot(); }
+/* 대시보드 — 지금 상황만 (고치는 건 아래 토글에서) */
+function drawNow() {
+  const box = $('#now'); if (!box) return;
+  const filled = STAGES.filter(st => W.beats.some(b => b.st === st && b.t.trim())), nowSt = filled[filled.length - 1];
+  const lastBeat = nowSt ? W.beats.filter(b => b.st === nowSt && b.t.trim()).pop().t : '';
+  const open = W.qs.filter(q => !q.done), ps = W.props || [];
+  const byV = {}; ps.forEach(x => { const k = x.kind || '기타'; byV[k] = (byV[k] || 0) + 1; });
+  const T = timeline(), last = T[T.length - 1];
+  const sxN = W.secrets.length, hid = W.secrets.filter(x => Object.values(x.k).some(v => v && v !== '앎')).length;
+  const cell = (k, v, sub) => `<div class="nc"><div class="nk">${k}</div><div class="nv serif">${v || '<span class="ph">아직</span>'}</div>${sub ? `<div class="ns">${sub}</div>` : ''}</div>`;
+  box.innerHTML = `<div class="lab"><b>지금</b><span class="h">고치는 건 아래 토글에서 · 여기는 현황</span></div><div class="nowg">
+    ${cell('어디쯤', last ? `<b>${esc(last.no + ' · ' + last.t)}</b>${last.s ? ' · ' + esc(last.s) : ''}` : (nowSt ? `<b>${nowSt}</b> · ${esc(lastBeat)}` : ''), last ? esc(last.when) : '')}
+    ${cell('다음 장면', esc(W.next), '')}
+    ${cell('열린 질문', open.length ? `${open.length}개 · ${esc(open[0].t)}` : '', W.qs.length - open.length ? `거둔 것 ${W.qs.length - open.length}` : '')}
+    ${cell('비밀', sxN ? `${sxN}개 · 아직 다 아는 사람 없는 것 ${hid}` : '', '')}
+    ${cell('제안', ps.length ? `${ps.length}개 기다리는 중` : '<span class="ph">없음</span>', ps.length ? Object.entries(byV).map(([k, n]) => `${esc(k)} ${n}`).join(' · ') + ' · 각 토글에서 반영' : '')}
+  </div>${manuHtml()}`;
+}
+function drawAll() { if (DRAWER) { drawerSkeleton(); drawChar(); drawMuses(); return; } skeleton(); drawHero(); drawChar(); drawPlot(); drawNow(); }
 function refresh() {
   // 쓰는 중인 칸은 건드리지 않는다
   const a = document.activeElement; if (a && (a.isContentEditable || a.tagName === 'TEXTAREA' || a.tagName === 'INPUT')) return setTimeout(refresh, 1500);
   if (DRAWER) { drawChar(); drawMuses(); return; }
-  drawHero(); drawChar(); drawPlot();
+  drawHero(); drawChar(); drawPlot(); drawNow();
 }
 
 function bindTheme() {
@@ -1019,6 +1073,15 @@ function bindTheme() {
 }
 try { const t = localStorage.getItem('widget-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
 
+let syncT = null;
+if (BC) BC.onmessage = e => {
+  const m = e.data || {}; if (!W || m.w !== W.id) return;
+  if (m.t === 'pick' && $('#char') && m.id !== sel) pick(m.id, true);
+  if (m.t === 'saved') { clearTimeout(syncT); syncT = setTimeout(function again() {
+    if (Object.keys(jobs).length || busy) { syncT = setTimeout(again, 1500); return; }
+    loadWork().then(refresh).catch(() => {});
+  }, 2500); }
+};
 function notice(text) { $('#app').innerHTML = `<p class="notice">${text}</p>`; }
 (async () => {
   if (window.PREVIEW_DATA) DATA = window.PREVIEW_DATA;
