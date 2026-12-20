@@ -34,7 +34,8 @@
   header { display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px; }
   .theme { border: 0; background: none; color: var(--muted); cursor: pointer; padding: 2px 4px; border-radius: 4px; font-size: 13px; }
   .theme:hover { background: var(--hover); }
-  h1 { font-size: 16px; font-weight: 600; }
+  h1 { font-size: 16px; font-weight: 600; white-space: nowrap; }
+  header { flex-wrap: wrap; row-gap: 0; }
   .total { color: var(--muted); font-size: 12.5px; }
   .read { color: var(--text); font-size: 13px; line-height: 1.6; margin: 2px 0 16px; }
   .read mark { background: rgba(255, 212, 0, .28); color: inherit; padding: 0 2px; border-radius: 2px; }
@@ -52,6 +53,10 @@
   .grid .card .nm { display: none; }
   .grid .card .no { margin-top: 3px; font-size: 10px; }
   .grid .card .bign { font-size: 12px; }
+  .grid.chips { grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 5px; }
+  .grid.chips .card .art { aspect-ratio: auto; height: 26px; border-radius: 4px; }
+  .grid.chips .card .bign { font-size: 11px; }
+  .card .no:empty { display: none; }
   .card { position: relative; cursor: pointer; text-decoration: none; color: inherit; display: block; min-width: 0; }
   .card .art { aspect-ratio: 3/2; border-radius: 5px; overflow: hidden; box-shadow: var(--shadow); background: var(--t); display: flex; align-items: center; justify-content: center; transition: transform .15s ease, box-shadow .15s ease; }
   .card:hover .art { transform: translateY(-2px); box-shadow: var(--pop); }
@@ -74,6 +79,7 @@
   #pop .tags span { background: var(--hover); border-radius: 3px; padding: 1px 5px; font-size: 11px; }
   #pop .go { margin-top: 7px; font-size: 11px; color: var(--faint); }
   .empty { color: var(--muted); padding: 20px 0; }
+  @media (max-width: 520px) { .recent { grid-template-columns: repeat(3, 1fr); gap: 8px; } .recent .card .nm { font-size: 11.5px; } body { padding: 12px 12px 20px; } }
 </style>
 </head>
 <body>
@@ -105,7 +111,7 @@ function card(t, s, big) {
   const lv = t.lv >= 2 ? `<span class="lv">${'●'.repeat(t.lv - 1)}</span>` : '';
   return `<a class="card" href="${esc(t.url)}" target="_blank" rel="noopener" data-i="${t._i}" style="--t:var(--t-${t.c});--c:var(--c-${t.c})">
     <div class="art">${art}</div>
-    <div class="no">${big ? esc(s.name) + ' · ' + esc(t.no) : (t.img ? esc(t.no) : '')} ${lv}</div>
+    <div class="no">${((big ? esc(s.name) + ' · ' + esc(t.no) : (t.img ? esc(t.no) : '')) + ' ' + lv).trim()}</div>
     <div class="nm serif">${esc(t.name)}</div></a>`;
 }
 
@@ -117,18 +123,24 @@ function render() {
   const up = got.filter(t => t.lv >= 2).length;
   document.getElementById('total').textContent = `모은 카드 ${got.length}장` + (up ? ` · 그중 두 번 이상 본 카드 ${up}장` : '');
 
-  // 해석 한 줄: 지금 학기 과목에서 가장 많이 모은 칸
+  // 해석 한 줄: 지금 학기 과목마다 다 채운 칸, 없으면 가장 많이 모은 칸
   const cur = subs.filter(s => s.term === subs[0].term && s.got.length);
-  let best = null;
-  cur.forEach(s => { const m = {}; s.got.forEach(t => m[t.sec] = (m[t.sec] || 0) + 1);
-    Object.entries(m).forEach(([k, n]) => { if (!best || n > best.n) best = { s, k, n, all: s.topics.filter(t => t.sec === k).length }; }); });
   const nowN = cur.reduce((a, s) => a + s.got.length, 0);
+  const bits = cur.map(s => {
+    const secs = [...new Set(s.topics.map(t => t.sec))];
+    const full = secs.filter(k => s.topics.filter(t => t.sec === k).every(t => t.lv > 0));
+    if (full.length) return `${esc(s.name)}는 ${full.map(k => esc(short(k))).join('·')} 칸을 다 채웠고`;
+    let b = null; secs.forEach(k => { const n = s.got.filter(t => t.sec === k).length; if (!b || n > b.n) b = { k, n }; });
+    return `${esc(s.name)}는 ${esc(short(b.k))} 칸에 ${b.n}장을 모았고`;
+  });
   let line = `이번 학기에 모은 카드는 <mark>${nowN}장</mark>이에요.`;
-  if (best) line += ` 가장 많이 모은 칸은 ${esc(best.s.name)} ${esc(short(best.k))}${best.n === best.all ? `, ${best.n}장이 다 모였어요.` : ` (${best.n}장)예요.`}`;
+  if (bits.length) line += ' ' + bits.join(', ').replace(/고$/, '어요.');
   document.getElementById('read').innerHTML = line;
 
-  const recent = [...got].sort((a, b) => (b.e || '').localeCompare(a.e || '')).slice(0, 6);
-  let h = `<h2>최근 모은 카드</h2><div class="recent">${recent.map(t => card(t, t._s, true)).join('')}</div>`;
+  const seen = new Set(), recent = [];
+  for (const t of [...got].sort((a, b) => (b.e || '').localeCompare(a.e || ''))) {
+    if (!t.img || seen.has(t.img)) continue; seen.add(t.img); recent.push(t); if (recent.length === 6) break; }
+  let h = recent.length ? `<h2>최근 모은 카드</h2><div class="recent">${recent.map(t => card(t, t._s, true)).join('')}</div>` : '';
 
   const nowSubs = subs.filter(s => s.term === subs[0].term && s.got.length);
   const pastSubs = subs.filter(s => s.term !== subs[0].term && s.got.length);
@@ -153,7 +165,7 @@ function album(s, head) {
   if (head) h += `<div class="subj-h"><span class="nm2 serif">${esc(s.name)}</span><span class="meta">${s.got.length}장</span></div>`;
   for (const g of secs) {
     if (secs.length > 1 || g.k) h += `<div class="sec"><i style="background:var(--c-${g.c})"></i>${esc(short(g.k) || '기타')} · ${g.ts.length}</div>`;
-    h += `<div class="grid">${g.ts.map(t => card(t, s, false)).join('')}</div>`;
+    h += `<div class="grid${g.ts.some(t => t.img) ? '' : ' chips'}">${g.ts.map(t => card(t, s, false)).join('')}</div>`;
   }
   return h + `</section>`;
 }
