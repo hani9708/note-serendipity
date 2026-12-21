@@ -84,6 +84,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const url = id => `https://www.notion.so/${id}`;
 // 「이 짝으로 얘기하기」 대화 화면 (claude.ai 아티팩트, 12-21). 주소 #n-<이 노트>-<후보>
 const talk = id => `https://claude.ai/artifact/4wnZoaMxhEK7fKJbv4i3ef#n-${NOTE}-${id}`;
+// 「바로 잇기」 = 같은 화면, 대화 없이 이유 칸부터 (#w-, 12-21)
+const write = id => `https://claude.ai/artifact/4wnZoaMxhEK7fKJbv4i3ef#w-${NOTE}-${id}`;
 const src = id => (DATA.notes[id] && DATA.notes[id].src) || {};
 const title = id => (DATA.notes[id] || DATA.refs[id] || {}).t || '';
 
@@ -138,7 +140,7 @@ function render(maxLinks) {
     ${c ? `<div class="step">
       <div class="k">오늘의 한 걸음 · 후보 ${SEL + 1} / ${C.length}</div>
       <div class="q serif">${esc(c.q)}</div>
-      <div class="btns"><a class="go primary" href="${talk(c.id)}" target="_blank" rel="noopener">이 짝으로 얘기하기 ↗</a><a class="go" href="${url(c.id)}" target="_blank" rel="noopener">노트 열어 보기 ↗</a>${C.length > 1 ? '<button class="go" id="next">다른 후보 →</button>' : ''}</div>
+      <div class="btns"><a class="go" href="${write(c.id)}" target="_blank" rel="noopener">바로 잇기 ↗</a><a class="go primary" href="${talk(c.id)}" target="_blank" rel="noopener">이 짝으로 얘기하기 ↗</a><a class="go" href="${url(c.id)}" target="_blank" rel="noopener">노트 열어 보기 ↗</a>${C.length > 1 ? '<button class="go" id="next">다른 후보 →</button>' : ''}</div>
     </div>` : ''}
     <div class="list">${L.length ? `<div class="hd" style="padding:0 4px">이어진 노트</div>` + shown.map(linkNode).join('') + (hidden > 0 ? `<button class="more" id="more2">+${hidden}개 더 ▾</button>` : '') : ''}</div>`;
   document.body.classList.toggle('open', OPEN);
@@ -178,7 +180,7 @@ function mini() {
     ${c ? `<div class="cq serif">${esc(c.q)}</div>` : ''}
     <div class="cm">${c ? `<a href="${url(c.id)}" target="_blank" rel="noopener">${esc(title(c.id))}</a> ·` : ''}
       <span>이어진 노트 ${n.links.length}</span>
-      ${c ? `· <a href="${talk(c.id)}" target="_blank" rel="noopener">얘기하기 ↗</a>` : ''}
+      ${c ? `· <a href="${write(c.id)}" target="_blank" rel="noopener">바로 잇기 ↗</a> · <a href="${talk(c.id)}" target="_blank" rel="noopener">얘기하기 ↗</a>` : ''}
       ${n.cands.length > 1 ? `· <button id="next">다른 후보 →</button>` : ''}
       · <a href="${esc(location.href)}" target="_blank" rel="noopener">지도 크게 보기 ↗</a></div></div>`;
   const nx = document.getElementById('next');
