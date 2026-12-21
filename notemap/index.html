@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>노트 지도</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  /* 노트 DB 각 노트 페이지 맨 위 임베드 (2026-12-21). 데이터 = notemap.enc (맥 lounge-sync notemap_data.py가 매시간 만듦).
+     주소: ?id=<노트 id>#k=<열쇠>. 국자가 고른 시안 = 「지도 v2」: 가운데 이 노트, 왼쪽 이어진 노트(+이유), 오른쪽 이어질 만한 후보 3개, 아래 오늘의 한 걸음. */
+  :root { --text: rgb(55,53,47); --muted: rgba(55,53,47,.66); --faint: rgba(55,53,47,.45); --rule: rgba(55,53,47,.13); --hover: rgba(55,53,47,.05); --accent: rgb(110,138,178); }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { background: transparent; }
+  body { color: var(--text); font-family: "Noto Sans KR", -apple-system, sans-serif; word-break: keep-all; overflow-wrap: anywhere; -webkit-font-smoothing: antialiased; padding: 4px 2px 6px; overflow: hidden; }
+  body.open { overflow-y: auto; }
+  a { color: inherit; text-decoration: none; }
+  .serif { font-family: "Noto Serif KR", serif; }
+  .notice { font-size: 12.5px; color: var(--muted); padding: 14px 4px; line-height: 1.7; }
+
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .stage { display: flex; align-items: center; font-size: 11px; color: var(--muted); }
+  .stage .dot { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--muted); margin-right: 5px; }
+  .stage .dot.on { background: var(--muted); }
+  .stage .ln { width: 26px; height: 1.5px; background: var(--rule); margin: 0 8px; }
+  .stage .me { color: var(--text); font-weight: 700; }
+  .age { font-size: 11px; color: var(--faint); }
+  .facts { font-size: 11.5px; color: var(--faint); margin-top: 7px; line-height: 1.6; }
+  .facts b { color: var(--text); font-weight: 500; }
+
+  .map { position: relative; display: grid; grid-template-columns: 1fr 96px 1fr; margin-top: 14px; }
+  .map svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .col { display: flex; flex-direction: column; gap: 6px; justify-content: center; min-width: 0; }
+  .hd { font-size: 10.5px; color: var(--faint); margin-bottom: 2px; padding: 0 8px; }
+  .left .hd { text-align: right; }
+  .mid { display: flex; align-items: center; justify-content: center; }
+  .mid .cov { width: 54px; height: 78px; }
+  .mid .cov.sq { width: 64px; height: 64px; }
+  .cov { flex: none; object-fit: cover; border-radius: 2px; box-shadow: 0 1px 4px rgba(0,0,0,.22); background: #ebe9e4; display: block; }
+  .ph { flex: none; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--faint); margin: 0 6px; }
+  .mid .ph { width: 14px; height: 14px; border-color: var(--muted); background: #fff; }
+  .nd { display: flex; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 8px; transition: background .15s; }
+  .nd:hover { background: var(--hover); }
+  .left .nd { flex-direction: row-reverse; text-align: right; }
+  .nd .cov { width: 30px; height: 44px; }
+  .nd .cov.sq { width: 36px; height: 36px; }
+  .nd .t { font-size: 12px; line-height: 1.55; }
+  .nd .why { font-size: 10.5px; color: var(--faint); margin-top: 2px; line-height: 1.5; }
+  .nd .why.has { color: var(--muted); }
+  .right .nd { opacity: .62; cursor: pointer; }
+  .right .nd:hover { opacity: .9; }
+  .right .nd.sel { opacity: 1; background: rgba(164,184,209,.16); }
+  .more { align-self: flex-end; font-size: 11px; color: var(--muted); background: none; border: 0; padding: 3px 8px; border-radius: 6px; cursor: pointer; font-family: inherit; }
+  .more:hover { background: var(--hover); }
+  .empty { font-size: 11.5px; color: var(--faint); text-align: right; padding: 6px 8px; line-height: 1.6; }
+
+  .step { margin-top: 12px; border: 1px solid var(--rule); border-radius: 10px; padding: 12px 15px; }
+  .step .k { font-size: 10.5px; color: var(--faint); line-height: 1.6; }
+  .step .q { font-size: 13.5px; line-height: 1.7; margin-top: 3px; }
+  .btns { display: flex; gap: 8px; margin-top: 9px; flex-wrap: wrap; }
+  .go { font-size: 11.5px; color: var(--text); border: 1px solid var(--rule); border-radius: 6px; padding: 4px 9px; white-space: nowrap; background: none; cursor: pointer; font-family: inherit; }
+  .go:hover { background: var(--hover); }
+  .go.primary { background: rgba(164,184,209,.22); border-color: rgba(120,145,180,.45); }
+
+  /* 폰 폭: 지도 대신 한 걸음 + 이어진 노트 목록 */
+  .list { display: none; margin-top: 10px; }
+  @media (max-width: 560px) {
+    .map { display: none; }
+    .list { display: block; }
+    .list .nd { padding: 5px 4px; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const QS = new URLSearchParams(location.search);
+const NOTE = (QS.get('id') || '').replace(/-/g, '');
+let DATA = null, NOTEDATA = null, SEL = 0, OPEN = false;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const url = id => `https://www.notion.so/${id}`;
+const src = id => (DATA.notes[id] && DATA.notes[id].src) || {};
+const title = id => (DATA.notes[id] || DATA.refs[id] || {}).t || '';
+
+function img(s, cls = '') {
+  if (s && s.img && (/^https:\/\//.test(s.img) || window.PREVIEW_DATA)) return `<img class="cov ${s.shape === 'square' ? 'sq' : ''} ${cls}" src="${esc(s.img)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ph'}))">`;
+  return `<span class="ph"></span>`;
+}
+function stage(st) {
+  const order = ['plain', 'stack', 'hub'], names = ['일반', '스택', '구조'];
+  const at = st === 'scrap' ? 0 : Math.max(0, order.indexOf(st));
+  return names.map((n, i) => `${i ? '<span class="ln"></span>' : ''}<span class="dot ${i <= at ? 'on' : ''}"></span>${i === at ? `<span class="me">${st === 'scrap' ? '스크랩' : n}</span>` : n}`).join('');
+}
+function age(d) {
+  const made = new Date(d + 'T12:00:00'), now = new Date();
+  const days = Math.max(0, Math.round((now - made) / 864e5));
+  const md = `${made.getMonth() + 1}월 ${made.getDate()}일`;
+  return `${made.getFullYear() !== now.getFullYear() ? made.getFullYear() + '년 ' : ''}${md}에 쌓음 · ${days}일째`;
+}
+function facts(n) {
+  const why = n.links.filter(l => l.r).length;
+  const bits = [`이어진 노트 <b>${n.links.length}</b>`];
+  if (n.links.length) bits.push(`이유 <b>${why}</b>`);
+  if (n.now) bits.push('이번 주 조합에 나옴');
+  else if (n.weeks) bits.push(`지난 조합에 ${n.weeks}번 나옴`);
+  if (n.cl) bits.push(n.st === 'hub' ? `「${esc(n.cl.name)}」 묶음 ${n.cl.n}개의 중심` : `「${esc(n.cl.name)}」 묶음 ${n.cl.n}개 중 하나${n.cl.hub ? '' : ' · 아직 구조 노트 없음'}`);
+  return bits.join(' · ');
+}
+function linkNode(l) {
+  return `<a class="nd" href="${url(l.id)}" target="_blank" rel="noopener">${img(src(l.id))}<div><div class="t">${esc(title(l.id))}</div>` +
+    `<div class="why ${l.r ? 'has' : ''}">${l.r ? esc(l.r) : '왜 이어졌는지 비어 있어요'}</div></div></a>`;
+}
+function candNode(c, i) {
+  return `<div class="nd ${i === SEL ? 'sel' : ''}" data-i="${i}">${img(src(c.id))}<div class="t">${esc(title(c.id))}</div></div>`;
+}
+
+function render(maxLinks) {
+  const n = NOTEDATA, C = n.cands, L = n.links;
+  const shown = OPEN ? L : L.slice(0, maxLinks), hidden = L.length - shown.length;
+  const c = C[SEL];
+  const left = L.length
+    ? shown.map(linkNode).join('') + (hidden > 0 ? `<button class="more" id="more">+${hidden}개 더 ▾</button>` : (OPEN && L.length > maxLinks ? `<button class="more" id="more">접기 ▴</button>` : ''))
+    : `<div class="empty">아직 이어진 노트가 없어요.<br>오른쪽 후보부터 하나 골라 봐요.</div>`;
+  document.getElementById('app').innerHTML = `
+    <div class="top"><div class="stage">${stage(n.st)}</div><div class="age">${age(n.d)}</div></div>
+    <div class="facts">${facts(n)}</div>
+    <div class="map">
+      <svg></svg>
+      <div class="col left"><div class="hd">이어진 노트</div>${left}</div>
+      <div class="mid">${img(n.src)}</div>
+      <div class="col right"><div class="hd">이어질 만한 노트</div>${C.map(candNode).join('')}</div>
+    </div>
+    ${c ? `<div class="step">
+      <div class="k">오늘의 한 걸음 · 후보 ${SEL + 1} / ${C.length}</div>
+      <div class="q serif">${esc(c.q)}</div>
+      <div class="btns"><a class="go primary" href="${url(c.id)}" target="_blank" rel="noopener">이 노트 열어 보기 ↗</a>${C.length > 1 ? '<button class="go" id="next">다른 후보 →</button>' : ''}</div>
+    </div>` : ''}
+    <div class="list">${L.length ? `<div class="hd" style="padding:0 4px">이어진 노트</div>` + shown.map(linkNode).join('') + (hidden > 0 ? `<button class="more" id="more2">+${hidden}개 더 ▾</button>` : '') : ''}</div>`;
+  document.body.classList.toggle('open', OPEN);
+  const nx = document.getElementById('next');
+  if (nx) nx.onclick = () => { SEL = (SEL + 1) % C.length; draw(); };
+  document.querySelectorAll('.right .nd').forEach(el => el.onclick = () => { SEL = +el.dataset.i; draw(); });
+  ['more', 'more2'].forEach(k => { const b = document.getElementById(k); if (b) b.onclick = () => { OPEN = !OPEN; draw(); }; });
+  lines();
+}
+
+// 줄: 가운데 표지 → 짧은 줄기 → 세로 등뼈 → 노트마다 짧은 가지 (국자 「줄이 산만」 → 직각으로 정리, 12-21)
+function lines() {
+  const map = document.querySelector('.map'); if (!map || getComputedStyle(map).display === 'none') return;
+  const svg = map.querySelector('svg'), R = map.getBoundingClientRect();
+  const box = el => { const r = el.getBoundingClientRect(); return { l: r.left - R.left, r: r.right - R.left, cy: (r.top + r.bottom) / 2 - R.top }; };
+  const mid = box(map.querySelector('.mid > *'));
+  const ns = 'http://www.w3.org/2000/svg', add = (d, st) => { const p = document.createElementNS(ns, 'path'); p.setAttribute('d', d); p.setAttribute('fill', 'none'); for (const k in st) p.setAttribute(k, st[k]); svg.appendChild(p); };
+  const side = (sel, dir, style, selStyle) => {
+    const nodes = [...map.querySelectorAll(sel + ' .nd')]; if (!nodes.length) return;
+    const ends = nodes.map(n => { const c = box(n.querySelector('.cov,.ph')); return { x: dir < 0 ? c.r + 7 : c.l - 7, y: c.cy, sel: n.classList.contains('sel') }; });
+    const sx = dir < 0 ? mid.l - 20 : mid.r + 20, y0 = mid.cy, st = dir < 0 ? mid.l - 6 : mid.r + 6;
+    add(`M${st} ${y0}H${sx}`, style);
+    const ys = ends.map(e => e.y);
+    add(`M${sx} ${Math.min(y0, ...ys)}V${Math.max(y0, ...ys)}`, style);
+    ends.forEach(e => add(`M${sx} ${e.y}H${e.x}`, e.sel ? selStyle : style));
+    const s = ends.find(e => e.sel);
+    if (s && selStyle) add(`M${st} ${y0}H${sx}V${s.y}H${s.x}`, selStyle);
+  };
+  side('.left', -1, { stroke: 'rgba(55,53,47,.4)', 'stroke-width': 1.2 });
+  side('.right', 1, { stroke: 'rgba(55,53,47,.26)', 'stroke-width': 1.2, 'stroke-dasharray': '3 4' }, { stroke: 'rgb(110,138,178)', 'stroke-width': 1.8, 'stroke-dasharray': '3 4' });
+}
+
+// 임베드 높이는 모든 노트에 같게 둔다 → 이어진 노트가 많으면 보이는 만큼만 두고 나머지는 「+N개 더」로 접는다
+function draw() {
+  const L = NOTEDATA.links.length;
+  let k = Math.min(L, 4);
+  render(k);
+  if (OPEN) return;
+  while (k > 1 && document.documentElement.scrollHeight > innerHeight + 1) { k--; render(k); }
+}
+
+// ── 복호화: 책장·스택 노트 위젯과 같은 방식 (HMAC-SHA256 카운터 키스트림 + 16바이트 태그) ──
+const b64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+async function hmac(key, data) { return new Uint8Array(await crypto.subtle.sign('HMAC', key, data)); }
+function cat(...parts) { const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0)); let i = 0; for (const p of parts) { out.set(p, i); i += p.length; } return out; }
+async function decrypt(blob, rawKey) {
+  const key = await crypto.subtle.importKey('raw', rawKey, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const n = b64(blob.n), c = b64(blob.c), t = b64(blob.t);
+  const tag = (await hmac(key, cat(new TextEncoder().encode('tag'), n, c))).slice(0, 16);
+  if (tag.length !== t.length || tag.some((x, i) => x !== t[i])) throw new Error('열쇠가 맞지 않아요');
+  const out = new Uint8Array(c.length);
+  for (let i = 0, ctr = 0; i < c.length; i += 32, ctr++) {
+    const cb = new Uint8Array(4); new DataView(cb.buffer).setUint32(0, ctr);
+    const ks = await hmac(key, cat(n, cb));
+    for (let j = 0; j < 32 && i + j < c.length; j++) out[i + j] = c[i + j] ^ ks[j];
+  }
+  return JSON.parse(new TextDecoder().decode(out));
+}
+function notice(text) { document.getElementById('app').innerHTML = `<p class="notice">${text}</p>`; }
+(async () => {
+  if (window.PREVIEW_DATA) DATA = window.PREVIEW_DATA;
+  else {
+    const k = new URLSearchParams(location.hash.slice(1)).get('k');
+    if (!k) return notice('주소에 열쇠가 없어요.');
+    try { DATA = await decrypt(await (await fetch('notemap.enc', { cache: 'no-store' })).json(), b64(k)); }
+    catch (e) { return notice('노트 지도를 불러오지 못했어요.'); }
+  }
+  NOTEDATA = DATA.notes[NOTE];
+  if (!NOTEDATA) return notice(NOTE === 'TEMPLATE' || !NOTE ? '새 노트예요. 분류를 「생각」으로 두면 한 시간 안에 이 노트의 지도가 생겨요.'
+                                                         : '이 노트의 지도는 다음 갱신(매시간) 때 생겨요. 분류가 「생각」인지 확인해 주세요.');
+  // 오늘의 한 걸음: 날마다 다른 후보부터
+  const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
+  SEL = NOTEDATA.cands.length ? day % NOTEDATA.cands.length : 0;
+  await document.fonts.ready;
+  draw();
+  addEventListener('resize', () => draw());
+})();
+</script>
+</body>
+</html>
