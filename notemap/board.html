@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>노트 서랍 판</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  /* 노트 서랍장 · Discovery Mode 「서랍 판」 (2026-12-21). 데이터 = notemap.enc (맥 lounge-sync notemap_data.py가 매시간 만듦, 노트 지도와 같은 파일·열쇠).
+     주소: board.html#k=<열쇠>. 국자가 고른 시안 = 「정리판」: 위 묶음 이름 줄, 왼쪽 묶음 노트 목록(구조 노트가 될 만한 노트 + 실 n/5),
+     오른쪽 묶음 안 / 다른 묶음과 잇기 짝(바로 잇기 · 얘기하기), 아래 이 묶음에서 이은 실. */
+  :root { --text: rgb(55,53,47); --muted: rgba(55,53,47,.66); --faint: rgba(55,53,47,.45); --rule: rgba(55,53,47,.13); --hover: rgba(55,53,47,.05); --accent: rgb(110,138,178); --mark: rgba(255,212,0,.38); }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { background: transparent; }
+  body { color: var(--text); font-family: "Noto Sans KR", -apple-system, sans-serif; word-break: keep-all; overflow-wrap: anywhere; -webkit-font-smoothing: antialiased; padding: 6px 4px 24px; }
+  a { color: inherit; text-decoration: none; }
+  a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  .serif { font-family: "Noto Serif KR", serif; }
+  .notice { font-size: 12.5px; color: var(--muted); padding: 14px 4px; line-height: 1.7; }
+
+  .cls { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--faint); }
+  .cls button { padding-bottom: 3px; border-bottom: 2px solid transparent; }
+  .cls button:hover { color: var(--muted); }
+  .cls button.on { color: var(--text); font-weight: 700; border-bottom-color: var(--text); }
+
+  .head { display: flex; align-items: baseline; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+  .head .nm { font-size: 20px; font-weight: 700; }
+  .stage { display: flex; align-items: center; font-size: 11.5px; color: var(--faint); margin-left: auto; }
+  .stage .dot { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--faint); margin-right: 5px; }
+  .stage .dot.on { background: var(--muted); border-color: var(--muted); }
+  .stage .ln { width: 18px; height: 1.5px; background: var(--rule); margin: 0 7px; }
+  .stage .me { color: var(--text); font-weight: 500; }
+  .say { font-size: 13.5px; margin-top: 8px; color: var(--muted); line-height: 1.6; }
+  .say mark { background: linear-gradient(transparent 55%, var(--mark) 55%); color: var(--text); }
+
+  .grid { display: grid; grid-template-columns: 290px 1fr; gap: 34px; margin-top: 26px; }
+  .sec { font-size: 12px; color: var(--faint); margin-bottom: 8px; }
+  .nl { padding: 0; }
+  .nl li { list-style: none; text-align: justify; word-break: break-all; font-size: 13px; line-height: 1.6; padding: 12px 0; border-top: 1px solid var(--rule); }
+  .nl li:first-child { border-top: 0; padding-top: 4px; }
+  .nl li.hub > a { font-weight: 600; }
+  .nl .tag { display: block; font-size: 11px; color: var(--accent); margin-top: 5px; text-align: left; }
+  .meter { display: inline-flex; gap: 3px; vertical-align: middle; margin: 0 5px; }
+  .meter i { width: 12px; height: 4px; border-radius: 2px; background: var(--rule); }
+  .meter i.on { background: var(--accent); }
+
+  .tog { display: flex; gap: 14px; font-size: 12.5px; color: var(--faint); padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
+  .tog button { padding-bottom: 4px; margin-bottom: -7px; border-bottom: 2px solid transparent; }
+  .tog button.on { color: var(--text); font-weight: 600; border-bottom-color: var(--text); }
+  .pr { padding: 13px 0; border-top: 1px solid var(--rule); }
+  .pr:first-child { border-top: 0; }
+  .pr .two { font-size: 13.5px; line-height: 1.55; font-weight: 500; }
+  .pr .x { color: var(--faint); font-weight: 400; margin-right: 6px; }
+  .pr .q { font-size: 13px; line-height: 1.65; color: var(--muted); margin-top: 6px; }
+  .pr .go { font-size: 12.5px; margin-top: 6px; text-align: right; }
+  .pr .go a { margin-left: 14px; color: var(--muted); }
+  .pr .go a.pri { color: var(--accent); font-weight: 600; }
+  .more { font-size: 12px; color: var(--faint); margin-top: 4px; }
+  .more:hover { color: var(--muted); }
+  .empty { font-size: 12.5px; color: var(--faint); padding: 12px 0; line-height: 1.6; }
+
+  .log { margin-top: 26px; padding-top: 12px; border-top: 1px solid var(--rule); }
+  .log li { list-style: none; font-size: 12.5px; line-height: 1.55; padding: 8px 0; border-top: 1px solid var(--rule); display: flex; gap: 10px; }
+  .log li:first-child { border-top: 0; padding-top: 2px; }
+  .log .r { color: var(--muted); margin-top: 2px; }
+  .log .r.no { color: var(--faint); }
+  .log .d { margin-left: auto; color: var(--faint); font-size: 11.5px; white-space: nowrap; }
+
+  @media (max-width: 640px) {
+    .grid { grid-template-columns: 1fr; gap: 22px; }
+    .stage { margin-left: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div id="app"><p class="notice">불러오는 중…</p></div>
+<script>
+let DATA = null, CUR = null, TAB = 'in', SHOW_ALL = false, LOG_ALL = false;
+const LOOSE = '__loose';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const url = id => `https://www.notion.so/${id}`;
+const ART = 'https://claude.ai/artifact/4wnZoaMxhEK7fKJbv4i3ef';
+const talk = (a, b) => `${ART}#n-${a}-${b}`;
+const write = (a, b) => `${ART}#w-${a}-${b}`;
+const ls = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+const key2 = (a, b) => a < b ? a + '_' + b : b + '_' + a;
+const md = s => s ? `${+s.slice(5, 7)}월 ${+s.slice(8, 10)}일` : '';
+
+function title(id) { return (DATA.notes[id] || DATA.refs[id] || {}).t || '(제목 없음)'; }
+function links(id) { return (DATA.notes[id] || {}).links || []; }
+
+function groups() {
+  const N = DATA.notes, seen = new Set();
+  const gs = (DATA.clusters || []).map(c => {
+    const ids = c.ids.filter(i => N[i]); ids.forEach(i => seen.add(i));
+    return { key: c.name, name: c.name, ids };
+  }).filter(g => g.ids.length);
+  const loose = Object.keys(N).filter(i => !seen.has(i)).sort((a, b) => (N[b].d || '').localeCompare(N[a].d || ''));
+  if (loose.length) gs.push({ key: LOOSE, name: '묶음 없음', ids: loose, loose: true });
+  return gs;
+}
+
+function linkPairs(ids) {        // 묶음에 닿는 실: [a, b, 이유, 이은 날]
+  const S = new Set(ids), out = new Map();
+  ids.forEach(a => links(a).forEach(l => {
+    const k = key2(a, l.id);
+    const prev = out.get(k);
+    if (!prev || (!prev[2] && l.r)) out.set(k, [a, l.id, l.r || (prev && prev[2]) || '', (DATA.seen || {})[k] || '', S.has(a) && S.has(l.id)]);
+  }));
+  return [...out.values()].sort((x, y) => (y[3] || '').localeCompare(x[3] || ''));
+}
+
+function view(g) {
+  const S = new Set(g.ids), N = DATA.notes;
+  const lp = linkPairs(g.ids), inner = lp.filter(p => p[4]);
+  const hubs = g.ids.filter(i => N[i].st === 'hub');
+  const pairs = (DATA.pairs || []).filter(p => S.has(p[0]) || S.has(p[1]));
+  const deg = id => links(id).length;
+  const order = (a, b) => (deg(a[0]) + deg(a[1])) - (deg(b[0]) + deg(b[1]));
+  const inP = g.loose ? [] : pairs.filter(p => S.has(p[0]) && S.has(p[1])).sort(order);
+  const outP = pairs.filter(p => !(S.has(p[0]) && S.has(p[1]))).sort(order)
+    .map(p => S.has(p[0]) ? p : [p[1], p[0], p[2]]);
+  // 구조 노트가 될 만한 노트: 묶음에 구조 노트가 없을 때, 실이 가장 많고 짝이 많이 지나는 노트
+  let cand = '';
+  if (!g.loose && !hubs.length && g.ids.length >= 3) {
+    const hit = {}; inP.forEach(p => { hit[p[0]] = (hit[p[0]] || 0) + 1; hit[p[1]] = (hit[p[1]] || 0) + 1; });
+    cand = [...g.ids].sort((a, b) => (deg(b) * 10 + (hit[b] || 0)) - (deg(a) * 10 + (hit[a] || 0)))[0];
+  }
+  return { lp, inner, hubs, inP, outP, cand };
+}
+
+function sentence(g, v) {
+  const n = g.ids.length, alone = g.ids.filter(i => !links(i).length).length;
+  if (g.loose) return `아직 묶음에 들지 않은 노트 ${n}개예요.${alone ? ` 그중 <mark>${alone}개는 이어진 노트가 없어요.</mark>` : ''}`;
+  if (v.hubs.length) return `<mark>구조 노트 ${v.hubs.length}개까지 간 묶음</mark>이에요. 노트 ${n}개 사이에 실 ${v.inner.length}개.`;
+  if (!v.inner.length) return `노트 ${n}개, <mark>아직 서로 이어진 실이 하나도 없어요.</mark>`;
+  return `노트 ${n}개 사이에 실 ${v.inner.length}개.${alone ? ` <mark>${alone}개는 아직 혼자예요.</mark>` : ''}`;
+}
+
+function pairHTML(p) {
+  return `<div class="pr"><div class="two"><a href="${url(p[0])}" target="_blank" rel="noopener">${esc(title(p[0]))}</a></div>
+    <div class="two"><span class="x">↔</span><a href="${url(p[1])}" target="_blank" rel="noopener">${esc(title(p[1]))}</a></div>
+    <div class="q serif">${esc(p[2])}</div>
+    <div class="go"><a href="${write(p[0], p[1])}" target="_blank" rel="noopener">바로 잇기 ↗</a><a class="pri" href="${talk(p[0], p[1])}" target="_blank" rel="noopener">얘기하기 ↗</a></div></div>`;
+}
+
+function draw() {
+  const gs = groups();
+  const g = gs.find(x => x.key === CUR) || gs[0];
+  CUR = g.key;
+  const v = view(g), N = DATA.notes;
+  if (g.loose || !v.inP.length) TAB = 'out';
+  const list = TAB === 'in' ? v.inP : v.outP;
+  const shown = SHOW_ALL ? list : list.slice(0, 4);
+  const st = v.hubs.length ? 2 : v.inner.length ? 1 : 0;
+  const noteLi = i => {
+    const hub = N[i].st === 'hub', c = i === v.cand, k = Math.min(links(i).length, 5);
+    const tag = hub ? `<span class="tag">구조 노트 · 이어진 노트 ${links(i).length}</span>`
+      : c ? `<span class="tag">구조 노트가 될 만한 노트<span class="meter">${[0, 1, 2, 3, 4].map(j => `<i class="${j < k ? 'on' : ''}"></i>`).join('')}</span>실 ${links(i).length} / 5</span>` : '';
+    return `<li class="${hub || c ? 'hub' : ''}"><a href="${url(i)}" target="_blank" rel="noopener">${esc(N[i].t)}</a>${tag}</li>`;
+  };
+  const logs = LOG_ALL ? v.lp : v.lp.slice(0, 5);
+  document.getElementById('app').innerHTML = `
+  <nav class="cls">${gs.map(x => `<button data-c="${esc(x.key)}" class="${x.key === CUR ? 'on' : ''}">${esc(x.name)}</button>`).join('')}</nav>
+  <div class="head"><span class="nm">${esc(g.name)}</span>
+    ${g.loose ? '' : `<span class="stage"><span class="dot on"></span>모임<span class="ln"></span><span class="dot ${st >= 1 ? 'on' : ''}"></span>실<span class="ln"></span><span class="dot ${st >= 2 ? 'on' : ''}"></span><span class="${st >= 2 ? 'me' : ''}">구조 노트</span></span>`}</div>
+  <div class="say">${sentence(g, v)}</div>
+  <div class="grid">
+    <div><div class="sec">이 묶음 노트 ${g.ids.length}</div><ul class="nl">${g.ids.map(noteLi).join('')}</ul></div>
+    <div>
+      <div class="tog">${g.loose ? `<button class="on">이어 볼 짝 ${v.outP.length}</button>` :
+        `<button data-t="in" class="${TAB === 'in' ? 'on' : ''}">묶음 안에서 잇기 ${v.inP.length}</button><button data-t="out" class="${TAB === 'out' ? 'on' : ''}">다른 묶음과 잇기 ${v.outP.length}</button>`}</div>
+      <div>${shown.length ? shown.map(pairHTML).join('') : `<div class="empty">${TAB === 'in' ? '이 묶음 안에서 고른 짝을 다 이었어요.' : '지금은 고른 짝이 없어요.'}</div>`}</div>
+      ${list.length > 4 ? `<button class="more" id="moreP">${SHOW_ALL ? '접기 ▴' : `짝 ${list.length - 4}개 더 ▾`}</button>` : ''}
+      <div class="log"><div class="sec" style="margin-bottom:6px">이 묶음에서 이은 실 ${v.lp.length || ''}</div>
+        ${v.lp.length ? `<ul style="padding:0">${logs.map(p => `<li><div><div>${esc(title(p[0]))} <span style="color:var(--faint)">↔</span> ${esc(title(p[1]))}</div>
+          <div class="r ${p[2] ? '' : 'no'}">${p[2] ? '「' + esc(p[2]) + '」' : '이유가 아직 비어 있어요'}</div></div><span class="d">${esc(md(p[3]))}</span></li>`).join('')}</ul>
+          ${v.lp.length > 5 ? `<button class="more" id="moreL">${LOG_ALL ? '접기 ▴' : `${v.lp.length - 5}개 더 ▾`}</button>` : ''}`
+          : `<div class="empty" style="padding-top:0">아직 없어요. 이으면 여기에 이유 한 줄과 함께 쌓이고, 위 「실」 점이 켜져요.</div>`}
+      </div>
+    </div>
+  </div>`;
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.c) { CUR = b.dataset.c; TAB = 'in'; SHOW_ALL = LOG_ALL = false; ls.set('board.cl', CUR); draw(); }
+  else if (b.dataset.t) { TAB = b.dataset.t; SHOW_ALL = false; draw(); }
+  else if (b.id === 'moreP') { SHOW_ALL = !SHOW_ALL; draw(); }
+  else if (b.id === 'moreL') { LOG_ALL = !LOG_ALL; draw(); }
+});
+
+// ---- 열쇠로 풀기 (노트 지도 index.html과 같은 방식) ----
+const b64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+async function hmac(key, data) { return new Uint8Array(await crypto.subtle.sign('HMAC', key, data)); }
+function cat(...parts) { const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0)); let i = 0; for (const p of parts) { out.set(p, i); i += p.length; } return out; }
+async function decrypt(blob, rawKey) {
+  const key = await crypto.subtle.importKey('raw', rawKey, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const n = b64(blob.n), c = b64(blob.c), t = b64(blob.t);
+  const tag = (await hmac(key, cat(new TextEncoder().encode('tag'), n, c))).slice(0, 16);
+  if (tag.length !== t.length || tag.some((x, i) => x !== t[i])) throw new Error('열쇠가 맞지 않아요');
+  const out = new Uint8Array(c.length);
+  for (let i = 0, ctr = 0; i < c.length; i += 32, ctr++) {
+    const cb = new Uint8Array(4); new DataView(cb.buffer).setUint32(0, ctr);
+    const ks = await hmac(key, cat(n, cb));
+    for (let j = 0; j < 32 && i + j < c.length; j++) out[i + j] = c[i + j] ^ ks[j];
+  }
+  return JSON.parse(new TextDecoder().decode(out));
+}
+function notice(text) { document.getElementById('app').innerHTML = `<p class="notice">${text}</p>`; }
+(async () => {
+  if (window.PREVIEW_DATA) DATA = window.PREVIEW_DATA;
+  else {
+    const k = new URLSearchParams(location.hash.slice(1)).get('k');
+    if (!k) return notice('주소에 열쇠가 없어요.');
+    try { DATA = await decrypt(await (await fetch('notemap.enc', { cache: 'no-store' })).json(), b64(k)); }
+    catch (e) { return notice('서랍 판을 불러오지 못했어요.'); }
+  }
+  if (!DATA.pairs || !DATA.clusters) return notice('서랍 판 데이터는 다음 갱신(매시간) 때 생겨요.');
+  // 처음엔 지난번에 본 묶음, 없으면 구조 노트 없이 가장 많이 모인 묶음
+  const gs = groups(), last = ls.get('board.cl');
+  CUR = gs.some(g => g.key === last) ? last
+    : ([...gs].filter(g => !g.loose && !g.ids.some(i => DATA.notes[i].st === 'hub')).sort((a, b) => b.ids.length - a.ids.length)[0] || gs[0]).key;
+  await document.fonts.ready;
+  draw();
+})();
+</script>
+</body>
+</html>
