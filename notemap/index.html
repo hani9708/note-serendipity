@@ -61,6 +61,10 @@
   .go:hover { background: var(--hover); }
   .go.primary { background: rgba(164,184,209,.22); border-color: rgba(120,145,180,.45); }
 
+  /* 한 줄 모드: 임베드 칸이 작을 때(예약 작업이 API로 넣은 임베드는 100px) */
+  .mini .cq { font-size: 13px; line-height: 1.6; }
+  .mini .cm { font-size: 11px; color: var(--faint); margin-top: 4px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .mini .cm a, .mini .cm button { color: var(--muted); background: none; border: 0; padding: 0; font: inherit; cursor: pointer; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 2px; }
   /* 폰 폭: 지도 대신 한 걸음 + 이어진 노트 목록 */
   .list { display: none; margin-top: 10px; }
   @media (max-width: 560px) {
@@ -78,6 +82,8 @@ const NOTE = (QS.get('id') || '').replace(/-/g, '');
 let DATA = null, NOTEDATA = null, SEL = 0, OPEN = false;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const url = id => `https://www.notion.so/${id}`;
+// 「이 짝으로 얘기하기」 대화 화면 (claude.ai 아티팩트, 12-21). 주소 #n-<이 노트>-<후보>
+const talk = id => `https://claude.ai/artifact/4wnZoaMxhEK7fKJbv4i3ef#n-${NOTE}-${id}`;
 const src = id => (DATA.notes[id] && DATA.notes[id].src) || {};
 const title = id => (DATA.notes[id] || DATA.refs[id] || {}).t || '';
 
@@ -132,7 +138,7 @@ function render(maxLinks) {
     ${c ? `<div class="step">
       <div class="k">오늘의 한 걸음 · 후보 ${SEL + 1} / ${C.length}</div>
       <div class="q serif">${esc(c.q)}</div>
-      <div class="btns"><a class="go primary" href="${url(c.id)}" target="_blank" rel="noopener">이 노트 열어 보기 ↗</a>${C.length > 1 ? '<button class="go" id="next">다른 후보 →</button>' : ''}</div>
+      <div class="btns"><a class="go primary" href="${talk(c.id)}" target="_blank" rel="noopener">이 짝으로 얘기하기 ↗</a><a class="go" href="${url(c.id)}" target="_blank" rel="noopener">노트 열어 보기 ↗</a>${C.length > 1 ? '<button class="go" id="next">다른 후보 →</button>' : ''}</div>
     </div>` : ''}
     <div class="list">${L.length ? `<div class="hd" style="padding:0 4px">이어진 노트</div>` + shown.map(linkNode).join('') + (hidden > 0 ? `<button class="more" id="more2">+${hidden}개 더 ▾</button>` : '') : ''}</div>`;
   document.body.classList.toggle('open', OPEN);
@@ -166,7 +172,21 @@ function lines() {
 }
 
 // 임베드 높이는 모든 노트에 같게 둔다 → 이어진 노트가 많으면 보이는 만큼만 두고 나머지는 「+N개 더」로 접는다
+function mini() {
+  const n = NOTEDATA, c = n.cands[SEL];
+  document.getElementById('app').innerHTML = `<div class="mini">
+    ${c ? `<div class="cq serif">${esc(c.q)}</div>` : ''}
+    <div class="cm">${c ? `<a href="${url(c.id)}" target="_blank" rel="noopener">${esc(title(c.id))}</a> ·` : ''}
+      <span>이어진 노트 ${n.links.length}</span>
+      ${c ? `· <a href="${talk(c.id)}" target="_blank" rel="noopener">얘기하기 ↗</a>` : ''}
+      ${n.cands.length > 1 ? `· <button id="next">다른 후보 →</button>` : ''}
+      · <a href="${esc(location.href)}" target="_blank" rel="noopener">지도 크게 보기 ↗</a></div></div>`;
+  const nx = document.getElementById('next');
+  if (nx) nx.onclick = () => { SEL = (SEL + 1) % n.cands.length; draw(); };
+}
+
 function draw() {
+  if (innerHeight < 240 && innerWidth > 0 && innerHeight > 0 && window.self !== window.top) return mini();
   const L = NOTEDATA.links.length;
   let k = Math.min(L, 4);
   render(k);
