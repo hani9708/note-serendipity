@@ -26,6 +26,11 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:
 .msg{padding:18px 4px;color:var(--mu)}
 .lab.two{display:flex;justify-content:space-between}.r.l{grid-template-columns:1fr auto;padding:7px 0}.r.l .k{display:inline;font-size:13.5px;font-weight:500}.r.l .c{color:var(--mu);font-size:12px;margin-left:6px}.r.m .k{font-weight:500}.mu{color:var(--mu)}.later .k{font-weight:400;color:var(--mu)}
 .gap.n0{border-top:1px solid var(--li);padding-top:10px}.gap.n0+.r{border-top:0}.g.w{margin-bottom:8px}.op.a .g+.t:first-of-type{margin-top:0}
+.k.red,.ft span:last-child,.n{white-space:nowrap}
+/* 좁은 칸: 계획 시간을 아래 줄로 내려 글자가 세로로 쪼개지지 않게 */
+@media(max-width:255px){.card{padding:12px 11px 9px}.hd{flex-wrap:wrap;gap:0 8px}.r.day{grid-template-columns:30px 1fr;gap:0 9px}.r.day .k{white-space:nowrap}.r.day .d{grid-column:2}.r{gap:0 9px}.op{padding-left:39px}.t{flex-wrap:wrap;gap:0 8px}.ft{flex-wrap:wrap}}
+/* 지금 할 단계: 넓은 자리에서는 왼쪽 행동, 오른쪽 순서 */
+@media(min-width:480px){.card.step{max-width:none;display:grid;grid-template-columns:1fr 1fr;gap:0 32px;padding:14px 16px 10px}.step .ft{grid-column:1/-1;border-top:0;padding-top:4px}.step .gap{padding-top:0}}
 @media(hover:hover){.r:hover .b{transform:scale(1.1)}a:hover{text-decoration:underline;text-underline-offset:3px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><main id="app"><p class="msg">불러오는 중</p></main>
@@ -104,7 +109,7 @@ function drawPlan(){
  +(C.acts.length?'<div class="lab">다음 행동</div>':'')+C.acts.map((a,i)=>{const on=open.has('a'+i);return `<button class="r a" data-d="a${i}" aria-expanded="${on}"><span class="k">${esc(a.h)}</span><span class="d"><i>›</i></span></button>${on?`<div class="op a">${ways(a)}</div>`:''}`}).join('')
  +(C.acts.length?'<div class="gap"></div>':'')
  +'<div class="lab">날짜별 현황</div>'+C.shown.map(d=>{const on=open.has(d.ds),over=d.plan-d.cap,sub=md(d.ds)+(d.isT?' · 지금부터':'')+(C.good===d?' · 새 일 놓기 좋은 날':'');
-  return `<button class="r" data-d="${d.ds}" aria-expanded="${on}"><span class="b${d.isT?' now':''}">${NM[d.k]}</span><span><span class="k${d.has&&over>0?' red':''}">${!d.has?'가용 정보 없음':over>0?'넘침 '+hm(over):'여유 '+hm(-over)}</span><span class="f">${sub}</span></span><span class="d">${d.w.length?'계획 '+hm(d.plan):'할 일 없음'}</span></button>`
+  return `<button class="r day" data-d="${d.ds}" aria-expanded="${on}"><span class="b${d.isT?' now':''}">${NM[d.k]}</span><span><span class="k${d.has&&over>0?' red':''}">${!d.has?'가용 정보 없음':over>0?'넘침 '+hm(over):'여유 '+hm(-over)}</span><span class="f">${sub}</span></span><span class="d">${d.w.length?'계획 '+hm(d.plan):'할 일 없음'}</span></button>`
   +(on&&(d.w.length||d.evs.length)?`<div class="op">${list(d.w)}${d.evs.map(e=>`<div class="t"><span>${link(e.t)}${esc(e.t.name)}</a></span><span>일정</span></div>`).join('')}${C.heavy&&d.study>C.heavy?`<p class="note">공부 계획만 ${hm(d.study)}이에요.<br>많이 한 날(상위 10%)도 ${hm(C.heavy)}이었어요.</p>`:''}</div>`:'')}).join('')
  +(C.full?`<p class="full">남은 날에 새 일을 놓을 여유가 없어요.</p>`:'')
  +`<div class="ft"><span>${+C.pred[0]?`지난 2주 ${esc(C.pred[0])}건은 예상의 ${esc(C.pred[1])}배 걸렸어요`:''}</span><span>${err?'<span class="red">노션을 못 읽었어요</span> · ':''}${read?p2(read.getHours())+':'+p2(read.getMinutes()):''}</span></div></div>`}
@@ -169,10 +174,10 @@ function drawArea(){const C=calcArea(D,NOW()),a=C.act;
  +(C.rest||!C.ok.length?'':fold('ok','a m','<span class="k">아직 괜찮은 영역</span>',C.ok.length+'곳',C.ok.map(x=>plainRow(x,x.gap)).join('')))
  +(C.habit.length?fold('hb','a m','<span class="k">습관으로 챙기는 중</span>',C.habit.length+'곳',C.habit.map(x=>plainRow(x,x.hGap)).join('')):'')+foot()}
 function drawStep(){const C=calcStep(D,NOW()),c=C.S[C.now];
- app.innerHTML=`<div class="card"><div class="hd"><span class="n">지금 할 단계</span></div><p class="sum">${c?c.say.filter(Boolean).map(esc).join('<br>'):'이번 주 계획이 끝났어요.<br>넘치는 날은 시간 계획에서 확인하세요.'}</p>`
+ app.innerHTML=`<div class="card step"><section><div class="hd"><span class="n">지금 할 단계</span></div><p class="sum">${c?c.say.filter(Boolean).map(esc).join('<br>'):'이번 주 계획이 끝났어요.<br>넘치는 날은 시간 계획에서 확인하세요.'}</p>`
  +(c?'<div class="lab">다음 행동</div>'+fold('a0','a',`<span class="k">${esc(c.act)}</span>`,'',(c.s?`<div class="g w">${esc(c.s)}</div>`:'')+items(c.l))+'<div class="gap"></div>':'')
- +'<div class="lab">순서</div>'+C.S.map((x,i)=>{const cls=i===C.now?'':'later',b=`<span class="b${i===C.now?' now':''}">${i===C.now?'':x.n?'':'✓'}</span><span class="k">${x.k}</span>`;
-  return x.n&&i!==C.now?fold('s'+i,cls,b,x.n+'개',items(x.l)):`<div class="r ${cls}">${b}<span class="d">${x.n?x.n+'개':'끝'}</span></div>`}).join('')+foot()}
+ +'</section><section><div class="lab">순서</div>'+C.S.map((x,i)=>{const cls=i===C.now?'':'later',b=`<span class="b${i===C.now?' now':''}">${i===C.now?'':x.n?'':'✓'}</span><span class="k">${x.k}</span>`;
+  return x.n&&i!==C.now?fold('s'+i,cls,b,x.n+'개',items(x.l)):`<div class="r ${cls}">${b}<span class="d">${x.n?x.n+'개':'끝'}</span></div>`}).join('')+'</section>'+foot()}
 function draw(){if(!D)return;V==='area'?drawArea():V==='step'?drawStep():drawPlan()}
 app.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const k=b.dataset.d;open.has(k)?open.delete(k):open.add(k);draw();app.querySelector(`[data-d="${k}"]`)?.focus({preventScroll:true})});
 
