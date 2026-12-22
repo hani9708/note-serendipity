@@ -179,7 +179,7 @@ function drawStep(){const C=calcStep(D,NOW()),c=C.S[C.now];
  +(c?'<div class="lab">다음 행동</div>'+fold('a0','a',`<span class="k">${esc(c.act)}</span>`,'',(c.s?`<div class="g w">${esc(c.s)}</div>`:'')+items(c.l))+'<div class="gap"></div>':'')
  +'</section><section><div class="lab">순서</div>'+C.S.map((x,i)=>{const cls=i===C.now?'':'later',b=`<span class="b${i===C.now?' now':''}">${i===C.now?'':x.n?'':'✓'}</span><span class="k">${x.k}</span>`;
   return x.n&&i!==C.now?fold('s'+i,cls,b,x.n+'개',items(x.l)):`<div class="r ${cls}">${b}<span class="d">${x.n?x.n+'개':'끝'}</span></div>`}).join('')+'</section>'+foot()}
-function draw(){if(!D)return;document.documentElement.classList.toggle('st',V==='step');V==='area'?drawArea():V==='step'?drawStep():drawPlan()}
+function draw(){if(!D)return;document.documentElement.classList.toggle('st',V==='step'||V==='area');V==='area'?drawArea():V==='step'?drawStep():drawPlan()}
 app.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const k=b.dataset.d;open.has(k)?open.delete(k):open.add(k);draw();app.querySelector(`[data-d="${k}"]`)?.focus({preventScroll:true})});
 
 /* ── 노션 읽기: 1분마다, 그리고 이 화면으로 돌아올 때 ── */
