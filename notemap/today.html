@@ -60,7 +60,8 @@
   @media (max-width: 480px) {
     .two { grid-template-columns: 1fr; }
     .n { padding: 0 0 14px; } .n + .n { padding: 14px 0 0; border-left: 0; border-top: 1px solid var(--rule); }
-    .go { font-size: 13px; }
+    .go { font-size: 13px; position: sticky; bottom: 0; background: var(--bg); padding: 10px 0 12px; margin-top: 4px; } /* 폰: 칸보다 길어도 버튼은 늘 보이게 */
+    body { padding-bottom: 0; }
   }
 </style>
 </head>
@@ -120,7 +121,9 @@ function build() {
 function noteHTML(n) {
   const d = note(n.id), s = d.src || {}, t = d.t || n.title || (DATA.refs[n.id] || {}).t || '';
   const img = s.img ? `<img class="cv ${s.shape === 'square' ? 'sq' : ''}" src="${esc(s.img)}" alt="${esc(s.title || '')}" onerror="this.remove()">` : '';
-  const k = d.k ? `<div class="s">${d.kb ? `<mark>${esc(d.k)}</mark>` : esc(d.k)}</div>` : '';
+  // k = 다시 읽을 대목, hb = 그중 노트에서 굵게 쓴 부분(형광펜)
+  const hb = d.hb || (d.kb ? d.k : ''), at = hb ? (d.k || '').indexOf(hb) : -1;
+  const k = d.k ? `<div class="s">${at < 0 ? esc(d.k) : `${esc(d.k.slice(0, at))}<mark>${esc(hb)}</mark>${esc(d.k.slice(at + hb.length))}`}</div>` : '';
   return `<div class="n">${img}<div><div class="t"><a href="https://www.notion.so/${esc(n.id)}" target="_blank" rel="noopener">${esc(t)}</a></div>${n.area ? `<div class="ar">${esc(n.area)}</div>` : ''}${k}</div></div>`;
 }
 function draw() {
