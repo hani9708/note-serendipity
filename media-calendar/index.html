@@ -802,9 +802,9 @@ function zoomIn(img, b, extra) {
   if ((b.review || '').length > 70) zoom.querySelector('.note').classList.add('wide');
   const noteEl = zoom.querySelector('.note'), nwid = noteEl.offsetWidth, NR = ZW * .74, NL = ZW * .26;
   let left = Math.max(6, Math.min(r.left + r.width / 2 - ZW / 2, innerWidth - ZW - 6)), side = 'r';
-  if (left + NR + nwid > innerWidth - 30) {   // 12-22: 메모지 밖으로 나온 별이 창 끝에서 잘리지 않게 30px
-    if (left + NL - nwid >= 30) side = 'l';
-    else left = Math.max(6, innerWidth - 30 - NR - nwid);
+  if (left + NR + nwid > innerWidth - 6) {
+    if (left + NL - nwid >= 6) side = 'l';
+    else left = Math.max(6, innerWidth - 6 - NR - nwid);
   }
   noteEl.style.left = (side === 'r' ? NR : NL - nwid) + 'px';
   // 12-09 책장·감상 현황과 같은 메모지: 책 색 테이프·종이, 테이프 길이·각도와 메모지 기울기는 책마다(제목 해시), 별점은 별 스티커 + 판정 글씨
@@ -820,21 +820,16 @@ function zoomIn(img, b, extra) {
     const sc = starCount(b.stars);
     if (sc) {
       const fill = tapeColor(b.color, 'star') || '#c79a3a', n = Math.ceil(sc);
-      // 12-22 국자: 「별 스티커 좀 크게, 표지 위로도 붙여도」 → 메모지 가장자리와 표지 바깥쪽에 나눠 붙임. 얼굴·제목을 가리지 않게 표지 위 별은 바깥 가장자리 쪽에만
-      const has = note.querySelector('.sticker'), y1 = has ? 36 : 14, ZT = zoom.offsetHeight;
-      // 자리: 바깥 위 모서리 · 표지 위 · 바깥 옆 · 아래쪽 · 표지 쪽 옆. [바깥 가장자리에서 안쪽으로, 위에서]
-      const spots = { 1: 'a', 2: 'ae', 3: 'acd', 4: 'acbd', 5: 'acbde' }[n];
-      let html = '', onCover = '';
+      // 12-22 국자: 「너무 퍼져 있으니까 별점이라는 느낌이 안 드네」 → 메모지 아래쪽에 한 줄로 모음(표지에 살짝 걸침, 왼→오른쪽, 반쪽 별은 끝). 키치함은 별마다 다른 각도·높이·크기로
+      const step = 25, x0 = side === 'l' ? nw - 2 - (n - 1) * step : 2;
+      let html = '';
       for (let i = 0; i < n; i++) {
-        const half = i === n - 1 && sc % 1 !== 0, j = rnd((i + 4) % 6) - .5, at = spots[i];
-        const sz = Math.round((at === 'c' ? 25 : i % 2 ? (half ? 24 : 21) : 27) + 4 * rnd((i + 2) % 6)), rot = Math.round((rnd((i + 1) % 6) - .5) * (half ? 24 : 70));
-        const [u, v] = { a: [11 - sz / 2, y1 + j * 6], b: [11 - sz / 2, Math.max(y1 + 34, nh * .72 + j * 12)], c: [22 + j * 8, ZT * (.34 + j * .16)],
-          d: [nw * .6 + j * 30, nh + sz / 2 - 9], e: [nw + sz / 2 - 11, nh * .6 + j * 14] }[at];   // 글자를 덮지 않게 메모지 안쪽으로는 11px까지만
-        const out = (at === 'c') === (side === 'l') ? 'right' : 'left';   // 표지 위 별은 메모지 반대쪽 가장자리
-        const star = `<span class="star" style="width:${sz}px;height:${sz}px;top:${Math.round(v - sz / 2)}px;${out}:${(u - sz / 2).toFixed(1)}px;transform:rotate(${rot}deg)">${starSvg(at === 'c' ? fill.replace(/[\d.]+%\)$/, '64%)') : fill, half, 'hs' + i)}</span>`;   // 별 색 = 표지 색이라 표지 위에서는 속 빈 별(점수 깎임)로 보임 → 표지 위 별만 밝게
-        if (at === 'c') onCover += star; else html += star;
+        const half = i === n - 1 && sc % 1 !== 0;
+        const sz = Math.round(25 + 4 * rnd((i + 2) % 6)), rot = Math.round((i % 2 ? 1 : -1) * (4 + 18 * rnd((i + 1) % 6)) * (half ? .5 : 1));
+        const x = x0 + i * step + (rnd((i + 4) % 6) - .5) * 4, y = nh + 5 + (i % 2 ? 1 : -1) * (1 + 3 * rnd((i + 3) % 6));   // 하나 걸러 오르내리게. 감상 글에는 닿지 않는 높이
+        html += `<span class="star" style="width:${sz}px;height:${sz}px;top:${Math.round(y - sz / 2)}px;left:${(x - sz / 2).toFixed(1)}px;transform:rotate(${rot}deg)">${starSvg(fill, half, 'hs' + i)}</span>`;
       }
-      note.insertAdjacentHTML('beforeend', html); note.insertAdjacentHTML('beforebegin', onCover);
+      note.insertAdjacentHTML('beforeend', html);
     }
   }
   const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
