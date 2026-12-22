@@ -70,7 +70,6 @@
 <main id="app"><p class="notice">불러오는 중…</p></main>
 <script>
 const ART = 'https://claude.ai/artifact/4wnZoaMxhEK7fKJbv4i3ef';
-const BOARD = 'https://www.notion.so/2c6c849435268132a159daff613783c0'; // Discovery Mode (맨 위 = 서랍 판)
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
 let DATA = { notes: {}, refs: {}, pairs: [] }, WEEK = null, LIST = [], CUR = 0, DAY = '';
@@ -136,7 +135,7 @@ function draw() {
   $('app').innerHTML = `<div class="two">${noteHTML(p.a)}${noteHTML(p.b)}</div>
     <p class="q">${esc(p.q)}</p>
     ${l ? `<p class="r">이은 짝이에요${l.r ? ` · 「${esc(l.r)}」` : ' · 이유는 아직 비어 있어요'}</p>` : ''}
-    <div class="go">${LIST.length > 1 ? '<button type="button" id="next">다른 짝 →</button>' : ''}<a href="${BOARD}" target="_blank" rel="noopener">서랍 판 열기 ↗</a>
+    <div class="go">${LIST.length > 1 ? '<button type="button" id="next">다른 짝 →</button>' : ''}
       <span class="act">${l ? '' : `<a class="pri" href="${ART}#w-${h}" target="_blank" rel="noopener">바로 잇기 ↗</a>`}<a href="${ART}#n-${h}" target="_blank" rel="noopener">얘기하기 ↗</a></span></div>`;
 }
 function notice(text) { $('app').innerHTML = `<p class="notice">${text}</p>`; }
