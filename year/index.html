@@ -1,0 +1,61 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>연도별 결산</title>
+<style>
+:root{--bg:#fff;--fg:#2c2c2b;--mu:rgba(55,53,47,.66);--fa:rgba(55,53,47,.5);--li:rgba(55,53,47,.12);--bd:rgba(42,28,0,.08);--ac:#5f7daa;--sh:rgba(0,0,0,.18)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#191919;--fg:rgba(255,255,255,.88);--mu:rgba(255,255,255,.6);--fa:rgba(255,255,255,.46);--li:rgba(255,255,255,.1);--bd:rgba(255,255,255,.1);--ac:#8fabd6;--sh:rgba(0,0,0,.5)}}
+:root[data-theme="dark"]{--bg:#191919;--fg:rgba(255,255,255,.88);--mu:rgba(255,255,255,.6);--fa:rgba(255,255,255,.46);--li:rgba(255,255,255,.1);--bd:rgba(255,255,255,.1);--ac:#8fabd6;--sh:rgba(0,0,0,.5)}
+*{box-sizing:border-box;margin:0;min-width:0}
+body{padding:1px;background:var(--bg);color:var(--fg);font:12.5px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:3px}
+.card{max-width:360px;border-radius:10px;padding:14px 14px 6px;box-shadow:0 0 0 1px var(--bd)}
+.hd{display:flex;justify-content:space-between;align-items:baseline}.n{font-size:16px;font-weight:600}.s{color:var(--mu);font-size:11.5px}
+.lab{text-align:right;color:var(--mu);font-size:11.5px;margin:8px 0 4px}
+.r{display:grid;grid-template-columns:36px 1fr auto;gap:11px;align-items:center;width:100%;padding:7px 0;border-top:1px solid var(--li)}
+.b{width:36px;height:36px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 1px var(--li);transition:transform .18s}.b img{width:100%;height:100%;object-fit:cover;display:block}
+.k{display:block;color:var(--mu);line-height:1.4}.k b{font-size:14px;font-weight:600;color:var(--fg);margin:0 2px 0 5px}.k small{font-size:11.5px}
+.f{display:block;color:var(--mu);font-size:11.5px;line-height:1.45}.on .f{color:var(--fg)}
+.d{color:var(--mu);font-size:12px}
+.op{padding:4px 0 12px}.cv{display:grid;gap:8px 7px;grid-template-columns:repeat(4,1fr)}.cv.sq{grid-template-columns:repeat(5,1fr);gap:6px}
+.im{display:block;width:100%;border-radius:2px;box-shadow:0 1px 4px var(--sh);aspect-ratio:2/3;object-fit:cover;transition:transform .18s}.sq .im{aspect-ratio:1}
+.dt{margin-top:10px;font-size:11.5px;color:var(--mu)}
+.msg{padding:18px 4px;color:var(--mu)}
+@media(hover:hover){.r:hover .b{transform:scale(1.1)}a:hover .im{transform:scale(1.04)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main id="app"></main>
+<script>
+const THEME_KEY='widget-theme';
+function applyTheme(t){const r=document.documentElement;if(t==='light'||t==='dark')r.dataset.theme=t;else delete r.dataset.theme}
+try{applyTheme(localStorage.getItem(THEME_KEY)||'auto')}catch(e){}
+addEventListener('storage',e=>{if(e.key===THEME_KEY)applyTheme(e.newValue||'auto')});
+
+// 복호화: 책장·문장 위젯과 같은 방식 (HMAC-SHA256 카운터 키스트림 + 16바이트 태그)
+const b64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function hmac(key,data){return new Uint8Array(await crypto.subtle.sign('HMAC',key,data))}
+function cat(...p){const o=new Uint8Array(p.reduce((n,x)=>n+x.length,0));let i=0;for(const x of p){o.set(x,i);i+=x.length}return o}
+async function decrypt(blob,rawKey){
+ const key=await crypto.subtle.importKey('raw',rawKey,{name:'HMAC',hash:'SHA-256'},false,['sign']);
+ const n=b64(blob.n),c=b64(blob.c),t=b64(blob.t);
+ const tag=(await hmac(key,cat(new TextEncoder().encode('tag'),n,c))).slice(0,16);
+ if(tag.length!==t.length||tag.some((x,i)=>x!==t[i]))throw new Error('열쇠가 맞지 않아요');
+ const out=new Uint8Array(c.length);
+ for(let i=0,ctr=0;i<c.length;i+=32,ctr++){const cb=new Uint8Array(4);new DataView(cb.buffer).setUint32(0,ctr);const ks=await hmac(key,cat(n,cb));for(let j=0;j<32&&i+j<c.length;j++)out[i+j]=c[i+j]^ks[j]}
+ return JSON.parse(new TextDecoder().decode(out))}
+
+const app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safe=u=>/^https:\/\//.test(u||'')?esc(u):'';
+const src=u=>/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(u||'')?u:safe(u);
+const pic=b=>{const m=src(b.p)?`<img class="im" src="${src(b.p)}" alt="${esc(b.t)}" title="${esc(b.t)}">`:'';return m&&safe(b.u)?`<a href="${safe(b.u)}" target="_blank" rel="noopener">${m}</a>`:m};
+let D,open=0;
+function draw(){
+ app.innerHTML=`<div class="card"><div class="hd"><span class="n">${esc(D.y)}</span><span class="s">${esc(D.t)}</span></div><div class="lab">기억에 남은</div>`
+ +D.rows.map((r,i)=>{const on=i===open;return `<button class="r${on?' on':''}" data-r="${i}" aria-expanded="${on}"><span class="b">${src(r.i)?`<img src="${src(r.i)}" alt="">`:''}</span><span><span class="k">${esc(r.k)}<b>${+r.v}</b><small>${esc(r.u)}</small></span>${r.f?`<span class="f">${esc(r.f)}</span>`:''}</span><span class="d">${r.m?'':r.b.length}</span></button>`
+  +(on?`<div class="op"><div class="cv${r.m?' sq':''}">${r.b.map(pic).join('')}</div>${r.g?`<div class="dt">${esc(r.g)}</div>`:''}</div>`:'')}).join('')+'</div>';
+ app.querySelectorAll('img').forEach(m=>m.addEventListener('error',()=>(m.closest('a')||m).remove()))}
+app.addEventListener('click',e=>{const r=e.target.closest('[data-r]');if(!r)return;const i=+r.dataset.r;open=open===i?-1:i;draw();app.querySelector(`[data-r="${i}"]`).focus({preventScroll:true})});
+(async()=>{try{
+ const k=(location.hash.match(/k=([^&]+)/)||[])[1];if(!k)throw new Error('열쇠가 없는 주소예요');
+ const r=await fetch('year.enc?'+Math.floor(Date.now()/6e5));if(!r.ok)throw new Error('자료를 불러오지 못했어요');
+ D=await decrypt(await r.json(),b64(k));open=Math.max(0,D.rows.findIndex(x=>x.k==='시리즈'));draw();D.rows.forEach(r=>r.b.forEach(b=>{if(safe(b.p))new Image().src=b.p}))
+}catch(e){app.innerHTML=`<p class="msg">${esc(e.message)}</p>`}})();
+</script></body></html>
