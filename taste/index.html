@@ -371,6 +371,25 @@
   .rshelf .rb .pt { width: 100%; box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 4px 10px rgba(0,0,0,.2); }
   .rshelf .rb .s { display: block; font-size: 10.5px; color: #c9a227; margin-top: 5px; letter-spacing: .03em; white-space: nowrap; overflow: hidden; }
   .rshelf .rb .e { display: block; aspect-ratio: 2 / 3; border-radius: 2px; border: 1px dashed color-mix(in srgb, var(--faint) 60%, transparent); }
+  /* 12-22 책 취향: 별점 지도 (표지 높이 = 별점, 오른쪽일수록 문장·생각을 많이 남긴 책) + 비슷한 두 책 */
+  .bmap { position: relative; margin-top: 4px; }
+  .bmap .gl { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--line); }
+  .bmap .gl span { position: absolute; left: 0; top: -8px; line-height: 16px; background: var(--bg); padding-right: 8px; font-size: 10.5px; color: var(--muted); }
+  .bmap .it { position: absolute; width: var(--w); transform: translate(-50%, 50%); }
+  .bmap .it .pt { width: 100%; box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 4px 12px rgba(0,0,0,.24); }
+  .bmap .it .lb { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: 7px; white-space: nowrap; font-size: 12px; line-height: 1.35; text-align: center; background: var(--bg); padding: 0 4px; pointer-events: none; }
+  .bmap .it .lb small { display: block; color: var(--muted); font-size: 11.5px; }
+  @media (max-width: 640px) { .rshelf { grid-template-columns: repeat(6, minmax(0, 1fr)); } .bmap .it { width: calc(var(--w) * .72); } .bmap .it .lb { display: none; } .pairq .two { gap: 18px; } }   /* 폰: 표지만 작게, 제목은 눌러서 */
+  .axr { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding: 6px 0 0 34px; font-size: 11.5px; color: var(--muted); }
+  .pairq { margin-top: 26px; }
+  .pairq > p { font-family: "Noto Serif KR", serif; font-size: 16px; line-height: 1.6; word-break: keep-all; }
+  .pairq .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; margin-top: 10px; }
+  .pairq .two .tt { font-size: 13px; } .pairq .two .tt b { font-weight: 600; }
+  .pairq .two .tt span { color: #c9a227; font-size: 12px; margin-left: 6px; }
+  .pairq .two .q { font-family: "Noto Serif KR", serif; font-size: 13.5px; line-height: 1.75; word-break: keep-all; margin-top: 4px;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+  .pairq .two .ax { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+  .note .axs { margin-top: 4px; color: #6f6a60; font-size: 11px; }
   .adrow { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; padding: 8px 4px 0; min-height: 132px; }
   .ad { display: flex; flex-direction: column; align-items: center; gap: 9px; cursor: default; min-width: 0; }
   .ad .disc2 { display: block; border-radius: 50%; background: center 30%/150% auto no-repeat var(--line); box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px color-mix(in srgb, var(--c-book) 55%, transparent), 0 4px 10px rgba(0,0,0,.18); transition: transform .2s; }
@@ -634,8 +653,35 @@ function showSent(tag) {
   document.querySelectorAll('[data-s]').forEach(el => el.classList.toggle('on', el.dataset.s === tag));
 }
 
+const BAX = ['서사·통찰', '문체', '구성', '캐릭터·적용'];
+function bookTasteSec(t) {
+  if (!t) return '';
+  const bs = t.books, kept = b => b.nx + b.ns, few = bs.length <= 8;
+  const what = b => [b.nx ? `문장 ${b.nx}개` : '', b.ns ? `생각 ${b.ns}개` : ''].filter(Boolean).join(' · ') || '남긴 것 없음';
+  const mx = Math.max(1, ...bs.map(kept)), lo = Math.max(1, Math.min(4, Math.floor(Math.min(...bs.map(b => b.sc)))));
+  const w = few ? 58 : bs.length <= 16 ? 46 : 36, H = 215, pad = w * .75 + (few ? 52 : 12);
+  const Y = s => pad + H * (s - lo) / (5 - lo), put = [];
+  // 겹치면 옆으로 비켜 세움 (폭 1000px 기준)
+  [...bs].sort((a, b) => kept(a) - kept(b)).forEach(b => { let x = 90 + 840 * kept(b) / mx; const y = Y(b.sc), h = w * 1.5;
+    for (let k = 0; k < 40 && put.some(p => Math.abs(p.x - x) < w * .8 && Math.abs(p.y - y) < h * .8); k++) x += w * .4;
+    put.push({ b, x: Math.min(965, x), y }); });
+  const lines = []; for (let i = lo; i <= 5; i++) lines.push(i);
+  const head = t.rho >= .5 ? `문장이나 생각을 <span class="mk book">많이 남긴 책</span>일수록 별이 높았어요.`
+    : t.rho <= -.5 ? `문장이나 생각을 <span class="mk book">적게 남긴 책</span>에 오히려 별이 높았어요.` : `별점은 남긴 문장·생각의 양과 <span class="mk book">따로 움직여요</span>.`;
+  const map = `<div class="bmap" style="height:${pad + H + w * .75 + 4}px">${lines.map(s => `<div class="gl" style="bottom:${Y(s)}px"><span>★ ${s}</span></div>`).join('')}
+    ${put.map(({ b, x, y }) => `<div class="it" style="--w:${w}px;left:${x / 10}%;bottom:${y}px">${cover({ ...b, f: b.rv, sub: `${b.by || ''} · ${what(b)}`, axs: b.ax ? b.ax.map((v, i) => `${BAX[i]} ${v}`).join(' · ') : '' })}${few ? `<span class="lb">${esc(b.t.length > 9 ? b.t.slice(0, 9) + '…' : b.t)}<small>${what(b)}</small></span>` : ''}</div>`).join('')}</div>
+    <div class="axr"><span>← 적게 남김</span><span>많이 남김 →</span></div>`;
+  let pair = '';
+  if (t.pair) {
+    const [a, b] = t.pair.map(i => bs[i]);
+    const one = x => `<div><div class="tt"><b>${esc(x.t)}</b><span>${'★'.repeat(x.o)}</span></div>${x.rv ? `<div class="q">${esc(x.rv)}</div>` : ''}<div class="ax">${x.ax.map((v, i) => `${BAX[i]} ${v}`).join(' · ')}</div></div>`;
+    pair = `<div class="pairq"><p>『${esc(a.t)}』${jo(a.t, '과/와')} 『${esc(b.t)}』${jo(b.t, '은/는')} 세부 별점이 비슷한데, 종합은 <span class="mk book" style="background-size:100% 46%">별 ${a.o - b.o}개</span>가 갈렸어요.</p><div class="two">${one(a)}${one(b)}</div></div>`;
+  }
+  return sec('책 취향', `별점 매긴 책 ${t.n}권`, head, map + pair, 'rd wide');
+}
+
 function renderReading() {
-  const r = DATA.reading, SIM = false;
+  const r = DATA.reading;
   const last = [...r.months].reverse().find(x => x.n && x.ts.length);
   const cal = r.months.map((x, i) => {
     const mb = { bk: x.bk || [], ot: x.ot || {} };
@@ -675,9 +721,9 @@ function renderReading() {
     (e.why.length ? `<div class="tagrow">${e.why.map(([t, n]) => `<span data-s="${esc(t)}">${esc(t)}<sup>${n}</sup></span>`).join('')}</div><div class="qgrid" id="ws"></div>` : '') +
     (e.n - e.tagged > 0 ? `<p class="cap">태그를 붙인 문장 ${e.tagged} / ${e.n}개 · 태그에 마우스를 올리면 그 문장이 보여요.</p>` : ''), 'rd') : '';
 
-  const left = Math.max(0, 5 - r.read.rated), slots = SIM ? 24 : 12;
-  const shelf = sec('올해 다 읽은 책', `${r.read.n}권${SIM ? '' : ` · 별점 ${r.read.rated} / 5권`}`, SIM ? `올해 <span class="mk book">${r.read.n}권</span>을 다 읽었어요.` : left ? `<span class="mk book">${left}권</span>만 더 별점을 매기면 책 취향 분석이 열려요.` : '책 취향 분석을 열 수 있어요.', `<div class="rshelf">${r.read.list.slice(0, slots).map(b => `<div class="rb" data-pop="${popKey(() => `<div class="h">${esc(b.t)}</div><div class="m">${esc(b.st || '')}</div>`)}">${cover(b)}<span class="s">${esc((b.st || '').split(' ')[0] || '·')}</span></div>`).join('')}${'<div class="rb"><span class="e"></span></div>'.repeat(Math.max(0, slots - r.read.list.length))}</div>`, 'rd wide');
-  document.getElementById('app').innerHTML = `<div class="grid">${s1}${s2}${s3}${s4}${shelf}</div>`;
+  const left = Math.max(0, 5 - r.read.rated), slots = r.read.list.length > 12 ? 24 : 12;
+  const shelf = sec('올해 다 읽은 책', r.taste ? '' : `${r.read.n}권 · 별점 ${r.read.rated} / 5권`, r.taste ? `올해 <span class="mk book">${r.read.n}권</span>을 다 읽었어요.` : left ? `<span class="mk book">${left}권</span>만 더 별점을 매기면 책 취향 분석이 열려요.` : '다음 새벽에 책 취향 분석이 열려요.', `<div class="rshelf">${r.read.list.slice(0, slots).map(b => `<div class="rb" data-pop="${popKey(() => `<div class="h">${esc(b.t)}</div><div class="m">${esc(b.st || '')}</div>`)}">${cover(b)}<span class="s">${esc((b.st || '').split(' ')[0] || '·')}</span></div>`).join('')}${'<div class="rb"><span class="e"></span></div>'.repeat(Math.max(0, slots - r.read.list.length))}</div>`, 'rd wide');
+  document.getElementById('app').innerHTML = `<div class="grid">${bookTasteSec(r.taste)}${s1}${s2}${s3}${s4}${shelf}</div>`;
   if (e.why.length) showSent(e.why[0][0]);
 }
 
@@ -719,17 +765,17 @@ function tapeColor(hex, kind) {
 const zoom = document.getElementById('zoom'); let zoomEl = null;
 function zoomIn(el) {
   if (el === zoomEl) return; zoomEl = el;
-  let t, sub, st, rv, img, color, ask = '';
+  let t, sub, st, rv, img, color, ask = '', axs = '';
   if (el.dataset.id) { const w = W(el.dataset.id); t = w.t; sub = `${w.k} · ${w.y}`; st = w.st; rv = w.rv; img = w.z || w.p; color = w.c;
     if (el.classList.contains('ask')) ask = !w.st ? '종합 별점을 매겨 주세요' : '여운을 골라 주세요'; }
-  else { const b = BOOKS[el.dataset.bk]; t = b.t; sub = b.by || ''; st = b.st; rv = b.f || ''; img = b.cv; color = null; }
+  else { const b = BOOKS[el.dataset.bk]; t = b.t; sub = b.sub || b.by || ''; axs = b.axs || ''; st = b.st; rv = b.f || ''; img = b.cv; color = null; }
   const rc = el.getBoundingClientRect(), ZW = Math.max(96, Math.min(132, rc.width * 2.1)), ZH = ZW * 1.5;
   let x = rc.left + rc.width / 2 - ZW / 2, y = rc.top + rc.height / 2 - ZH / 2;
   y = Math.max(6, Math.min(innerHeight - ZH - 6, y));
   zoom.style.width = ZW + 'px'; zoom.style.height = ZH + 'px';
   const cv = zoom.querySelector('.cv'); cv.style.backgroundImage = img ? `url('${img}')` : ''; cv.style.setProperty('--zc', color || '#d8d2c6');
   const note = zoom.querySelector('.note');
-  note.innerHTML = `<div class="hd"><b>${esc(t)}</b><span>${esc(sub)}</span></div>${st ? `<div class="st">${esc(st)}</div>` : ''}${rv ? `<div class="rv">${esc(rv)}</div>` : ''}${ask ? `<div class="ask">${ask}</div>` : ''}`;
+  note.innerHTML = `<div class="hd"><b>${esc(t)}</b><span>${esc(sub)}</span></div>${st ? `<div class="st">${esc(st)}</div>` : ''}${axs ? `<div class="axs">${esc(axs)}</div>` : ''}${rv ? `<div class="rv">${esc(rv)}</div>` : ''}${ask ? `<div class="ask">${ask}</div>` : ''}`;
   note.classList.toggle('wide', (rv || '').length > 70);
   ['--tape', '--paper', '--ink'].forEach((v, i) => { const c = tapeColor(color, ['', 'paper', 'ink'][i]); c ? note.style.setProperty(v, c) : note.style.removeProperty(v); });
   zoom.classList.remove('on'); void zoom.offsetWidth; zoom.classList.add('on');
