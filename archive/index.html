@@ -118,8 +118,8 @@
   .note.wide { width: 212px; }   /* 12-22 국자: 넓히고 여백을 주니 더 나음 */
   .note .st { color: var(--ink, #6f6a60); }
   /* 별점 스티커 (12-09 텀블벅 레퍼런스: 메모지 바깥쪽 가장자리에 책 색 별을 흩어 붙임) */
-  .note .star { position: absolute; width: 17px; height: 17px; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.22)); }
-  .note .star svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .zoom .star { position: absolute; width: 17px; height: 17px; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.22)); }
+  .zoom .star svg { display: block; width: 100%; height: 100%; overflow: visible; }
   .note .sticker { position: absolute; top: -14px; right: -10px; font-size: 22px; transform: rotate(12deg); filter: drop-shadow(0 1px 1px rgba(0,0,0,.2)); }
   /* ── 기기 위젯 모양 (?widget=medium|large, &bg=clear|light|dark, &style=A|B) 2026-12-06 ──
      맥 device-widgets/capture.py가 위젯 크기로 찍는다. clear = 투명·틴티드 홈 화면용 (배경 투명, 글자·선반 흰색, 포스터 원래 색) */
@@ -419,9 +419,9 @@ function zoomIn(el, z) {
   if ((z.review || '').length > 70) zoom.querySelector('.note').classList.add('wide');
   const note = zoom.querySelector('.note'), nw = note.offsetWidth, R = ZW * .74, Lf = ZW * .26, spine = ZW * .14;
   let left = Math.max(6 + spine, Math.min(cx - ZW / 2, innerWidth - ZW - 6)), side = 'r';
-  if (left + R + nw > innerWidth - 22) {   // 12-22: 메모지 밖으로 나온 별이 창 끝에서 잘리지 않게 22px
-    if (left + Lf - nw >= 22) side = 'l';
-    else left = Math.max(6 + spine, innerWidth - 22 - R - nw);
+  if (left + R + nw > innerWidth - 30) {   // 12-22: 메모지 밖으로 나온 별이 창 끝에서 잘리지 않게 30px
+    if (left + Lf - nw >= 30) side = 'l';
+    else left = Math.max(6 + spine, innerWidth - 30 - R - nw);
   }
   note.style.left = (side === 'r' ? R : Lf - nw) + 'px';
   note.classList.toggle('flip', side === 'l');
@@ -438,17 +438,21 @@ function zoomIn(el, z) {
   const sc = starCount(z.stars);
   if (sc) {
     const fill = tapeColor(z.color, 'star') || '#c79a3a', n = Math.ceil(sc), nh = note.offsetHeight;
-    const edge = nh - 14, way = edge + nw * .42, from = note.querySelector('.sticker') ? 20 : 0, gap = n > 1 ? (way - from) / (n - 1) : 0;   // 12-22 국자: 흩어진 별은 키치해서 좋은데 「애매하게 흩어져」 보임 → 위 모서리에서 바깥 옆, 아래쪽까지 가장자리를 따라 흩뿌림. 큰 별·작은 별 번갈아
-    let html = '';
+    // 12-22 국자: 「별 스티커 좀 크게, 표지 위로도 붙여도」 → 메모지 가장자리와 표지 바깥쪽에 나눠 붙임. 얼굴·제목을 가리지 않게 표지 위 별은 바깥 가장자리 쪽에만
+    const has = note.querySelector('.sticker'), y1 = has ? 36 : 14, ZT = zoom.offsetHeight;
+    // 자리: 바깥 위 모서리 · 표지 위 · 바깥 옆 · 아래쪽 · 표지 쪽 옆. [바깥 가장자리에서 안쪽으로, 위에서]
+    const spots = { 1: 'a', 2: 'ae', 3: 'acd', 4: 'acbd', 5: 'acbde' }[n];
+    let html = '', onCover = '';
     for (let i = 0; i < n; i++) {
-      const half = i === n - 1 && sc % 1 !== 0, j = rnd((i + 4) % 6) - .5;
-      const sz = Math.round((i % 2 ? (half ? 17 : 15) : 21) + 3 * rnd((i + 2) % 6)), rot = Math.round((rnd((i + 1) % 6) - .5) * (half ? 24 : 70));
-      const p = Math.max(from, Math.min(way, n > 1 ? from + i * gap + j * gap * .4 : way * .3)), low = p > edge;
-      const x = low ? 20 + (p - edge) * .85 : Math.min(-sz * (.4 + .3 * rnd((i + 3) % 6)), 11 - sz);   // 글 끝을 덮지 않게 안쪽으로는 11px까지만
-      const y = (low ? nh + 2 : 14 + p) - sz / 2;
-      html += `<span class="star" style="width:${sz}px;height:${sz}px;top:${Math.round(y)}px;${side === 'l' ? 'left' : 'right'}:${x.toFixed(1)}px;transform:rotate(${rot}deg)">${starSvg(fill, half, 'hs' + i)}</span>`;
+      const half = i === n - 1 && sc % 1 !== 0, j = rnd((i + 4) % 6) - .5, at = spots[i];
+      const sz = Math.round((at === 'c' ? 25 : i % 2 ? (half ? 24 : 21) : 27) + 4 * rnd((i + 2) % 6)), rot = Math.round((rnd((i + 1) % 6) - .5) * (half ? 24 : 70));
+      const [u, v] = { a: [11 - sz / 2, y1 + j * 6], b: [11 - sz / 2, Math.max(y1 + 34, nh * .72 + j * 12)], c: [22 + j * 8, ZT * (.34 + j * .16)],
+        d: [nw * .6 + j * 30, nh + sz / 2 - 9], e: [nw + sz / 2 - 11, nh * .6 + j * 14] }[at];   // 글자를 덮지 않게 메모지 안쪽으로는 11px까지만
+      const out = (at === 'c') === (side === 'l') ? 'right' : 'left';   // 표지 위 별은 메모지 반대쪽 가장자리
+      const star = `<span class="star" style="width:${sz}px;height:${sz}px;top:${Math.round(v - sz / 2)}px;${out}:${(u - sz / 2).toFixed(1)}px;transform:rotate(${rot}deg)">${starSvg(at === 'c' ? fill.replace(/[\d.]+%\)$/, '64%)') : fill, half, 'hs' + i)}</span>`;   // 별 색 = 표지 색이라 표지 위에서는 속 빈 별(점수 깎임)로 보임 → 표지 위 별만 밝게
+      if (at === 'c') onCover += star; else html += star;
     }
-    note.insertAdjacentHTML('beforeend', html);
+    note.insertAdjacentHTML('beforeend', html); note.insertAdjacentHTML('beforebegin', onCover);
   }
   const top = Math.max(6, Math.min(cy - ZH / 2, innerHeight - ZH - 8));
   Object.assign(zoom.style, { left: left + 'px', top: top + 'px',
