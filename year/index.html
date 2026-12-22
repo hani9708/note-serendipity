@@ -48,7 +48,7 @@ const src=u=>/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(u||'')?u:safe(u);
 const pic=b=>{const m=src(b.p)?`<img class="im" src="${src(b.p)}" alt="${esc(b.t)}" title="${esc(b.t)}">`:'';return m&&safe(b.u)?`<a href="${safe(b.u)}" target="_blank" rel="noopener">${m}</a>`:m};
 let D,open=0;
 function draw(){
- app.innerHTML=`<div class="card"><div class="hd"><span class="n">${esc(D.y)}</span><span class="s">${esc(D.t)}</span></div><div class="lab">기억에 남은</div>`
+ app.innerHTML=`<div class="card"><div class="hd"><span class="n">${esc(D.y)}</span><span class="s">${esc(D.t)}</span></div><div class="lab">기억에 남은 작품</div>`
  +D.rows.map((r,i)=>{const on=i===open;return `<button class="r${on?' on':''}" data-r="${i}" aria-expanded="${on}"><span class="b">${src(r.i)?`<img src="${src(r.i)}" alt="">`:''}</span><span><span class="k">${esc(r.k)}<b>${+r.v}</b><small>${esc(r.u)}</small></span>${r.f?`<span class="f">${esc(r.f)}</span>`:''}</span><span class="d">${r.m?'':r.b.length}</span></button>`
   +(on?`<div class="op"><div class="cv${r.m?' sq':''}">${r.b.map(pic).join('')}</div>${r.g?`<div class="dt">${esc(r.g)}</div>`:''}</div>`:'')}).join('')+'</div>';
  app.querySelectorAll('img').forEach(m=>m.addEventListener('error',()=>(m.closest('a')||m).remove()))}
