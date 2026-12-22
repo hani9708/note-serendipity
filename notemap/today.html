@@ -11,11 +11,11 @@
      짝·질문 = ../current.json (일요일마다 고르는 이번 주 세 짝), 표지·굵게 쓴 문장·이은 상태 = notemap.enc (맥 notemap_data.py, 매시간).
      주소: today.html#k=<열쇠>. 하루에 한 짝 고정, 세 짝을 다 이으면 남은 후보에서 날마다 셋을 꺼낸다.
      버튼은 오른쪽 위에 두지 않는다: 노션 embed에 마우스를 올리면 그 자리에 노션 도구 막대가 뜬다. */
-  :root { --bg: #fff; --text: rgb(55,53,47); --muted: rgba(55,53,47,.66); --faint: rgba(55,53,47,.45); --rule: rgba(55,53,47,.13); --dot: rgba(55,53,47,.2); --hover: rgba(55,53,47,.06); --accent: rgb(110,138,178); --mark: rgba(232,196,104,.32); color-scheme: light; }
+  :root { --bg: #fff; --text: rgb(55,53,47); --muted: rgba(55,53,47,.66); --faint: rgba(55,53,47,.45); --rule: rgba(55,53,47,.13); --dot: rgba(55,53,47,.2); --hover: rgba(55,53,47,.06); --accent: rgb(110,138,178); --mark: rgba(108,176,238,.25); color-scheme: light; }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) { --bg: #191919; --text: rgba(255,255,255,.81); --muted: rgba(255,255,255,.6); --faint: rgba(255,255,255,.42); --rule: rgba(255,255,255,.14); --dot: rgba(255,255,255,.22); --hover: rgba(255,255,255,.07); --accent: rgb(142,170,210); --mark: rgba(202,152,73,.3); color-scheme: dark; }
+    :root:not([data-theme="light"]) { --bg: #191919; --text: rgba(255,255,255,.81); --muted: rgba(255,255,255,.6); --faint: rgba(255,255,255,.42); --rule: rgba(255,255,255,.14); --dot: rgba(255,255,255,.22); --hover: rgba(255,255,255,.07); --accent: rgb(142,170,210); --mark: rgba(96,160,232,.26); color-scheme: dark; }
   }
-  :root[data-theme="dark"] { --bg: #191919; --text: rgba(255,255,255,.81); --muted: rgba(255,255,255,.6); --faint: rgba(255,255,255,.42); --rule: rgba(255,255,255,.14); --dot: rgba(255,255,255,.22); --hover: rgba(255,255,255,.07); --accent: rgb(142,170,210); --mark: rgba(202,152,73,.3); color-scheme: dark; }
+  :root[data-theme="dark"] { --bg: #191919; --text: rgba(255,255,255,.81); --muted: rgba(255,255,255,.6); --faint: rgba(255,255,255,.42); --rule: rgba(255,255,255,.14); --dot: rgba(255,255,255,.22); --hover: rgba(255,255,255,.07); --accent: rgb(142,170,210); --mark: rgba(96,160,232,.26); color-scheme: dark; }
   * { box-sizing: border-box; margin: 0; }
   body { background: var(--bg); color: var(--text); font-family: "Noto Sans KR", -apple-system, sans-serif; word-break: keep-all; overflow-wrap: anywhere; -webkit-font-smoothing: antialiased; padding: 10px 4px 12px; }
   a { color: inherit; text-decoration: none; }
