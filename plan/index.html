@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>계획 도우미</title>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>계획 · 결산</title>
 <style>
 :root{--bg:#fff;--fg:#2c2c2b;--mu:rgba(55,53,47,.66);--fa:rgba(55,53,47,.5);--li:rgba(55,53,47,.12);--bd:rgba(42,28,0,.08);--ac:#5f7daa;--rd:#c4554d}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#191919;--fg:rgba(255,255,255,.88);--mu:rgba(255,255,255,.6);--fa:rgba(255,255,255,.46);--li:rgba(255,255,255,.1);--bd:rgba(255,255,255,.1);--ac:#8fabd6;--rd:#e0766e}}
@@ -26,8 +26,10 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:
 .ft{border-top:1px solid var(--li);padding-top:9px;color:var(--mu);font-size:11.5px;display:flex;justify-content:space-between;gap:8px}
 .msg{padding:18px 4px;color:var(--mu)}
 .lab.two{display:flex;justify-content:space-between}.r.l{grid-template-columns:1fr auto;padding:7px 0}.r.l .k{display:inline;font-size:13.5px;font-weight:500}.r.l .c{color:var(--mu);font-size:12px;margin-left:6px}.r.m .k{font-weight:500}.mu{color:var(--mu)}.later .k{font-weight:400;color:var(--mu)}
-.gap.n0{border-top:1px solid var(--li);padding-top:10px}.gap.n0+.r{border-top:0}.g.w{margin-bottom:8px}.op.a .g+.t:first-of-type{margin-top:0}
+.sum+.rest .r:first-child,.gap+.rest .r:first-child{border-top:0}.gap.n0{border-top:1px solid var(--li);padding-top:10px}.gap.n0+.r{border-top:0}.g.w{margin-bottom:8px}.op.a .g+.t:first-of-type{margin-top:0}
 .k.red,.ft span:last-child,.n{white-space:nowrap}
+.r.c1{grid-template-columns:22px 1fr auto;gap:0 8px;padding:7px 0}.c1 .e{font-size:15px;line-height:1;text-align:center}.c1 .k{font-size:13.5px;font-weight:500}.c1 .f{font-size:11.5px}.amt{font-size:13.5px;font-weight:500;white-space:nowrap}.amt,.d,.t span{font-variant-numeric:tabular-nums}.r.m .f{font-size:11.5px}.r.m .d i{margin-left:3px}
+/* 탭: 한 칸에 셋을 모을 때 */.tabs{display:flex;gap:16px;margin:-3px 0 11px;border-bottom:1px solid var(--li)}.tabs button{padding:3px 0 7px;margin-bottom:-1px;color:var(--mu);white-space:nowrap;border-bottom:1.5px solid transparent}.tabs [aria-selected=true]{color:var(--fg);font-weight:600;border-color:var(--fg)}.tabbed .n{font-size:14px}
 /* 좁은 칸: 계획 시간을 아래 줄로 내려 글자가 세로로 쪼개지지 않게 */
 @media(max-width:255px){.card{padding:12px 11px 9px}.hd{flex-wrap:wrap;gap:0 8px}.r.day{grid-template-columns:30px 1fr;gap:0 9px}.r.day .k{white-space:nowrap}.r.day .d{grid-column:2}.r{gap:0 9px}.op{padding-left:39px}.t{flex-wrap:wrap;gap:0 8px}.ft{flex-wrap:wrap}}
 /* 지금 할 단계: 넓은 자리에서는 왼쪽 행동, 오른쪽 순서 */
@@ -94,7 +96,9 @@ function calc(D,now){
 
 /* ── 화면 ── */
 const app=document.getElementById('app'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const V0=(window.DEMO&&DEMO.view)||new URLSearchParams(location.hash.slice(1)).get('v')||'plan';let D=null,open=new Set(V0==='plan'?['a0']:[]),read=null,err=false;
+const V0=(window.DEMO&&DEMO.view)||new URLSearchParams(location.hash.slice(1)).get('v')||'plan';
+const TAB=V0==='tabs',OPOF={plan:'plan',area:'area',step:'area',month:'month'},ST={},st=o=>ST[o]||(ST[o]={}),OPEN={plan:new Set(['a0']),area:new Set(),step:new Set(),month:new Set()};
+let V=TAB?'plan':V0,D=null,open=OPEN[V],read=null,err=false;
 const NOW=()=>window.DEMO&&DEMO.now?new Date(DEMO.now):new Date();
 /* 과목 아이콘 = 노션 「과목」 DB 페이지 아이콘 그대로. 새 과목은 여기에 한 줄 */
 const SUBJ=[['Microbiology','🧫'],['Pathophysiology','🫀'],['Pathology','🔍'],['ECG','💗']];
@@ -104,9 +108,11 @@ function list(l,right){let g='';return l.map(x=>{ // 과목 이름은 바뀔 때
  const s=x.t.name.replace(SES,''),i=s.indexOf(' · '),a=i>0?s.slice(0,i):'',n=i>0?s.slice(i+3):s,h=a&&a!==g?`<div class="g">${subj(a)?`<span class="ic" aria-hidden="true">${subj(a)}</span>`:''}${esc(a)}</div>`:'';g=a;
  return h+`<div class="t"><span>${link(x.t)}${esc(n)}</a>${x.left?` · ${x.left}토픽`:''}</span><span>${right?esc(right(x)):x.min?hm(x.min):'시간 없음'}</span></div>`}).join('')}
 const ways=a=>a.ways.map((w,i)=>`<div class="way">${w.h?`${a.ways.length>1?`<span class="g">방법 ${i+1}</span> `:''}<b>${esc(w.h)}</b>`:''}${w.l?list(w.l):''}${w.s?`<div class="g">${esc(w.s)}</div>`:''}</div>`).join('');
+const TABS=[['plan','시간 계획'],['area','영역 점검'],['month','이번 달 결산']];
+const card=()=>`<div class="card${TAB?' tabbed':''}">`+(TAB?`<div class="tabs" role="tablist">${TABS.map(([k,n])=>`<button role="tab" data-tab="${k}" aria-selected="${k===V}">${n}</button>`).join('')}</div>`:'');
 function drawPlan(){
  const C=calc(D,NOW());
- app.innerHTML=`<div class="card"><div class="hd"><span class="n">${C.label}</span><span class="s">${C.range}</span></div><p class="sum">남은 ${C.n}일, 계획할 수 있는 ${hm(C.cap)} 중<br>${hm(C.plan)}을 채웠어요.</p>`
+ app.innerHTML=`${card()}<div class="hd"><span class="n">${C.label}</span><span class="s">${C.range}</span></div><p class="sum">남은 ${C.n}일, 계획할 수 있는 ${hm(C.cap)} 중<br>${hm(C.plan)}을 채웠어요.</p>`
  +(C.acts.length?'<div class="lab">다음 행동</div>':'')+C.acts.map((a,i)=>{const on=open.has('a'+i);return `<button class="r a" data-d="a${i}" aria-expanded="${on}"><span class="k">${esc(a.h)}</span><span class="d"><i>›</i></span></button>${on?`<div class="op a">${ways(a)}</div>`:''}`}).join('')
  +(C.acts.length?'<div class="gap"></div>':'')
  +'<div class="lab">날짜별 현황</div>'+C.shown.map(d=>{const on=open.has(d.ds),over=d.plan-d.cap,sub=md(d.ds)+(d.isT?' · 지금부터':'')+(C.good===d?' · 새 일 놓기 좋은 날':'');
@@ -116,7 +122,7 @@ function drawPlan(){
  +`<div class="ft"><span>${+C.pred[0]?`지난 2주 ${esc(C.pred[0])}건은 예상의 ${esc(C.pred[1])}배 걸렸어요`:''}</span><span>${err?'<span class="red">노션을 못 읽었어요</span> · ':''}${read?p2(read.getHours())+':'+p2(read.getMinutes()):''}</span></div></div>`}
 
 /* ── 영역 점검 · 지금 할 단계: 노션 수식 「점검 데이터」「지금 할 단계」「미루기 상태」와 같은 규칙 ── */
-const H=new URLSearchParams(location.hash.slice(1)),V=V0;
+const H=new URLSearchParams(location.hash.slice(1));
 const dOf=s=>s?addD(at(s),0):null,gapD=(a,b)=>Math.round((addD(a,0)-addD(b,0))/864e5);
 const jong=s=>{const c=(s.trim().slice(-1).charCodeAt(0)-0xac00);return c>=0&&c<11172&&c%28>0},ye=s=>s+(jong(s)?'이에요':'예요'),iga=s=>s+(jong(s)?'이':'가');
 const agoT=g=>g===null?'기록 없음':g<=0?'오늘':g===1?'어제':g<14?g+'일 전':g<60?Math.floor(g/7)+'주 전':Math.floor(g/30)+'개월 전';
@@ -152,7 +158,7 @@ function calcArea(D,now){
   :focus&&n?{h:'집중 영역의 남은 일 먼저 챙기기',s:'다른 영역은 꼭 필요한 것만'}
   :due.length?(c=>({h:`${due[0].name} 챙기기`,s:c.length?`${wkN}에 하나 놓기`:'후보가 없어요. 다음 행동 하나 정하기',l:c.slice(0,3).map(t=>({t,s:'날짜 없음'}))}))(cand(due[0]))
   :!n?{h:'필요한 할 일 하나 정해서 놓기',s:'캘린더 확인 후 배치'}:{h:'지금 계획 유지할지 확인하기',s:'영역별 배분을 바꿀지도 함께'};
- return{range:md(ymd(ws))+'–'+md(ymd(addD(ws,6))),L,act,rest,due,ok:A.filter(a=>a.idle&&!a.due),habit:A.filter(a=>a.kind==='책임 영역'&&!a.wk.length&&a.habitOn),n,done,late}}
+ return{wkN,range:md(ymd(ws))+'–'+md(ymd(addD(ws,6))),L,act,rest,due,ok:A.filter(a=>a.idle&&!a.due),habit:A.filter(a=>a.kind==='책임 영역'&&!a.wk.length&&a.habitOn),n,done,late}}
 function calcStep(D,now){
  const T0=addD(now,0),lim=new Date(T0.getFullYear(),T0.getMonth()+1,Math.min(T0.getDate(),new Date(T0.getFullYear(),T0.getMonth()+2,0).getDate())),ids=new Set(D.areas.map(a=>a.id));
  const rocks=D.projects.filter(p=>p.areas.some(i=>ids.has(i))&&(p.status==='진행 중'||(p.status==='시작 안 함'&&p.start&&dOf(p.start)<=T0))&&p.end&&dOf(p.end)<=lim),R=new Set(rocks.map(p=>p.id)),opn=D.tasks.filter(t=>!t.done);
@@ -163,12 +169,12 @@ function calcStep(D,now){
   {k:'쪼개기',n:no.length+big.length,l:[...no.map(t=>({t,s:'예상 시간 없음'})),...big.map(t=>({t,s:t.est}))],say:[no.length&&`예상 시간 없는 할 일이 ${no.length}개예요.`,big.length&&`3시간 이상 덩어리가 ${big.length}개예요.`],act:'예상 시간 넣고 쪼개기'},
   {k:'배치',n:leaf.length,l:leaf.map(t=>({t,s:t.est||'예상 시간 없음'})),say:[`날짜 없는 할 일이 ${leaf.length}개예요.`],act:'달력에 놓기'}];
  return{S,now:S.findIndex(x=>x.n>0)}}
-const foot=()=>`<div class="ft"><span></span><span>${err?'<span class="red">노션을 못 읽었어요</span> · ':''}${read?p2(read.getHours())+':'+p2(read.getMinutes()):''}</span></div></div>`;
+const foot=(l='')=>`<div class="ft"><span>${l}</span><span>${err?'<span class="red">노션을 못 읽었어요</span> · ':''}${read?p2(read.getHours())+':'+p2(read.getMinutes()):''}</span></div></div>`;
 const fold=(k,cls,left,right,body)=>{const on=open.has(k);return`<button class="r ${cls}" data-d="${k}" aria-expanded="${on}">${left}<span class="d">${right?right+' ':''}<i>›</i></span></button>${on?`<div class="op${cls.includes('a')?' a':''}">${body}</div>`:''}`};
 const items=l=>list(l.slice(0,12),x=>x.s)+(l.length>12?`<div class="g">나머지 ${l.length-12}개</div>`:'');
 const plainRow=(a,g)=>`<div class="t"><span>${link(a)}${esc(a.name)}</a> <span class="mu">${esc(a.cadN)}</span></span><span>${agoT(g)}</span></div>`;
 function drawArea(){const C=calcArea(D,NOW()),a=C.act;
- app.innerHTML=`<div class="card"><div class="hd"><span class="n">영역 점검</span><span class="s">${C.range}</span></div><p class="sum">${C.L.map(esc).join('<br>')}</p>`
+ app.innerHTML=`${card()}<div class="hd"><span class="n">${TAB?C.wkN:'영역 점검'}</span><span class="s">${C.range}</span></div><p class="sum">${C.L.map(esc).join('<br>')}</p>`
  +(a?'<div class="lab">다음 행동</div>'+fold('a0','a',`<span class="k">${esc(a.h)}</span>`,'',(a.s?`<div class="g w">${esc(a.s)}</div>`:'')+(a.l?items(a.l):''))+'<div class="gap"></div>':'')
  +(C.rest?'':C.due.length?`<div class="lab two"><span>챙길 때가 된 책임 영역 ${C.due.length}곳</span><span>마지막 기록</span></div>`+C.due.map(x=>link(x).replace('<a ','<a class="r l" ')+`<span><span class="k">${esc(x.name)}</span><span class="c">${esc(x.cadN)}</span></span><span class="d">${agoT(x.gap)}</span></a>`).join('')+'<div class="gap n0"></div>'
   :`<p class="full">모든 책임 영역을 주기 안에서 챙기고 있어요.</p>`)
@@ -179,17 +185,48 @@ function drawStep(){const C=calcStep(D,NOW()),c=C.S[C.now];
  +(c?'<div class="lab">다음 행동</div>'+fold('a0','a',`<span class="k">${esc(c.act)}</span>`,'',(c.s?`<div class="g w">${esc(c.s)}</div>`:'')+items(c.l))+'<div class="gap"></div>':'')
  +'</section><section><div class="lab">순서</div>'+C.S.map((x,i)=>{const cls=i===C.now?'':'later',b=`<span class="b${i===C.now?' now':''}">${i===C.now?'':x.n?'':'✓'}</span><span class="k">${x.k}</span>`;
   return x.n&&i!==C.now?fold('s'+i,cls,b,x.n+'개',items(x.l)):`<div class="r ${cls}">${b}<span class="d">${x.n?x.n+'개':'끝'}</span></div>`}).join('')+'</section>'+foot()}
-function draw(){if(!D)return;document.documentElement.classList.toggle('st',V==='step'||V==='area');V==='area'?drawArea():V==='step'?drawStep():drawPlan()}
-app.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const k=b.dataset.d;open.has(k)?open.delete(k):open.add(k);draw();app.querySelector(`[data-d="${k}"]`)?.focus({preventScroll:true})});
+
+/* ── 이번 달 결산: 노션 수식 「결산 문장」과 같은 규칙. 중계소는 합계만 보낸다 ── */
+const won=n=>(n<0?'−':'')+'₩'+Math.abs(Math.round(n)).toLocaleString('en-US');
+const page=(id,cls)=>`<a class="${cls}" href="https://www.notion.so/${esc(id)}" target="_blank" rel="noopener">`;
+function drawMonth(){
+ const M=D,mo=+M.ym.slice(5),head=`${card()}<div class="hd"><span class="n">${TAB?mo+'월':'이번 달 결산'}</span><span class="s">${mo}/1${M.el>1?`–${mo}/${M.el}`:''}</span></div>`;
+ if(!M.cnt){app.innerHTML=head+'<p class="sum">아직 기록된 거래가 없어요.</p>'+foot();return}
+ const B=M.budget,rem=B-M.live,pr=B?M.live/(B*M.el/M.dim):0,left=M.dim-M.el+1;
+ const L=[`생활비로 ${won(M.live)}을 썼어요.`];
+ if(B>0){if(rem<0)L.push(`예산 ${won(B)}을 <span class="red">${won(-rem)}</span> 넘었어요.`);
+  else{L.push(`예산 ${won(B)} 중 ${won(rem)} 남았어요.`);if(rem>0)L.push(`남은 ${left}일, 하루 ${won(rem/left)}까지 괜찮아요.`);if(pr>=1&&M.el>=3)L.push('<span class="red">지금은 예산보다 빨리 쓰고 있어요.</span>')}}
+ L.push(`한 푼도 안 쓴 날은 ${M.zero}일이에요.`);
+ // 한 달 속도로 바꿔 평소와 30% 넘게 다른 곳. 평소 한 달 3만 원 이상, 10일부터
+ const P=M.el>=10?M.cats.filter(c=>c.avg>=30000).map(c=>({...c,p:c.won/M.el*M.dim})):[],hot=P.filter(c=>c.p>=c.avg*1.3).sort((a,b)=>(b.p-b.avg)-(a.p-a.avg)).slice(0,3),cool=P.filter(c=>c.p<=c.avg*.7).sort((a,b)=>(a.p-a.avg)-(b.p-b.avg)).slice(0,3);
+ const cat=c=>page(c.id,'r c1')+`<span class="e" aria-hidden="true">${esc(c.icon)}</span><span><span class="k">${esc(c.name)}</span><span class="f">평소 한 달 ${won(c.avg)}</span></span><span class="amt">${won(c.won)}</span></a>`;
+ const sec=(t,l)=>l.length?`<div class="lab two"><span>${t}</span><span>이번 달</span></div>${l.map(cat).join('')}<div class="gap"></div>`:'';
+ const plain=(t,f,r)=>`<div class="r a m"><span><span class="k">${t}</span>${f?`<span class="f">${f}</span>`:''}</span><span class="d">${r}</span></div>`,ln=(a,b)=>`<div class="t"><span>${a}</span><span>${b}</span></div>`;
+ const go=(t,f)=>page(M.id,'r a m')+`<span><span class="k">${t}</span>${f?`<span class="f">${f}</span>`:''}</span><span class="d">노션에서 보기 <i>›</i></span></a>`;
+ const pct=x=>M.tot>0?Math.round(x/M.tot*100)+'%':'0%',top=[...M.why].sort((a,b)=>b[1]-a[1])[0],out=M.fixed+M.event;
+ app.innerHTML=head+`<p class="sum">${L.join('<br>')}</p>`+sec(hot.every(c=>c.won>c.avg)?'평소보다 많이 쓴 곳':'평소보다 빨리 쓰는 곳',hot)+sec('평소보다 아낀 곳',cool)
+ +'<div class="rest">'+(M.el>=3?plain('최근 7일',B>0?`일주일 예산 ${won(B/M.dim*7)}`:'',won(M.w7)):'')
+ +(out>0?fold('out','a m','<span class="k">생활비 밖의 돈</span>',won(out),(M.fixed?ln('고정',won(M.fixed)):'')+(M.event?ln('이벤트',won(M.event)):'')):'')
+ +fold('why','a m','<span class="k">왜 썼나</span>',`${top[0]} ${pct(top[1])}`,M.why.map(x=>ln(x[0],`${won(x[1])} · ${pct(x[1])}`)).join('')+(M.night[0]?`<div class="g">밤 11시부터 새벽 4시 사이</div>${ln(`원함 ${M.night[0]}건`,won(M.night[1]))}`:'')+(M.unk?`<div class="g">성격을 확인하지 않은 거래가 ${M.unk}건이에요.</div>`:''))
+ +(M.rated?plain('잘 샀나',`평가한 ${M.rated}건 중`,M.good+'건'):'')+(M.bad>0?plain('안 사도 됐던 돈','',`<span class="red">${won(M.bad)}</span>`):'')
+ +(M.memo?go('피클 메모'):'')+(M.sat||M.review?go('이번 달 회고',M.sat?'만족도 '+esc(M.sat):''):'')+'</div>'
+ +foot(M.fam>0?`가족이 쓴 ${won(M.fam)}은 뺐어요`:'')}
+const DRAW={plan:drawPlan,area:drawArea,step:drawStep,month:drawMonth};
+function draw(){document.documentElement.classList.toggle('st',V!=='plan'||TAB);if(!D){if(TAB)app.innerHTML=card()+`<p class="msg">${esc(st(OPOF[V]).msg||'불러오는 중')}</p></div>`;else if(st(OPOF[V]).msg)app.innerHTML=`<p class="msg">${esc(st(OPOF[V]).msg)}</p>`;return}DRAW[V]()}
+function use(v){V=v;const s=st(OPOF[v]);D=s.D||null;read=s.read||null;err=!!s.err;open=OPEN[v];draw()}
+app.addEventListener('click',e=>{const tb=e.target.closest('[data-tab]');if(tb){use(tb.dataset.tab);app.querySelector('[aria-selected=true]').focus({preventScroll:true});scrollTo(0,0);load();return}
+ const b=e.target.closest('[data-d]');if(!b)return;const k=b.dataset.d;open.has(k)?open.delete(k):open.add(k);draw();app.querySelector(`[data-d="${k}"]`)?.focus({preventScroll:true})});
 
 /* ── 노션 읽기: 1분마다, 그리고 이 화면으로 돌아올 때 ── */
-let busy=false;
-async function load(){
- if(busy)return;busy=true;
- try{if(window.DEMO){D=DEMO.data;read=NOW()}
+const busy={};
+async function get(op){
+ const s=st(op);if(busy[op])return;busy[op]=true;
+ try{if(window.DEMO){s.D=DEMO[op]||DEMO.data;s.read=NOW()}
   else{const u='https://script.google.com/macros/s/'+encodeURIComponent(H.get('s')||'')+'/exec';if(!H.get('s')||!H.get('k'))throw new Error('열쇠가 없는 주소예요');
-   const r=await(await fetch(u,{method:'POST',body:JSON.stringify({key:H.get('k'),op:V==='plan'?'plan':'area'})})).json();if(!r.ok)throw new Error(r.error);D=r.data;read=new Date()}
-  err=false}catch(e){err=true;if(!D)app.innerHTML=`<p class="msg">${esc(e.message)}</p>`}
- busy=false;draw()}
+   const r=await(await fetch(u,{method:'POST',body:JSON.stringify({key:H.get('k'),op})})).json();if(!r.ok)throw new Error(r.error);s.D=r.data;s.read=new Date()}
+  s.err=false;s.msg=''}catch(e){s.err=true;s.msg=e.message}
+ busy[op]=false;if(OPOF[V]===op)use(V)}
+const load=()=>get(OPOF[V]);
+if(TAB){draw();setTimeout(()=>{get('area');get('month')},window.DEMO?0:1500)} // 나머지 탭은 미리 읽어 둔다
 load();setInterval(()=>{if(!document.hidden)load()},6e4);addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 </script></body></html>
