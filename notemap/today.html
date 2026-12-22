@@ -103,7 +103,9 @@ const dayNo = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFull
 const note = id => DATA.notes[id] || {};
 function link(a, b) { return (note(a).links || []).find(l => l.id === b) || (note(b).links || []).find(l => l.id === a) || null; }
 function build() {
-  const week = ((WEEK && WEEK.pairs) || []).map(p => ({ a: p.a, b: p.b, q: p.question }));
+  // 「이 짝은 아니에요」 한 짝은 뺀다
+  const no = new Set((DATA.no || []).map(p => [...p].sort().join('_')));
+  const week = ((WEEK && WEEK.pairs) || []).map(p => ({ a: p.a, b: p.b, q: p.question })).filter(p => !no.has([p.a.id, p.b.id].sort().join('_')));
   LIST = week;
   if (!week.length || week.every(p => link(p.a.id, p.b.id))) {
     // 이번 주 짝을 다 이었으면 남은 후보에서 날마다 셋
