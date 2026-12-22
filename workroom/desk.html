@@ -11,18 +11,18 @@
      말투는 작업실 위젯과 같음: 흰 바탕 · 위 진한 가는 줄 · 작은 회색 이름표 · 명조 본문 */
   :root {
     --bg: #ffffff; --text: rgb(40, 38, 36); --soft: rgba(40, 38, 36, .78); --muted: rgba(55, 53, 47, 0.52); --faint: rgba(55, 53, 47, 0.3);
-    --line: rgba(55, 53, 47, 0.1); --rule: rgba(55, 53, 47, 0.75); --hover: rgba(55, 53, 47, 0.045); --sel: rgba(55, 53, 47, 0.07); --hl: rgba(231, 209, 140, .45);
+    --line: rgba(55, 53, 47, 0.1); --rule: rgba(55, 53, 47, 0.75); --hover: rgba(55, 53, 47, 0.045); --sel: rgba(55, 53, 47, 0.07); --hl: rgba(108, 176, 238, .19); --hl-now: rgba(108, 176, 238, .25);
     --node-ink: rgba(40, 38, 36, .85); --ok: #6b8f4e; --warn: #b4533c; color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --bg: #191919; --text: rgba(255,255,255,.86); --soft: rgba(255,255,255,.72); --muted: rgba(255,255,255,.47); --faint: rgba(255,255,255,.24);
-      --line: rgba(255,255,255,.09); --rule: rgba(255,255,255,.55); --hover: rgba(255,255,255,.05); --sel: rgba(255,255,255,.08); --hl: rgba(231, 209, 140, .3); color-scheme: dark;
+      --line: rgba(255,255,255,.09); --rule: rgba(255,255,255,.55); --hover: rgba(255,255,255,.05); --sel: rgba(255,255,255,.08); --hl: rgba(96, 160, 232, .21); --hl-now: rgba(96, 160, 232, .26); color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
     --bg: #191919; --text: rgba(255,255,255,.86); --soft: rgba(255,255,255,.72); --muted: rgba(255,255,255,.47); --faint: rgba(255,255,255,.24);
-    --line: rgba(255,255,255,.09); --rule: rgba(255,255,255,.55); --hover: rgba(255,255,255,.05); --sel: rgba(255,255,255,.08); --hl: rgba(231, 209, 140, .3); color-scheme: dark;
+    --line: rgba(255,255,255,.09); --rule: rgba(255,255,255,.55); --hover: rgba(255,255,255,.05); --sel: rgba(255,255,255,.08); --hl: rgba(96, 160, 232, .21); --hl-now: rgba(96, 160, 232, .26); color-scheme: dark;
   }
   * { box-sizing: border-box; margin: 0; }
   body { background: var(--bg); color: var(--text);
@@ -113,7 +113,7 @@
   .fs-n small { font-size: 10.5px; color: var(--muted); }
   .fs-n small .ok { color: var(--ok); } .wn { color: var(--warn); }
   .fs-l { position: relative; height: 40px; margin: 0 8px; }
-  .fs-now { position: absolute; top: 0; bottom: 0; width: 6px; margin-left: -3px; background: var(--hl); }
+  .fs-now { position: absolute; top: 0; bottom: 0; width: 6px; margin-left: -3px; background: var(--hl-now); }
   .fs-bar { position: absolute; top: 19px; height: 1.5px; background: var(--rule); }
   .fs-dash { position: absolute; top: 19px; height: 0; border-top: 1.5px dashed var(--warn); opacity: .85; }
   .fs-d { position: absolute; top: 14px; width: 11px; height: 11px; margin-left: -5.5px; border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 1.5px var(--rule); transition: transform .12s; }
