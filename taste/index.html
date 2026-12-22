@@ -40,6 +40,7 @@
   }
   * { box-sizing: border-box; margin: 0; }
   html, body { overflow: hidden; }   /* 12-13 국자: 임베드에 세로 막대 → 막대 대신 임베드 높이에 여유를 둠 (책 속 문장 위젯과 같음) */
+  html.fit { overflow-y: auto; scrollbar-width: none; } html.fit body { overflow: visible; } html.fit::-webkit-scrollbar { display: none; }   /* 12-22 노션 칸이 내용보다 낮으면 막대 없이 스크롤 (아래가 잘려 못 보는 일 방지) */
   body { background: var(--bg); color: var(--text);
     font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif;
     font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
@@ -884,7 +885,10 @@ function render() {
   document.getElementById('title').textContent = VIEW === 'reading' ? '책 · 생각 분석' : '취향 분석';
   document.getElementById('asof').textContent = `· ${+d.slice(5, 7)}/${+d.slice(8)} 기준`;
   VIEW === 'reading' ? renderReading() : renderMedia();
+  fit();
 }
+function fit() { document.documentElement.classList.toggle('fit', VIEW === 'reading' && document.querySelector('main').offsetHeight > innerHeight + 4); }
+addEventListener('resize', fit);
 function notice(text) { document.getElementById('app').innerHTML = `<p class="notice">${text}</p>`; }
 (async () => {
   if (window.PREVIEW_DATA) { DATA = window.PREVIEW_DATA; return render(); }
