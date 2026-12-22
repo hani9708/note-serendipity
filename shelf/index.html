@@ -149,12 +149,12 @@
     background: var(--tape, rgba(214, 196, 158, .62)); transform: rotate(var(--tr, -5deg)); }
   .note b { display: block; font-size: 13px; font-weight: 700; line-height: 1.35; margin-bottom: 2px; }
   .note .s { color: #6f6a60; }
-  .note .rv { width: 0; min-width: 100%; white-space: normal; margin-top: 4px; color: #3f3b35; font-size: 10.5px; line-height: 1.5; text-align: justify; word-break: normal; }   /* 12-22 국자: 감상은 양쪽 정렬. keep-all이면 낱말 사이가 최대 10배 벌어져서 책 조판처럼 글자에서 줄바꿈 */   /* 12-12 국자: 감상은 자르지 않음 */
+  .note .rv { width: 0; min-width: 100%; white-space: normal; margin-top: 10px; color: #3f3b35; font-size: 10.5px; line-height: 1.5; text-align: justify; word-break: normal; }   /* 12-22 국자: 감상은 양쪽 정렬. keep-all이면 낱말 사이가 최대 10배 벌어져서 책 조판처럼 글자에서 줄바꿈 */   /* 12-12 국자: 감상은 자르지 않음 */
   /* 12-12 국자: 제목 옆에 작가 — 제목은 굵고 크게, 작가는 작고 흐리게 */
   .note .hd { margin-bottom: 2px; line-height: 1.35; text-wrap: pretty; }   /* 12-15 국자: 「달러구트 꿈 백화점 / 1」처럼 끝 글자만 다음 줄로 떨어짐 → 짧은 마지막 낱말(1·2·下 등)은 앞 낱말과 붙이고, 줄 길이를 고르게 */
   .note .hd b { display: inline; font-size: 13.5px; margin: 0; }
   .note .hd .au { font-size: 11px; color: #6f6a60; margin-left: 5px; white-space: nowrap; }
-  .note.wide { width: 190px; }
+  .note.wide { width: 212px; }   /* 12-22 국자: 넓히고 여백을 주니 더 나음 */
   .note .st { color: var(--ink, #6f6a60); }
   /* 별점 스티커 (12-09 텀블벅 레퍼런스: 메모지 바깥쪽 가장자리에 책 색 별을 흩어 붙임) */
   .note .star { position: absolute; width: 17px; height: 17px; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.22)); }
@@ -616,9 +616,9 @@ function zoomIn(el, z) {
   if ((z.review || '').length > 70) zoom.querySelector('.note').classList.add('wide');
   const note = zoom.querySelector('.note'), nw = note.offsetWidth, R = ZW * .74, Lf = ZW * .26, spine = ZW * .14;
   let left = Math.max(6 + spine, Math.min(cx - ZW / 2, innerWidth - ZW - 6)), side = 'r';
-  if (left + R + nw > innerWidth - 6) {
-    if (left + Lf - nw >= 6) side = 'l';
-    else left = Math.max(6 + spine, innerWidth - 6 - R - nw);
+  if (left + R + nw > innerWidth - 22) {   // 12-22: 메모지 밖으로 나온 별이 창 끝에서 잘리지 않게 22px
+    if (left + Lf - nw >= 22) side = 'l';
+    else left = Math.max(6 + spine, innerWidth - 22 - R - nw);
   }
   note.style.left = (side === 'r' ? R : Lf - nw) + 'px';
   note.classList.toggle('flip', side === 'l');
@@ -635,12 +635,14 @@ function zoomIn(el, z) {
   const sc = starCount(z.stars);
   if (sc) {
     const fill = tapeColor(z.color, 'star') || '#c79a3a', n = Math.ceil(sc), nh = note.offsetHeight;
-    const y0 = nh * .32, gap = n > 1 ? Math.min(26, (nh - 14 - y0) / (n - 1)) : 0;
+    const edge = nh - 14, way = edge + nw * .42, from = note.querySelector('.sticker') ? 20 : 0, gap = n > 1 ? (way - from) / (n - 1) : 0;   // 12-22 국자: 흩어진 별은 키치해서 좋은데 「애매하게 흩어져」 보임 → 위 모서리에서 바깥 옆, 아래쪽까지 가장자리를 따라 흩뿌림. 큰 별·작은 별 번갈아
     let html = '';
     for (let i = 0; i < n; i++) {
       const half = i === n - 1 && sc % 1 !== 0, j = rnd((i + 4) % 6) - .5;
-      const sz = Math.round(17 + 4 * rnd((i + 2) % 6)), x = Math.min(-sz / 2 + j * 13, 11 - sz) /* 12-22: 양쪽 정렬된 감상 글 끝을 별이 덮지 않게 안쪽으로는 11px까지만 */, rot = Math.round((rnd((i + 1) % 6) - .5) * (half ? 16 : 60));
-      const y = y0 + i * gap + (rnd((i + 3) % 6) - .5) * gap * .45 - sz / 2;
+      const sz = Math.round((i % 2 ? (half ? 17 : 15) : 21) + 3 * rnd((i + 2) % 6)), rot = Math.round((rnd((i + 1) % 6) - .5) * (half ? 24 : 70));
+      const p = Math.max(from, Math.min(way, n > 1 ? from + i * gap + j * gap * .4 : way * .3)), low = p > edge;
+      const x = low ? 20 + (p - edge) * .85 : Math.min(-sz * (.4 + .3 * rnd((i + 3) % 6)), 11 - sz);   // 글 끝을 덮지 않게 안쪽으로는 11px까지만
+      const y = (low ? nh + 2 : 14 + p) - sz / 2;
       html += `<span class="star" style="width:${sz}px;height:${sz}px;top:${Math.round(y)}px;${side === 'l' ? 'left' : 'right'}:${x.toFixed(1)}px;transform:rotate(${rot}deg)">${starSvg(fill, half, 'hs' + i)}</span>`;
     }
     note.insertAdjacentHTML('beforeend', html);
