@@ -14,7 +14,7 @@
     --line: rgba(55, 53, 47, 0.09); --rule: rgba(55, 53, 47, 0.7); --hover: rgba(55, 53, 47, 0.05); --track: rgba(55, 53, 47, 0.07);
     --c-movie: #337ea9; --c-series: #d9730d; --c-show: #9065b0; --c-book: #448361; --c-red: #d44c47; --c-pink: #c14c8a;
     --hl-movie: rgba(51, 126, 169, .2); --hl-red: rgba(212, 76, 71, .18); --hl-book: rgba(68, 131, 97, .2); --hl-pink: rgba(193, 76, 138, .18);
-    --hl-s: rgba(167, 112, 214, .30); --hl-f: rgba(226, 96, 86, .26); --hl-b: rgba(242, 201, 40, .42);
+    --hl-s: rgba(167, 112, 214, .30); --hl-f: rgba(226, 96, 86, .29); --hl-b: rgba(242, 201, 40, .43); --tag: rgba(108, 176, 238, .25); --tag-low: rgba(247, 150, 92, .25);   /* 12-22 국자: 모든 위젯 형광펜 통일 — 책 문장(진하게) > 내 노트 대목 > 키워드(옅게), 키워드는 하늘. 값은 scratch/highlight/pal.py */
     --pop: #ffffff; --pop-shadow: 0 0 0 1px rgba(15,15,15,.05), 0 3px 6px rgba(15,15,15,.08), 0 9px 24px rgba(15,15,15,.16);
     color-scheme: light;
   }
@@ -24,7 +24,7 @@
       --line: rgba(255,255,255,.08); --rule: rgba(255,255,255,.55); --hover: rgba(255,255,255,.05); --track: rgba(255,255,255,.07);
       --c-movie: #5e87c9; --c-series: #c77d48; --c-show: #9d68d3; --c-book: #529e72; --c-red: #df5452; --c-pink: #d15796;
       --hl-movie: rgba(94, 135, 201, .3); --hl-red: rgba(223, 84, 82, .28); --hl-book: rgba(82, 158, 114, .3); --hl-pink: rgba(209, 87, 150, .28);
-      --hl-s: rgba(170, 120, 230, .36); --hl-f: rgba(232, 102, 92, .34); --hl-b: rgba(226, 186, 60, .34);
+      --hl-s: rgba(170, 120, 230, .36); --hl-f: rgba(232, 102, 92, .37); --hl-b: rgba(226, 186, 60, .28); --tag: rgba(96, 160, 232, .26); --tag-low: rgba(236, 140, 80, .24);
       --pop: #252525; --pop-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 3px 6px rgba(0,0,0,.4), 0 9px 24px rgba(0,0,0,.5);
       color-scheme: dark;
     }
@@ -34,7 +34,7 @@
     --line: rgba(255,255,255,.08); --rule: rgba(255,255,255,.55); --hover: rgba(255,255,255,.05); --track: rgba(255,255,255,.07);
     --c-movie: #5e87c9; --c-series: #c77d48; --c-show: #9d68d3; --c-book: #529e72; --c-red: #df5452; --c-pink: #d15796;
     --hl-movie: rgba(94, 135, 201, .3); --hl-red: rgba(223, 84, 82, .28); --hl-book: rgba(82, 158, 114, .3); --hl-pink: rgba(209, 87, 150, .28);
-    --hl-s: rgba(170, 120, 230, .36); --hl-f: rgba(232, 102, 92, .34); --hl-b: rgba(226, 186, 60, .34);
+    --hl-s: rgba(170, 120, 230, .36); --hl-f: rgba(232, 102, 92, .37); --hl-b: rgba(226, 186, 60, .28); --tag: rgba(96, 160, 232, .26); --tag-low: rgba(236, 140, 80, .24);
     --pop: #252525; --pop-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 3px 6px rgba(0,0,0,.4), 0 9px 24px rgba(0,0,0,.5);
     color-scheme: dark;
   }
@@ -294,7 +294,7 @@
   box-shadow: 0 0 0 2px var(--ring), 0 3px 8px rgba(0,0,0,.2);   /* 12-19 국자: 포스터가 동그라미를 꽉 채우게 (흰 틈 없앰) */ transition: transform .2s; }
 .gb:hover .disc { transform: scale(1.12) rotate(-4deg); }
 .gb .tg { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 6px) rotate(var(--tr, -2deg)); white-space: nowrap; font-size: 11px; font-weight: 600;
-  padding: 1px 7px 2px; border-radius: 3px; background: var(--tagbg); color: var(--tagc); box-shadow: 0 1px 2px rgba(0,0,0,.1); }
+  padding: 1px 7px 2px; border-radius: 3px; background: linear-gradient(var(--tagbg), var(--tagbg)), var(--bg); color: var(--tagc); box-shadow: 0 1px 2px rgba(0,0,0,.1); }
 .gb[style*='--tagtop'] .tg { top: auto; bottom: 100%; transform: translate(-50%, -6px) rotate(var(--tr)); }
 .gb.dim { opacity: .7; z-index: 0 !important; } .gb.dim .tg { display: none; }
 .gmap .ax { position: absolute; right: 0; bottom: -2px; font-size: 10px; color: var(--faint); }
@@ -511,7 +511,7 @@ function genreSec(m) {
     const best = g.ids.map(id => [id, W(id)]).filter(x => x[1] && x[1].p).sort((a, b) => (b[1].sc ?? 0) - (a[1].sc ?? 0))[0];
     const on = hot.has(g.k), d = on ? 22 + Math.sqrt(g.rn) * 5 : 6 + Math.sqrt(g.rn) * 2, isLow = low.has(g.k);
     const ring = isLow ? 'rgba(222,128,72,.9)' : on ? 'rgba(72,108,158,.8)' : 'var(--line)';
-    const tagbg = isLow ? 'rgba(247,150,92,.28)' : 'rgba(158,192,118,.42)';
+    const tagbg = isLow ? 'var(--tag-low)' : 'var(--tag)';
     const k = popKey(() => `<div class="h">${g.k}</div><div class="m">${g.n}편 · 평균 ${f2(g.avg)} (별점 ${g.rn}편)</div>${popPosters(g.ids)}`);
     return `<div class="gb ${on ? '' : 'dim'}" data-pop="${k}" style="left:${X(g.n).toFixed(1)}%;top:${Y(g.avg).toFixed(1)}px;--ring:${ring};--tagbg:${tagbg};--tagc:var(--text);--tr:${(i % 2 ? 2 : -2.5)}deg;${isLow && [...low].indexOf(g.k) % 2 ? '--tagtop:auto' : ''};z-index:${on ? 2 : 1}">
       <span class="disc" style="width:${d.toFixed(0)}px;height:${d.toFixed(0)}px;background-image:url('${on && best ? best[1].p : ''}')${on ? '' : ';background-color:var(--faint);box-shadow:none'}"></span><span class="tg">${g.k}</span></div>`;
@@ -794,13 +794,13 @@ addEventListener('scroll', zoomOut, { passive: true });
    c = 막대·점·띠에 칠하는 색, i = 글자로 쓰는 진한 색, hl = 형광펜 */
 const PALETTES = {
   // 12-13 국자: 「형광펜과 표지가 포인트 컬러, 나머지는 차분하게·투명도로」 → 막대·점은 글자색(먹)의 농담, 형광펜은 밀리 색
-  N: { name: '슬레이트 블루 그래프 + 세이지 형광펜',
+  N: { name: '슬레이트 블루 그래프 + 하늘 형광펜',
        light: { movie: 'rgba(72,108,158,.55)', series: 'rgba(72,108,158,.30)', show: 'rgba(72,108,158,.14)', book: 'rgba(72,108,158,.50)', red: 'rgba(222,128,72,.62)', pink: 'rgba(72,108,158,.42)',
         i: { movie: 'rgb(72,56,42)', series: 'rgb(72,56,42)', show: 'rgb(72,56,42)', book: 'rgb(72,56,42)', red: '#b5602f', pink: 'rgb(72,56,42)' },
-        hl: { movie: 'rgba(158,192,118,.48)', series: 'rgba(158,192,118,.48)', show: 'rgba(158,192,118,.48)', book: 'rgba(158,192,118,.48)', red: 'rgba(247,150,92,.36)', pink: 'rgba(108,176,238,.34)' } },
+        hl: { movie: 'rgba(108,176,238,.19)', series: 'rgba(108,176,238,.19)', show: 'rgba(108,176,238,.19)', book: 'rgba(108,176,238,.19)', red: 'rgba(247,150,92,.19)', pink: 'rgba(108,176,238,.19)' } },
        dark: { movie: 'rgba(150,182,226,.55)', series: 'rgba(150,182,226,.30)', show: 'rgba(150,182,226,.14)', book: 'rgba(150,182,226,.50)', red: 'rgba(232,142,88,.66)', pink: 'rgba(150,182,226,.42)',
         i: { movie: 'rgba(240,226,206,.9)', series: 'rgba(240,226,206,.9)', show: 'rgba(240,226,206,.9)', book: 'rgba(240,226,206,.9)', red: '#eba071', pink: 'rgba(240,226,206,.9)' },
-        hl: { movie: 'rgba(140,180,100,.36)', series: 'rgba(140,180,100,.36)', show: 'rgba(140,180,100,.36)', book: 'rgba(140,180,100,.36)', red: 'rgba(236,140,80,.34)', pink: 'rgba(96,160,232,.36)' } } },
+        hl: { movie: 'rgba(96,160,232,.21)', series: 'rgba(96,160,232,.21)', show: 'rgba(96,160,232,.21)', book: 'rgba(96,160,232,.21)', red: 'rgba(236,140,80,.19)', pink: 'rgba(96,160,232,.21)' } } },
   G: { name: '먹 (무채색)',
        light: { movie: 'rgba(55,53,47,.55)', series: 'rgba(55,53,47,.30)', show: 'rgba(55,53,47,.14)', book: 'rgba(55,53,47,.50)', red: 'rgba(212,76,71,.55)', pink: 'rgba(55,53,47,.42)',
         i: { movie: 'rgb(40,38,36)', series: 'rgb(40,38,36)', show: 'rgb(40,38,36)', book: 'rgb(40,38,36)', red: '#b4473f', pink: 'rgb(40,38,36)' },
