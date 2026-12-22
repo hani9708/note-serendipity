@@ -149,7 +149,7 @@
     background: var(--tape, rgba(214, 196, 158, .62)); transform: rotate(var(--tr, -5deg)); }
   .note b { display: block; font-size: 13px; font-weight: 700; line-height: 1.35; margin-bottom: 2px; }
   .note .s { color: #6f6a60; }
-  .note .rv { width: 0; min-width: 100%; white-space: normal; margin-top: 4px; color: #3f3b35; font-size: 10.5px; line-height: 1.5; }   /* 12-12 국자: 감상은 자르지 않음 */
+  .note .rv { width: 0; min-width: 100%; white-space: normal; margin-top: 4px; color: #3f3b35; font-size: 10.5px; line-height: 1.5; text-align: justify; word-break: normal; }   /* 12-22 국자: 감상은 양쪽 정렬. keep-all이면 낱말 사이가 최대 10배 벌어져서 책 조판처럼 글자에서 줄바꿈 */   /* 12-12 국자: 감상은 자르지 않음 */
   /* 12-12 국자: 제목 옆에 작가 — 제목은 굵고 크게, 작가는 작고 흐리게 */
   .note .hd { margin-bottom: 2px; line-height: 1.35; text-wrap: pretty; }   /* 12-15 국자: 「달러구트 꿈 백화점 / 1」처럼 끝 글자만 다음 줄로 떨어짐 → 짧은 마지막 낱말(1·2·下 등)은 앞 낱말과 붙이고, 줄 길이를 고르게 */
   .note .hd b { display: inline; font-size: 13.5px; margin: 0; }
@@ -639,7 +639,7 @@ function zoomIn(el, z) {
     let html = '';
     for (let i = 0; i < n; i++) {
       const half = i === n - 1 && sc % 1 !== 0, j = rnd((i + 4) % 6) - .5;
-      const sz = Math.round(17 + 4 * rnd((i + 2) % 6)), x = -sz / 2 + j * 13, rot = Math.round((rnd((i + 1) % 6) - .5) * (half ? 16 : 60));
+      const sz = Math.round(17 + 4 * rnd((i + 2) % 6)), x = Math.min(-sz / 2 + j * 13, 11 - sz) /* 12-22: 양쪽 정렬된 감상 글 끝을 별이 덮지 않게 안쪽으로는 11px까지만 */, rot = Math.round((rnd((i + 1) % 6) - .5) * (half ? 16 : 60));
       const y = y0 + i * gap + (rnd((i + 3) % 6) - .5) * gap * .45 - sz / 2;
       html += `<span class="star" style="width:${sz}px;height:${sz}px;top:${Math.round(y)}px;${side === 'l' ? 'left' : 'right'}:${x.toFixed(1)}px;transform:rotate(${rot}deg)">${starSvg(fill, half, 'hs' + i)}</span>`;
     }
