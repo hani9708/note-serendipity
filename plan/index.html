@@ -4,7 +4,7 @@
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#191919;--fg:rgba(255,255,255,.88);--mu:rgba(255,255,255,.6);--fa:rgba(255,255,255,.46);--li:rgba(255,255,255,.1);--bd:rgba(255,255,255,.1);--ac:#8fabd6;--rd:#e0766e}}
 :root[data-theme="dark"]{--bg:#191919;--fg:rgba(255,255,255,.88);--mu:rgba(255,255,255,.6);--fa:rgba(255,255,255,.46);--li:rgba(255,255,255,.1);--bd:rgba(255,255,255,.1);--ac:#8fabd6;--rd:#e0766e}
 *{box-sizing:border-box;margin:0;min-width:0}
-html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
+html{scrollbar-width:none}html.st{scrollbar-width:thin}html:not(.st)::-webkit-scrollbar{display:none}
 body{padding:1px;background:var(--bg);color:var(--fg);font:12.5px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
 a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
 button:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:3px}
@@ -179,7 +179,7 @@ function drawStep(){const C=calcStep(D,NOW()),c=C.S[C.now];
  +(c?'<div class="lab">다음 행동</div>'+fold('a0','a',`<span class="k">${esc(c.act)}</span>`,'',(c.s?`<div class="g w">${esc(c.s)}</div>`:'')+items(c.l))+'<div class="gap"></div>':'')
  +'</section><section><div class="lab">순서</div>'+C.S.map((x,i)=>{const cls=i===C.now?'':'later',b=`<span class="b${i===C.now?' now':''}">${i===C.now?'':x.n?'':'✓'}</span><span class="k">${x.k}</span>`;
   return x.n&&i!==C.now?fold('s'+i,cls,b,x.n+'개',items(x.l)):`<div class="r ${cls}">${b}<span class="d">${x.n?x.n+'개':'끝'}</span></div>`}).join('')+'</section>'+foot()}
-function draw(){if(!D)return;V==='area'?drawArea():V==='step'?drawStep():drawPlan()}
+function draw(){if(!D)return;document.documentElement.classList.toggle('st',V==='step');V==='area'?drawArea():V==='step'?drawStep():drawPlan()}
 app.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const k=b.dataset.d;open.has(k)?open.delete(k):open.add(k);draw();app.querySelector(`[data-d="${k}"]`)?.focus({preventScroll:true})});
 
 /* ── 노션 읽기: 1분마다, 그리고 이 화면으로 돌아올 때 ── */
