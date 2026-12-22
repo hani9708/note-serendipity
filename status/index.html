@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>상태창</title>
+<style>
+:root{--bg:#fff;--fg:#2c2c2b;--mu:rgba(55,53,47,.66);--fa:rgba(55,53,47,.5);--li:rgba(55,53,47,.12);--bd:rgba(42,28,0,.08);--ac:#5f7daa;--sh:rgba(0,0,0,.18)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#191919;--fg:rgba(255,255,255,.88);--mu:rgba(255,255,255,.6);--fa:rgba(255,255,255,.46);--li:rgba(255,255,255,.1);--bd:rgba(255,255,255,.1);--ac:#8fabd6;--sh:rgba(0,0,0,.5)}:root:not([data-theme="light"]) .av{border-radius:50%}}
+:root[data-theme="dark"]{--bg:#191919;--fg:rgba(255,255,255,.88);--mu:rgba(255,255,255,.6);--fa:rgba(255,255,255,.46);--li:rgba(255,255,255,.1);--bd:rgba(255,255,255,.1);--ac:#8fabd6;--sh:rgba(0,0,0,.5)}
+:root[data-theme="dark"] .av{border-radius:50%}
+*{box-sizing:border-box;margin:0;min-width:0}
+body{padding:1px;background:var(--bg);color:var(--fg);font:12.5px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:3px}
+.card{max-width:360px;border-radius:10px;padding:14px 14px 6px;box-shadow:0 0 0 1px var(--bd)}
+.top{display:grid;grid-template-columns:70px 1fr;gap:12px;align-items:center}.av{width:70px;height:70px;display:block}
+.n{font-size:16px;font-weight:600}.l{color:var(--mu);font-size:12px}
+.xp{height:3px;border-radius:2px;background:var(--li);margin-top:10px;overflow:hidden}.xp i{display:block;height:100%;background:var(--fg);opacity:.65}
+.lab{text-align:right;color:var(--fa);font-size:11px;margin:8px 0 3px}
+.r{display:grid;grid-template-columns:36px 1fr auto;gap:11px;align-items:center;width:100%;padding:7px 0;border-top:1px solid var(--li)}
+.b{width:36px;height:36px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 1px var(--li);transition:transform .18s}.b img{width:100%;height:100%;object-fit:cover;display:block}
+.k{display:block;color:var(--mu);line-height:1.4}.k b{font-size:14px;font-weight:600;color:var(--fg);margin:0 2px 0 5px}.k small{font-size:11.5px}
+.f{display:block;color:var(--fa);font-size:11.5px;line-height:1.4}.on .f{color:var(--fg);font-weight:600;font-size:13px}
+.d{color:var(--fa);font-size:12px}.d.m{color:var(--fg);font-weight:600}
+.op{padding:4px 0 12px}.cv{display:grid;align-items:end;gap:7px;grid-template-columns:repeat(4,1fr)}.cv.w{gap:6px;grid-template-columns:repeat(5,1fr)}
+.im{display:block;border-radius:2px;box-shadow:0 1px 4px var(--sh);width:100%;transition:transform .18s}.w .im{aspect-ratio:2/3;object-fit:cover}
+.one{display:grid;grid-template-columns:78px 1fr;gap:13px;align-items:center}.tx{display:grid;gap:7px;line-height:1.45}
+.tx .q{color:var(--mu)}.bk{font-weight:600}
+.dt{display:flex;justify-content:space-between;gap:8px;margin-top:9px;font-size:11.5px;color:var(--fa)}.more{color:var(--ac);font-weight:600;white-space:nowrap}
+.msg{padding:18px 4px;color:var(--mu)}
+@media(hover:hover){.r:hover .b{transform:scale(1.1)}a:hover .im{transform:scale(1.04)}.tx a:hover,.more:hover{text-decoration:underline;text-underline-offset:3px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main id="app"></main>
+<script>
+const THEME_KEY='widget-theme';
+function applyTheme(t){const r=document.documentElement;if(t==='light'||t==='dark')r.dataset.theme=t;else delete r.dataset.theme}
+try{applyTheme(localStorage.getItem(THEME_KEY)||'auto')}catch(e){}
+addEventListener('storage',e=>{if(e.key===THEME_KEY)applyTheme(e.newValue||'auto')});
+
+// 복호화: 책장·문장 위젯과 같은 방식 (HMAC-SHA256 카운터 키스트림 + 16바이트 태그)
+const b64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function hmac(key,data){return new Uint8Array(await crypto.subtle.sign('HMAC',key,data))}
+function cat(...p){const o=new Uint8Array(p.reduce((n,x)=>n+x.length,0));let i=0;for(const x of p){o.set(x,i);i+=x.length}return o}
+async function decrypt(blob,rawKey){
+ const key=await crypto.subtle.importKey('raw',rawKey,{name:'HMAC',hash:'SHA-256'},false,['sign']);
+ const n=b64(blob.n),c=b64(blob.c),t=b64(blob.t);
+ const tag=(await hmac(key,cat(new TextEncoder().encode('tag'),n,c))).slice(0,16);
+ if(tag.length!==t.length||tag.some((x,i)=>x!==t[i]))throw new Error('열쇠가 맞지 않아요');
+ const out=new Uint8Array(c.length);
+ for(let i=0,ctr=0;i<c.length;i+=32,ctr++){const cb=new Uint8Array(4);new DataView(cb.buffer).setUint32(0,ctr);const ks=await hmac(key,cat(n,cb));for(let j=0;j<32&&i+j<c.length;j++)out[i+j]=c[i+j]^ks[j]}
+ return JSON.parse(new TextDecoder().decode(out))}
+
+const app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safe=u=>/^https:\/\//.test(u||'')?esc(u):'';
+const link=(u,html,cls='')=>safe(u)?`<a href="${safe(u)}" target="_blank" rel="noopener"${cls?` class="${cls}"`:''}>${html}</a>`:html;
+const pic=i=>link(i.u,`<img class="im" src="${safe(i.p)}" alt="${esc(i.n)}" title="${esc(i.n)}">`);
+let D,open=-1,at=[];
+function body(r,i){
+ const f=r.f[at[i]],L=f.lines.map((l,j)=>`<div class="${f.lines.length>1&&f.imgs.length&&!j||f.lines.length===1?'bk':'q'}">${link(l.u,esc(l.t))}</div>`).join('');
+ const main=f.imgs.length>1?`<div class="cv${f.imgs.length>4?' w':''}">${f.imgs.map(pic).join('')}</div>`
+  :f.imgs.length?`<div class="one">${pic(f.imgs[0])}<div class="tx">${L}</div></div>`:`<div class="tx">${L}</div>`;
+ return `<div class="op">${main}<div class="dt"><span>${esc(f.s)}</span>${r.f.length>1?`<button class="more" data-m="${i}">다른 발견 ›</button>`:''}</div></div>`}
+function draw(){
+ const top=Math.max(...D.rows.map(r=>r.p));
+ app.innerHTML=`<div class="card"><div class="top"><img class="av" src="${/^data:image\/png;base64,/.test(D.av)?D.av:''}" alt=""><div><div class="n">${esc(D.name)}</div><div class="l">Lv. ${+D.lv} · ${esc(D.title)}</div><div class="xp"><i style="width:${+D.pct}%"></i></div></div></div><div class="lab">최근 30일</div>`
+ +D.rows.map((r,i)=>{const f=r.f[at[i]],on=i===open&&f;return `<button class="r${on?' on':''}" data-r="${i}" aria-expanded="${!!on}"><span class="b">${safe(r.b)?`<img src="${safe(r.b)}" alt="">`:''}</span><span><span class="k">${esc(r.k)}<b>${+r.v}</b><small>${esc(r.u)}</small></span>${f?`<span class="f">${esc(f.t)}</span>`:''}</span><span class="d${r.p&&r.p===top?' m':''}">${r.p?'+'+r.p:''}</span></button>${on?body(r,i):''}`}).join('')+'</div>';
+ app.querySelectorAll('img').forEach(m=>m.addEventListener('error',()=>m.remove()))}
+app.addEventListener('click',e=>{
+ const m=e.target.closest('[data-m]'),r=e.target.closest('[data-r]');
+ if(m){const i=+m.dataset.m;at[i]=(at[i]+1)%D.rows[i].f.length;draw();app.querySelector(`[data-m="${i}"]`)?.focus({preventScroll:true})}
+ else if(r){const i=+r.dataset.r;open=open===i?-1:i;draw();app.querySelector(`[data-r="${i}"]`).focus({preventScroll:true})}});
+(async()=>{try{
+ const k=(location.hash.match(/k=([^&]+)/)||[])[1];if(!k)throw new Error('열쇠가 없는 주소예요');
+ const r=await fetch('status.enc?'+Math.floor(Date.now()/6e5));if(!r.ok)throw new Error('자료를 불러오지 못했어요');
+ D=await decrypt(await r.json(),b64(k));at=D.rows.map(()=>0);
+ let best='';D.rows.forEach((x,i)=>{if(x.f[0]&&x.f[0].d>best){best=x.f[0].d;open=i}}); // 가장 최근에 찾은 발견을 펼쳐 둔다
+ draw()}catch(e){app.innerHTML=`<p class="msg">${esc(e.message)}</p>`}})();
+</script></body></html>
