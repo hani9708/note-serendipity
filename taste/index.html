@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>취향 분석</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   /* 노션 기본 색 — 책 속 문장·감상 현황 위젯과 같은 값 */
   :root {
@@ -317,28 +317,29 @@
   .rd-sum { font-family: "Noto Serif KR", serif; font-size: 16px; line-height: 1.6; }
   .rd-sum b { font-weight: 600; }
   .rd-sum small { display: block; font-family: ui-sans-serif, -apple-system, "Apple SD Gothic Neo", sans-serif; font-size: 12px; color: var(--muted); }
-  /* 1 · 달력 칸에 표지 */
-  .cal { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px 14px; margin-top: 16px; max-width: 420px; }
-  .gcol { display: flex; flex-direction: column; gap: 34px; min-width: 0; }
-  .cal .c { position: relative; }
-  .cal .tile { position: relative; aspect-ratio: 2 / 3; }
-  .cal .tile.empty { border-radius: 3px; border: 1.5px dashed color-mix(in srgb, var(--faint) 45%, transparent); transform: scale(.82); }
-  .cal .w { position: absolute; inset: 0; transition: transform .25s; }
-  .cal .w .pt { width: 100%; height: 100%; aspect-ratio: auto; box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 3px 8px rgba(0,0,0,.22); }
-  .cal .w.back { inset: 0 -14% 0 14%; z-index: 0; filter: brightness(.9); }
-  .cal .w.front { z-index: 1; }
-  .cal .c:hover .w.front { transform: translateY(-4px); }
-  .cal .c:hover .w.front .pt, .scat .it:hover .pt, .rshelf .rb:hover .pt { box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 10px 20px rgba(0,0,0,.26); }
+  /* 1 · 펼친 책 (12-22): 달마다 꽂은 책등. .sp.plain = 책장 위젯 .book.plain과 같은 모양 */
+  .mo { display: grid; align-items: end; margin-top: 18px; }
+  .mo .st { display: flex; align-items: flex-end; justify-content: center; gap: 1px; border-bottom: 2px solid var(--faint); }
+  .mo .ml { text-align: center; font-size: 11.5px; line-height: 1.35; color: var(--muted); margin-top: 7px; }
+  .mo .ml small { display: block; font-size: 11px; color: var(--faint); }
+  .mo .ml.now { color: var(--text); font-weight: 600; } .mo .ml.now small { font-weight: 400; color: var(--muted); }
+  .sp { position: relative; flex: none; display: block; overflow: hidden; border-radius: 1.5px 1.5px 0 0; background-size: 100% 100%; transition: transform .15s ease; }
+  .sp:hover { transform: translateY(-6px); }
+  .sp::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(55,53,47,.16); pointer-events: none; }
+  .sp.plain { background: var(--c); display: flex; flex-direction: column; align-items: center; }
+  .sp.plain::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background:
+      linear-gradient(to bottom, transparent var(--r1), var(--rule) var(--r1), var(--rule) var(--r2), transparent var(--r2),
+                      transparent calc(100% - var(--r2)), var(--rule) calc(100% - var(--r2)), var(--rule) calc(100% - var(--r1)), transparent calc(100% - var(--r1))),
+      linear-gradient(90deg, rgba(0,0,0,.16) 0%, rgba(255,255,255,.14) 22%, rgba(255,255,255,0) 50%, rgba(0,0,0,.05) 78%, rgba(0,0,0,.2) 100%); }
+  .sp.plain .t, .sp.plain .a { position: relative; z-index: 2; writing-mode: vertical-rl; white-space: nowrap; overflow: hidden; font-family: "Noto Serif KR", "Apple Myungjo", serif; color: var(--ink); line-height: 1; }
+  .sp.plain .t { flex: 1 1 auto; min-height: 0; font-weight: 600; letter-spacing: .03em; }
+  .sp.plain .a { flex: none; font-weight: 500; letter-spacing: .08em; opacity: .7; }
+  @media (max-width: 640px) { .mo .st { zoom: var(--z); } }
+  .areas .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 40px; } .areas .bars { align-content: start; grid-template-columns: minmax(96px, auto) 1fr 34px; }
+  @media (max-width: 640px) { .areas .two { grid-template-columns: minmax(0, 1fr); } }
+  .scat .it:hover .pt, .rshelf .rb:hover .pt { box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 10px 20px rgba(0,0,0,.26); }
   .rshelf .rb { transition: transform .2s; } .rshelf .rb:hover { transform: translateY(-4px); }
-  .rshelf .rb .pt:hover, .cal .pt:hover { transform: none; }
-  .cal .n { position: absolute; z-index: 3; right: 4px; top: 4px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; background: var(--bg); box-shadow: 0 1px 4px rgba(0,0,0,.22);
-    font: 600 12px/22px ui-sans-serif, -apple-system, sans-serif; text-align: center; color: var(--text); }
-  .cal .ot { position: absolute; z-index: 3; left: 4px; bottom: 26px; flex-direction: column; align-items: flex-start; display: flex; gap: 3px; }
-  .cal .ot span { display: flex; align-items: center; gap: 2px; height: 20px; padding: 0 5px 0 2px; border-radius: 10px; background: var(--bg); box-shadow: 0 1px 4px rgba(0,0,0,.22); font: 600 10.5px ui-sans-serif, -apple-system, sans-serif; }
-  .cal .ot img { width: 16px; height: 16px; border-radius: 50%; }
-  .cal .m { text-align: center; font-size: 11px; color: var(--faint); margin-top: 7px; }
-  .cal .c.now .m { color: var(--text); font-weight: 600; }
-  .cal .c.now .tile::after { content: ''; position: absolute; left: 20%; right: 20%; bottom: -4px; height: 2px; background: var(--text); border-radius: 1px; opacity: 0; }
+  .rshelf .rb .pt:hover { transform: none; }
   .qline { margin-top: 18px; font-family: "Noto Serif KR", serif; font-size: 14.5px; line-height: 1.8; word-break: keep-all; padding-left: 14px; border-left: 2px solid var(--line); }
   .qline small { display: block; font-family: ui-sans-serif, -apple-system, "Apple SD Gothic Neo", sans-serif; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
   /* 2 · 기울어 흩어진 표지 */
@@ -640,9 +641,6 @@ const cv = k => `var(--c-${k})`, iv = k => `var(--i-${k})`, hv = k => `var(--hl-
 // 12-13 국자: 「맥락 없이 컬러풀」 → 여러 색은 뜻이 있는 곳(출처)에만. 나머지는 한 색 안에서 순위대로 옅게
 const tone = (k, i) => `color-mix(in srgb, var(--c-${k}) ${[100, 78, 60, 46, 36, 30][Math.min(i, 5)]}%, var(--bg))`;
 // 12-19 국자: 「물건으로·예쁘게」 → 표지가 숫자를 대신 (레퍼런스: 인생책장·Yuuna 달력 칸 표지). 기울기·이유 없는 장식 배경 금지
-const FAV = { longblack: ['롱블랙', 'www.longblack.co'], bombom: ['봄봄', 'www.bombom.news'], millie: ['밀리', 'www.millie.co.kr'] };
-const fav = d => `https://www.google.com/s2/favicons?domain=${d}&sz=64`;
-const R = [-5, 4, -2, 6, -4, 3, -6, 2, -3, 5, -1, 4];
 
 function showSent(tag) {
   const xs = DATA.reading.expr.ws[tag] || [], box = document.getElementById('ws'); if (!box || !xs.length) return;
@@ -681,28 +679,29 @@ function bookTasteSec(t) {
   return sec('책 취향', `별점 매긴 책 ${t.n}권`, head, map + pair, 'rd wide');
 }
 
+/* 12-22 펼친 책: 달마다 펼친 책을 책등으로 꽂음. 책등 그림 없는 책은 책장 위젯(shelf/index.html makeBook·plainSize)과 똑같이 그림 → 한쪽을 고치면 다른 쪽도 */
+const spLum = h => { const n = parseInt(h.slice(1), 16); return (.299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255)) / 255; };
+function spineEl(b, k) {
+  const w = +(Math.max(12, b.th || 18) * k).toFixed(1), h = +((b.tl || 210) * k).toFixed(1), f = x => x.toFixed(1);
+  const pop = `data-pop="${popKey(() => `<div class="h">${esc(b.t)}</div><div class="m">${esc(b.w)}</div>`)}"`;
+  if (b.sp) return `<span class="sp" ${pop} style="width:${w}px;height:${h}px;background-image:url('${esc(b.sp)}')"></span>`;
+  const light = spLum(b.c) > .6;
+  return `<span class="sp plain" ${pop} style="width:${w}px;height:${h}px;--c:${b.c};--ink:${light ? 'rgba(30,28,24,.82)' : 'rgba(255,255,255,.9)'};--rule:${light ? 'rgba(30,28,24,.28)' : 'rgba(255,255,255,.35)'};--r1:${f(w * .37)}px;--r2:${(w * .37 + Math.max(.6, w * .074)).toFixed(2)}px;padding:${f(w * .81)}px 0 ${f(w * .66)}px">`
+    + `<span class="t" style="font-size:${f(Math.max(4, Math.min(11, w * .46)))}px">${esc(b.t)}</span>`
+    + (b.by && w >= 7 ? `<span class="a" style="font-size:${f(Math.max(3.5, w * .3))}px;margin-top:${f(w * .59)}px">${esc(b.by.split(/[,·]/)[0].trim())}</span>` : '') + '</span>';
+}
+function openSec(ms, stacks) {
+  if (!ms.length) return '';
+  const best = ms.reduce((a, x) => x.b.length >= a.b.length ? x : a), wide = m => m.b.reduce((s, b) => s + Math.max(12, b.th || 18), 0);
+  const all = Math.max(1, ms.reduce((s, m) => s + wide(m), 0)), k = Math.min(.72, 860 / all), z = Math.min(.6, 260 / (all * k)).toFixed(2);   // 책이 많아지면 한 줄에 들어오게 줄임
+  const cols = ms.map(m => `minmax(0, ${(Math.max(16, wide(m) * k) + 44).toFixed(0)}fr)`).join(' ');
+  return sec('펼친 책', '', `<span class="mk book">${+best.m.slice(5)}월</span>에 책을 가장 많이 펼쳤어요. ${best.b.length}권이에요.`,
+    `<div class="mo" style="--z:${z};grid-template-columns:${cols}">${ms.map((m, i) => `<div><div class="st">${m.b.map(b => spineEl(b, k)).join('')}</div><div class="ml ${i === ms.length - 1 ? 'now' : ''}">${+m.m.slice(5)}월<small>${m.b.length ? m.b.length + '권' : '&nbsp;'}</small></div></div>`).join('')}</div>
+     <p class="cap">그 달에 시작했거나, 문장·생각을 남겼거나, 다 읽은 책이에요. 올해 쌓은 생각은 ${stacks}개예요.</p>`, 'rd wide');
+}
 function renderReading() {
   const r = DATA.reading;
-  const last = [...r.months].reverse().find(x => x.n && x.ts.length);
-  const cal = r.months.map((x, i) => {
-    const mb = { bk: x.bk || [], ot: x.ot || {} };
-    const k = popKey(() => `<div class="h">${+x.m.slice(5)}월 · ${x.n}개</div>${x.ts.length ? `<ul>${x.ts.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '<div class="m">쌓은 생각이 없어요</div>'}`);
-    const bk = mb.bk.filter(b => b.cv);
-    const ot = Object.entries(mb.ot || {}).filter(([s]) => FAV[s]);
-    let tile;
-    if (bk.length) tile = `<div class="tile"><span class="w front" style="--r:${R[i]}deg">${cover({ ...bk[0], u: '#' })}</span></div>`;
-    else if (ot.length) tile = `<div class="tile empty"></div>`;
-    else tile = `<div class="tile empty"></div>`;
-    return `<div class="c ${i === r.months.length - 1 ? 'now' : ''}" data-pop="${k}">${tile}
-      ${x.n ? `<span class="n">${x.n}</span>` : ''}
-      ${ot.length ? `<span class="ot">${ot.map(([s, n]) => `<span><img src="${fav(FAV[s][1])}" alt="${FAV[s][0]}">${n}</span>`).join('')}</span>` : ''}
-      <div class="m">${+x.m.slice(5)}월</div></div>`;
-  }).join('');
-  const diff = r.now - r.prev;
-  const s1 = sec('쌓은 생각', '스택 노트 · 표지 = 그 달에 생각을 남긴 책', '',
-    `<div class="rd-sum">올해 <b>${r.thisYear}개</b>의 생각을 쌓았어요.<small>${r.lastYear ? `작년 ${r.lastYear}개 · ` : ''}가장 많이 쌓은 달 ${+r.best.m.slice(5)}월 (${r.best.n}개) · 이번 달 ${r.now}개${r.prev ? `, 지난달 ${r.prev}개` : ''}</small></div>
-     <div class="cal">${cal}</div>
-     ${last ? `<div class="qline">${esc(last.ts[0])}<small>가장 최근에 쌓은 생각 · ${+last.m.slice(5)}월</small></div>` : ''}`, 'rd');
+  const s1 = openSec(r.open || [], r.thisYear);
 
   const bmax = Math.max(1, ...r.books.map(b => b.n));
   const s2 = r.books.length ? sec('생각을 가장 많이 남긴 곳', `스택 노트 ${r.stacks}개`,
@@ -713,8 +712,8 @@ function renderReading() {
   const amax = Math.max(1, ...r.areas.map(a => a.n));
   const s3 = r.areas.length ? sec('생각이 향한 곳', '스택 노트에 연결한 영역',
     `읽으면서 가장 자주 <span class="mk book">${esc(r.areas[0].k)}</span>${jo(r.areas[0].k, '을/를')} 생각했어요.`,
-    `<div class="bars">${r.areas.map((a, ai) => { const k = popKey(() => `<div class="h">${esc(a.k)} · ${a.n}개</div><ul>${a.ts.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`);
-      return `<span class="lb" data-pop="${k}">${esc(a.k)}</span><span class="tr" data-pop="${k}"><i style="width:${Math.max(5, 100 * a.n / amax)}%;background:${tone('book', ai)}"></i></span><span class="n" data-pop="${k}">${a.n}개</span>`; }).join('')}</div>`) : '';
+    `<div class="two">${[0, 1].map(c => `<div class="bars">${r.areas.map((a, ai) => { if ((ai < Math.ceil(r.areas.length / 2)) !== !c) return ''; const k = popKey(() => `<div class="h">${esc(a.k)} · ${a.n}개</div><ul>${a.ts.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`);
+      return `<span class="lb" data-pop="${k}">${esc(a.k)}</span><span class="tr" data-pop="${k}"><i style="width:${Math.max(5, 100 * a.n / amax)}%;background:${tone('book', ai)}"></i></span><span class="n" data-pop="${k}">${a.n}개</span>`; }).join('')}</div>`).join('')}</div>`, 'rd wide areas') : '';
 
   const e = r.expr;
   const s4 = e.n ? sec('내가 붙잡는 문장', `책 속 문장 ${e.n}개`,
@@ -724,7 +723,7 @@ function renderReading() {
 
   const left = Math.max(0, 5 - r.read.rated), slots = r.read.list.length > 12 ? 24 : 12;
   const shelf = sec('올해 다 읽은 책', r.taste ? '' : `${r.read.n}권 · 별점 ${r.read.rated} / 5권`, r.taste ? `올해 <span class="mk book">${r.read.n}권</span>을 다 읽었어요.` : left ? `<span class="mk book">${left}권</span>만 더 별점을 매기면 책 취향 분석이 열려요.` : '다음 새벽에 책 취향 분석이 열려요.', `<div class="rshelf">${r.read.list.slice(0, slots).map(b => `<div class="rb" data-pop="${popKey(() => `<div class="h">${esc(b.t)}</div><div class="m">${esc(b.st || '')}</div>`)}">${cover(b)}<span class="s">${esc((b.st || '').split(' ')[0] || '·')}</span></div>`).join('')}${'<div class="rb"><span class="e"></span></div>'.repeat(Math.max(0, slots - r.read.list.length))}</div>`, 'rd wide');
-  document.getElementById('app').innerHTML = `<div class="grid">${bookTasteSec(r.taste)}${s1}${s2}${s3}${s4}${shelf}</div>`;
+  document.getElementById('app').innerHTML = `<div class="grid">${bookTasteSec(r.taste)}${s1}${s2}${s4}${s3}${shelf}</div>`;
   if (e.why.length) showSent(e.why[0][0]);
 }
 
