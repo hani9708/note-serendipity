@@ -68,8 +68,8 @@ async function decrypt(blob,rawKey){
 
 const app=document.getElementById('app'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const col=c=>`var(--c${c})`;
-// 색은 국자가 고른 과목 아이콘에서 [이름, 밝은 화면, 어두운 화면] (12-23)
-const PAL=[[/Physiology/,'#c2414c','#d4555d'],[/Macroscopic/,'#b3bbbf','#cfd6d9'],[/Microbiology/,'#a82468','#b92f77'],[/Molecular/,'#2191a6','#35adc0'],[/Microscopic/,'#7391a3','#8ca8b8'],[/Biophysics/,'#f09a00','#fea81f'],[/Biochem|Chemistry/,'#35a04c','#45b65c'],[/Genetics|Immun/,'#86b82e','#9ccb42'],[/Statistics/,'#1d67be','#3b7fd6'],[/ECG/,'#ee86bf','#f29bcb'],[/Pathology/,'#7f858b','#969ca2'],[/Communication/,'#9b9b9b','#a9a9a9'],[/Terminology/,'#6488a8','#7896b0'],[/Cell Science/,'#a82468','#b92f77'],[/Psychology/,'#f0503c','#ff6d58'],[/Hungarian/,'#16744a','#1f8a57'],[/Sociology/,'#2d54b1','#4a70cf'],[/History/,'#c9bd84','#d6cc9a'],[/Patient/,'#dcb040','#e8c668']];
+// 색은 국자가 고른 과목 아이콘에서 [이름, 밝은 화면, 어두운 화면]. 12-23 국자가 「조금 연하게」 골라서 아이콘 색보다 옅게: 밝은 화면은 채도 0.9·흰색 18%, 어두운 화면은 채도 0.88·바탕 8% (color-1223/soft.py)
+const PAL=[[/Physiology/,'#cb6b6e','#bc585c'],[/Macroscopic/,'#c1c7ca','#bfc5c7'],[/Microbiology/,'#b65881','#a43a6e'],[/Molecular/,'#5fa3b3','#479ead'],[/Microscopic/,'#8da4b1','#859ba7'],[/Biophysics/,'#efaf61','#e39e42'],[/Biochem|Chemistry/,'#68b072','#51a55f'],[/Genetics|Immun/,'#9ec46a','#93b952'],[/Statistics/,'#5183c4','#4277bc'],[/ECG/,'#eea0c9','#d993b9'],[/Pathology/,'#959a9e','#8b9095'],[/Communication/,'#acacac','#9c9c9c'],[/Terminology/,'#829cb5','#738b9f'],[/Cell Science/,'#b65881','#a43a6e'],[/Psychology/,'#f07b69','#e26e5c'],[/Hungarian/,'#518b6a','#327e55'],[/Sociology/,'#5474ba','#4b6ab5'],[/History/,'#d1c99f','#c4bc94'],[/Patient/,'#dfbf75','#d2b76f']];
 const hm=m=>(m>=60?Math.floor(m/60)+'시간':'')+(m%60||!m?(m>=60?' ':'')+m%60+'분':'');
 const budapest=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Budapest'}).format(new Date());
 let T0,NOW,D,C,E,L,st={d:null,only:null},yf=()=>{},past,sc,mp,box,leg,step,H,seen='',stamp='';
