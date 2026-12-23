@@ -1098,7 +1098,7 @@ function drawWave(eras, c) {
   const half = (i, s, x, warn) => { const y = m + s * Y(eras[i]) + s * 1.2; return `<path class="hf${x && x.v && x.set ? ' on' : ''}${warn ? ' w' : ''}" d="M${X(i) - R},${y}A${R},${R} 0 0 ${s < 0 ? 1 : 0} ${X(i) + R},${y}Z"/>`; };
   el.innerHTML = `<svg height="${H}" viewBox="0 0 ${w} ${H}" role="img" aria-label="시기마다 두 사람의 거리"><path class="fill" d="${up.d}L${dn.all[dn.all.length - 1]}${back}Z"/><path class="ln" d="${up.d}"/><path class="ln" d="${dn.d}"/>
     ${eras.map((e, i) => `${e.n === duE ? `<rect class="now" x="${X(i) - 15}" y="${m - Y(e) - 15}" width="30" height="${2 * Y(e) + 30}" rx="15"/>` : ''}${half(i, -1, e.c[c.A.n], c.main && e.w.length)}${half(i, 1, e.c[c.B.n], c.main && e.w.length)}<rect data-e2="${esc(e.n)}" x="${L + (w - L) * i / n}" y="0" width="${(w - L) / n}" height="${H}" fill="transparent" style="cursor:pointer"/>`).join('')}
-    ${w > 560 ? `<text x="0" y="${L ? up.all[0][1] + 2 : Math.max(11, up.all[0][1] - 7)}">${esc(c.A.n)}</text><text x="0" y="${L ? dn.all[0][1] + 7 : Math.min(H - 1, dn.all[0][1] + 16)}">${esc(c.B.n)}</text>` : ''}</svg>`;
+    ${w > 560 ? `<text x="0" y="${L ? up.all[0][1] + 2 : Math.max(11, up.all[0][1] - 7)}">${esc(c.A.id ? ini(c.A.id) : c.A.n)}</text><text x="0" y="${L ? dn.all[0][1] + 7 : Math.min(H - 1, dn.all[0][1] + 16)}">${esc(c.B.id ? ini(c.B.id) : c.B.n)}</text>` : ''}</svg>`;
   el.querySelectorAll('[data-e2]').forEach(r => r.onclick = () => { stopDuo(); showEra(r.dataset.e2); });
 }
 function bindDist(box, eras, c) {
