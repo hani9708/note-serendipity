@@ -72,7 +72,7 @@ const col=c=>`var(--c${c})`;
 const PAL=[[/Physiology/,'#cb6b6e','#bc585c'],[/Macroscopic/,'#c1c7ca','#bfc5c7'],[/Microbiology/,'#b65881','#a43a6e'],[/Molecular/,'#5fa3b3','#479ead'],[/Microscopic/,'#8da4b1','#859ba7'],[/Biophysics/,'#efaf61','#e39e42'],[/Biochem|Chemistry/,'#68b072','#51a55f'],[/Genetics|Immun/,'#9ec46a','#93b952'],[/Statistics/,'#5183c4','#4277bc'],[/ECG/,'#eea0c9','#d993b9'],[/Pathology/,'#959a9e','#8b9095'],[/Communication/,'#acacac','#9c9c9c'],[/Terminology/,'#829cb5','#738b9f'],[/Cell Science/,'#b65881','#a43a6e'],[/Psychology/,'#f07b69','#e26e5c'],[/Hungarian/,'#518b6a','#327e55'],[/Sociology/,'#5474ba','#4b6ab5'],[/History/,'#d1c99f','#c4bc94'],[/Patient/,'#dfbf75','#d2b76f']];
 const hm=m=>(m>=60?Math.floor(m/60)+'시간':'')+(m%60||!m?(m>=60?' ':'')+m%60+'분':'');
 const budapest=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Budapest'}).format(new Date());
-let T0,NOW,D,C,E,L,st={d:null,only:null},yf=()=>{},past,sc,mp,box,leg,step,H,seen='',stamp='';
+let T0,NOW,D,C,E,L,st={d:null,only:null},yf=()=>{},past,sc,mp,box,leg,step,H,seen='',J=null,LV=null,got=0;
 const ix=s=>Math.round((Date.parse(s+'T00:00Z')-T0)/864e5),dt=d=>new Date(T0+d*864e5),tot=d=>(D[d]||[]).reduce((s,x)=>s+x[1],0);
 const ago=d=>d===NOW?'오늘':d===NOW-1?'어제':'';
 const day=d=>{const u=dt(d);return`${u.getUTCFullYear()}년 ${u.getUTCMonth()+1}월 ${u.getUTCDate()}일 ${'일월화수목금토'[u.getUTCDay()]}요일`};
@@ -83,11 +83,11 @@ const VIEW=new URLSearchParams(location.search).get('view');
 function load(j){
  S={};A=j.s||[];A.forEach(x=>(S[x[0]]??=[]).push(x));
  T0=Date.parse(j.d0+'T00:00Z');NOW=ix(budapest());C=j.c;E=j.e;RAW=j.b||[];D={};
- C.forEach((c,i)=>c[1].split(' ').forEach(x=>{const[a,m]=x.split(':');(D[a]??=[]).push([i,+m])}));
+ C.forEach((c,i)=>c[1].split(' ').filter(Boolean).forEach(x=>{const[a,m]=x.split(':');(D[a]??=[]).push([i,+m])}));
  Object.values(D).forEach(v=>v.sort((a,b)=>b[1]-a[1]));L=Object.keys(D).map(Number).sort((a,b)=>a-b);paint()}
 // 과목 이름 → 색. 목록에 없는 과목은 앞뒤 석 달에 안 쓰인 색을 고른다
 function paint(){
- const span=c=>c[1].split(' ').map(x=>+x.split(':')[0]),pick=C.map(c=>PAL.findIndex(p=>p[0].test(c[0])));
+ const span=c=>c[1].split(' ').filter(Boolean).map(x=>+x.split(':')[0]),pick=C.map(c=>PAL.findIndex(p=>p[0].test(c[0])));
  C.forEach((c,i)=>{if(pick[i]>=0)return;const a=span(c),lo=a[0]-90,hi=a[a.length-1]+90,used=C.map((o,k)=>k!==i&&pick[k]>=0&&span(o).some(d=>d>=lo&&d<=hi)?pick[k]:-1);let n=0;while(used.includes(n)&&n<PAL.length-1)n++;pick[i]=n});
  let t=document.getElementById('pal');if(!t){t=document.createElement('style');t.id='pal';document.head.append(t)}
  const v=k=>pick.map((p,i)=>`--c${i}:${PAL[p][k]}`).join(';');
@@ -212,7 +212,30 @@ function grade(g){
  let w=innerWidth;onresize=()=>{if(innerWidth!==w){w=innerWidth;size()}};size()}
 async function get(f='study.enc'){const k=(location.hash.match(/k=([^&]+)/)||[])[1];if(!k)throw new Error('열쇠가 없는 주소예요');
  const r=await fetch(f+'?'+Math.floor(Date.now()/3e5));if(!r.ok)throw new Error('자료를 불러오지 못했어요');return decrypt(await r.json(),b64(k))}
-(async()=>{try{if(VIEW==='grade'){const g=await get('grades.enc');grade(g);document.addEventListener('visibilitychange',async()=>{if(document.hidden)return;try{const n=await get('grades.enc');if(JSON.stringify(n.t)!==JSON.stringify(g.t)){g.t=n.t;grade(g)}}catch(e){}});return}const j=await get();stamp=j.updated;load(j);if(VIEW==='shelf'){if(!j.b)throw new Error('책 목록을 불러오는 중이에요. 잠시 뒤 다시 열어 주세요');shelf(j.b);bc?.postMessage({ask:1});CV=await get('covers.enc');fill()}else VIEW==='habit'?habit():start()}catch(e){app.innerHTML=`<p class="msg">${esc(e.message)}</p>`}})();
-// 켜 둔 화면으로 돌아오면 새 기록과 날짜를 다시 맞춘다
-document.addEventListener('visibilitychange',async()=>{if(document.hidden||!stamp)return;try{const j=await get(),n=NOW;if(j.updated===stamp&&ix(budapest())===n)return;const keep=names();if(VIEW==='habit'){stamp=j.updated;load(j);habit();return}if(VIEW==='shelf'){stamp=j.updated;load(j);st.only=find(keep);shelf(j.b);return}const last=st.d===L[L.length-1];stamp=j.updated;load(j);st.only=find(keep);if(last||!D[st.d])st.d=L[L.length-1];BK=books();draw(last)}catch(e){}});
+(async()=>{try{if(VIEW==='grade'){const g=await get('grades.enc');grade(g);document.addEventListener('visibilitychange',async()=>{if(document.hidden)return;try{const n=await get('grades.enc');if(JSON.stringify(n.t)!==JSON.stringify(g.t)){g.t=n.t;grade(g)}}catch(e){}});return}const j=await get();J=j;got=Date.now();load(j);if(VIEW==='shelf'){if(!j.b)throw new Error('책 목록을 불러오는 중이에요. 잠시 뒤 다시 열어 주세요');shelf(j.b);bc?.postMessage({ask:1});CV=await get('covers.enc');fill()}else VIEW==='habit'?habit():start();fresh()}catch(e){app.innerHTML=`<p class="msg">${esc(e.message)}</p>`}})();
+// 최근 8일은 중계 스크립트로 노션에서 바로 읽어(J.r) 매시간 자료 위에 얹는다. 못 읽으면 매시간 자료만 보인다
+function mix(j,v){
+ if(!v||!j.n||v.at<j.updated)return j;const no=d=>Math.round((Date.parse(d)-Date.parse(j.d0))/864e5),f=no(v.from),sec=[];
+ const c=j.c.map(([n,q])=>[n,q.split(' ').filter(x=>x&&+x.split(':')[0]<f)]),s=(j.s||[]).filter(x=>x[0]<f);
+ v.s.forEach(([day,a,len,id,t])=>{const n=j.n[id]||(id?'새 과목':'과목 없음'),d=no(day),m=Math.round(len/60);let i=c.findIndex(q=>q[0]===n);if(i<0)i=c.push([n,[]])-1;
+  (sec[i]??={})[d]=(sec[i][d]||0)+len;const base=n.replace(/\s+(I|II|III|IV|V|VI)$/,'').replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  if(m)s.push([d,a,m,i,t.replace(/\s+/g,' ').trim().replace(new RegExp('^(?:'+base+'|EM\\d+)\\s*(?:·\\s*)?'),'').replaceAll(' — ',', ')])});
+ sec.forEach((o,i)=>{for(const d in o){const m=Math.round(o[d]/60);if(m)c[i][1].push(d+':'+m)}});
+ return{...j,c:c.map(([n,q])=>[n,q.join(' ')]),s:s.sort((p,q)=>p[0]-q[0]||p[1]-q[1])}}
+async function pull(){
+ if(VIEW||!J.r)return false;const k=await crypto.subtle.importKey('raw',b64(location.hash.match(/k=([^&]+)/)[1]),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+ const key=[...await hmac(k,new TextEncoder().encode('study-live'))].map(x=>x.toString(16).padStart(2,'0')).join('');
+ const r=await(await fetch('https://script.google.com/macros/s/'+J.r+'/exec',{method:'POST',body:JSON.stringify({key,op:'study'}),signal:AbortSignal.timeout(3e4)})).json();if(!r.ok)throw new Error(r.error);
+ const was=LV&&LV.from+JSON.stringify(LV.s);LV=r.data;return was!==LV.from+JSON.stringify(LV.s)}
+function redraw(){
+ const keep=names(),j=mix(J,LV);if(VIEW==='habit'){load(j);habit();return}if(VIEW==='shelf'){load(j);st.only=find(keep);shelf(j.b);return}
+ const last=st.d===L[L.length-1],end=last&&sc.scrollLeft+sc.clientWidth>sc.scrollWidth-9;load(j);st.only=find(keep);if(last||!D[st.d])st.d=L[L.length-1];BK=books();draw(end)}
+// 1분마다, 그리고 켜 둔 화면으로 돌아올 때 새 기록과 날짜를 다시 맞춘다
+let busy=0;
+async function fresh(back){
+ if(document.hidden||!J||busy)return;busy=1;const n=NOW;let ch=false;
+ if(back||Date.now()-got>36e5)try{const j=await get();got=Date.now();if(j.updated!==J.updated){J=j;ch=true}}catch(e){}
+ try{ch=await pull()||ch}catch(e){}
+ try{if(ch||ix(budapest())!==n)redraw()}catch(e){}busy=0}
+if(VIEW!=='grade'){document.addEventListener('visibilitychange',()=>fresh(true));setInterval(fresh,6e4)}
 </script></body></html>
