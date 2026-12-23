@@ -114,6 +114,7 @@ const BY=d=>{const u=dt(d);return u.getUTCFullYear()-2024+(u.getUTCMonth()>=8?1:
 const med=a=>{a=[...a].sort((x,y)=>x-y);const n=a.length;return n?Math.round((a[n>>1]+a[(n-1)>>1])/2):0};
 const clock=h=>h<12?`오전 ${h}시`:h===12?'낮 12시':`${h<18?'오후':h<21?'저녁':'밤'} ${h-12}시`;
 function habit(){
+ if(!A.length)throw new Error('새 기록을 불러오는 중이에요. 잠시 뒤 다시 열어 주세요');
  const Y=[...new Set(A.map(x=>BY(x[0])))].sort((a,b)=>a-b),h=Y.map(()=>Array(24).fill(0)),len=Y.map(()=>[]),dawn=Y.map(()=>0);
  A.forEach(x=>{const k=Y.indexOf(BY(x[0]));for(let m=0;m<x[2];m++)h[k][Math.floor((x[1]+m)/60)%24]++;len[k].push(x[2]);if(x[1]<360)dawn[k]++});
  const all=h.map(r=>r.reduce((a,b)=>a+b,0)),top=Math.max(...h.flatMap((r,k)=>r.map(v=>v/all[k])));
