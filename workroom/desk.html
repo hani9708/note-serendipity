@@ -360,7 +360,7 @@
 
   /* 두 사람 — 시기를 누르면 거리와 속마음이 바뀐다 (12-23) */
   .duo .lab { margin-bottom: 6px; }
-  .v-story #app { padding-top: 24px; } .v-story .vtop { top: 0; } .v-ep .vtop .theme, .v-ep .vtop .save:not(.bad) { display: none; } .v-ep .vtop { top: 6px; right: 12px; }
+  .v-story #app { padding-top: 24px; padding-bottom: 8px; } .du-st.still .du-p, .du-st.still .por { transition: none !important; } .v-story .vtop { top: 0; } .v-ep .vtop .theme, .v-ep .vtop .save:not(.bad) { display: none; } .v-ep .vtop { top: 6px; right: 12px; }
   .duo .lab a { color: var(--muted); } .duo .lab a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
   .duo .oth { display: inline-flex; gap: 5px; align-items: center; } .duo .oth button { opacity: .55; border-radius: 50%; } .duo .oth button:hover, .duo .oth button.on { opacity: 1; }
   .du-st { position: relative; display: flex; justify-content: center; align-items: flex-start; padding-top: 6px; --gap: 0px; touch-action: pan-y; }
@@ -1079,6 +1079,7 @@ function stopDuo() { clearInterval(duT); duT = null; const p = $('#duPlay'); if 
 function showEra(n, first) {
   const box = $('#duo'), c = duoCast(), eras = duoEras(c), e = eras.find(x => x.n === n) || eras[0]; if (!box || !e) return;
   duE = e.n; try { if (W.story.eras.length) localStorage.setItem('duo-' + W.id, e.n); } catch (x) {}
+  $('.du-st').classList.toggle('still', !!first);
   $('.du-st').style.setProperty('--gap', GAPMAX() * distOf(e, c) / 10 + 'px');
   const put = (sel, h) => { const el = box.querySelector(sel); el.innerHTML = first ? h : `<div class="fade">${h}</div>`; };
   put('.du-p.a .du-t', `<div class="n">${tag(e.c[c.A.n])}<b>${esc(c.A.n)}</b></div>${txt(e.c[c.A.n])}`); put('.du-p.b .du-t', `<div class="n"><b>${esc(c.B.n)}</b>${tag(e.c[c.B.n])}</div>${txt(e.c[c.B.n])}`);
