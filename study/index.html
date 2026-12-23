@@ -8,13 +8,18 @@ body{background:var(--bg);color:var(--ink);font:13px/1.5 -apple-system,BlinkMacS
 button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}button:focus-visible,.s:focus-visible{outline:2px solid var(--blue);outline-offset:-2px;border-radius:3px}
 #app{display:grid;grid-template-columns:23.5% minmax(0,1fr);gap:5%;padding:2px 1px}
 .d small{display:block;font-size:12px;color:var(--mut)}.d b{display:block;font-weight:600;font-size:18px;line-height:1.4}.d ul{list-style:none;margin-top:10px;padding:0}
-.d li,.l button{display:flex;align-items:center;gap:8px;line-height:1.35;padding:4px 0;width:100%}.d li span,.l button span{flex:1}em{font-style:normal;color:var(--mut);font-size:12px;white-space:nowrap}
+.d li{display:flex;align-items:center;gap:8px;line-height:1.35;padding:4px 0;width:100%}.d li span{flex:1}em{font-style:normal;color:var(--mut);font-size:12px;white-space:nowrap}
 i{width:9px;height:9px;border-radius:2px;flex:none}.x{margin-top:8px;font-size:12px;color:var(--mut)}.x+.x{margin-top:2px}
-.l{margin-top:16px;border-top:1px solid var(--line);padding-top:8px}.l .off{opacity:.35}
+.l{display:flex;flex-wrap:wrap;gap:0 16px;height:24px;margin:0 0 -14px;overflow:hidden}.l button{display:flex;align-items:center;gap:6px;padding:2px 0;font-size:12px;line-height:1.35}.l button em{font-size:11px}.l .off{opacity:.35}
+.d li.w{padding:1px 0 1px 17px;color:var(--mut);font-size:12px;align-items:baseline}.d li.w span{overflow-wrap:anywhere}
+.st{position:relative;height:10px;margin-top:10px;background:var(--on);border-radius:2px;overflow:hidden}.st u{position:absolute;top:0;bottom:0;border-radius:1px}.hr{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mut);margin-top:3px}
+.past{border-top:1px solid var(--line);margin-top:14px;padding-top:8px}.past button{display:block;width:100%;padding:5px 0}.past small{display:block;font-size:11.5px;color:var(--mut)}.past span{display:flex;align-items:center;gap:8px}.past s{text-decoration:none;flex:1}.past q{quotes:none;display:block;padding-left:17px;font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.past button:hover s{text-decoration:underline;text-underline-offset:3px}
+#app.hb{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px 5%}.day{display:grid;grid-template-columns:44px 1fr;gap:4px 10px;align-items:center;align-content:start;font-size:12px;color:var(--mut)}.day div{display:grid;grid-template-columns:repeat(18,1fr);gap:2px}.day div b{height:38px;border-radius:2px;background:#c2414c}.day div span{font-size:10.5px;white-space:nowrap}
+.fx p{padding:8px 0;border-bottom:1px solid var(--line)}.fx p:first-child{padding-top:0}.fx p:last-child{border:0}.fx small{display:block;color:var(--mut);font-size:12px;margin-top:1px}
 .s{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}.s::-webkit-scrollbar{display:none}svg{display:block}text{font-size:11px;fill:var(--mut)}.p{fill:var(--ink);font-size:11.5px}.t{fill:var(--ink);font-weight:600;font-size:13px}
 .h{cursor:pointer}.o{fill:transparent}.h:hover .o,.sel .o{fill:var(--on)}.pk{pointer-events:none}
 .r{position:relative}.y{position:absolute;right:calc(100% + 8px);transform:translateY(-50%);font-size:11px;color:var(--mut);white-space:nowrap}.map{margin-top:12px;touch-action:none;cursor:grab}.msg{padding:18px 4px;color:var(--mut)}
-@media(max-width:640px){#app{grid-template-columns:1fr;gap:14px}.r{order:-1;padding-left:38px}.y{right:auto;left:0}}
+@media(max-width:640px){.l{height:48px;margin:0 0 -8px -38px}#app.hb{grid-template-columns:1fr}.day div b{height:26px}#app{grid-template-columns:1fr;gap:14px}.r{order:-1;padding-left:38px}.y{right:auto;left:0}}
 </style></head><body><main id="app"></main>
 <script>
 const THEME_KEY='widget-theme';
@@ -42,13 +47,16 @@ const col=c=>`var(--c${c})`;
 const PAL=[[/Physiology/,'#c2414c','#d4555d'],[/Macroscopic/,'#b3bbbf','#cfd6d9'],[/Microbiology/,'#a82468','#b92f77'],[/Molecular/,'#2191a6','#35adc0'],[/Microscopic/,'#7391a3','#8ca8b8'],[/Biophysics/,'#f09a00','#fea81f'],[/Biochem|Chemistry/,'#35a04c','#45b65c'],[/Genetics|Immun/,'#86b82e','#9ccb42'],[/Statistics/,'#1d67be','#3b7fd6'],[/ECG/,'#ee86bf','#f29bcb'],[/Pathology/,'#7f858b','#969ca2'],[/Communication/,'#9b9b9b','#a9a9a9'],[/Terminology/,'#6488a8','#7896b0'],[/Cell Science/,'#a82468','#b92f77'],[/Psychology/,'#f0503c','#ff6d58'],[/Hungarian/,'#16744a','#1f8a57'],[/Sociology/,'#2d54b1','#4a70cf'],[/History/,'#c9bd84','#d6cc9a'],[/Patient/,'#dcb040','#e8c668']];
 const hm=m=>(m>=60?Math.floor(m/60)+'시간':'')+(m%60||!m?(m>=60?' ':'')+m%60+'분':'');
 const budapest=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Budapest'}).format(new Date());
-let T0,NOW,D,C,E,L,st={d:null,only:null},sc,mp,box,leg,step,H,seen='',stamp='';
+let T0,NOW,D,C,E,L,st={d:null,only:null},yf=()=>{},past,sc,mp,box,leg,step,H,seen='',stamp='';
 const ix=s=>Math.round((Date.parse(s+'T00:00Z')-T0)/864e5),dt=d=>new Date(T0+d*864e5),tot=d=>(D[d]||[]).reduce((s,x)=>s+x[1],0);
 const ago=d=>d===NOW?'오늘':d===NOW-1?'어제':'';
 const day=d=>{const u=dt(d);return`${u.getUTCFullYear()}년 ${u.getUTCMonth()+1}월 ${u.getUTCDate()}일 ${'일월화수목금토'[u.getUTCDay()]}요일`};
 const nears=d=>D[d].flatMap(x=>E.filter(e=>e[2]===x[0]&&e[0]>=d&&e[0]<=d+3).slice(0,1));
 const label=d=>{const e=nears(d).find(e=>e[2]===D[d][0][0]);return e?e[1]:C[D[d][0][0]][0]};
+let S={},A=[];
+const VIEW=new URLSearchParams(location.search).get('view');
 function load(j){
+ S={};A=j.s||[];A.forEach(x=>(S[x[0]]??=[]).push(x));
  T0=Date.parse(j.d0+'T00:00Z');NOW=ix(budapest());C=j.c;E=j.e;D={};
  C.forEach((c,i)=>c[1].split(' ').forEach(x=>{const[a,m]=x.split(':');(D[a]??=[]).push([i,+m])}));
  Object.values(D).forEach(v=>v.sort((a,b)=>b[1]-a[1]));L=Object.keys(D).map(Number).sort((a,b)=>a-b);paint()}
@@ -62,7 +70,7 @@ function paint(){
 // 우뚝 솟은 날: 앞뒤 gap개 막대 안에서 가장 긴 날
 const peaks=(gap,min)=>L.filter((d,i)=>{const t=tot(d);if(t<min||L.length-1-i<gap)return false;for(let k=Math.max(0,i-gap);k<=Math.min(L.length-1,i+gap);k++)if(k!==i&&(tot(L[k])>t||tot(L[k])===t&&k<i))return false;return true});
 function graph(){
- const top=46,max=Math.max(780,...L.map(tot)),base=top+H,W=L.length*step,w=step-3,Y=m=>m/max*H;app.querySelectorAll('.y').forEach(q=>q.style.top=base-Y(+q.dataset.m)+'px');let o='',pm='',lx=-99;
+ const top=46,max=Math.max(780,...L.map(tot)),base=top+H,W=L.length*step,w=step-3,Y=m=>m/max*H;yf=()=>app.querySelectorAll('.y').forEach(q=>q.style.top=sc.offsetTop+base-Y(+q.dataset.m)+'px');let o='',pm='',lx=-99;
  for(const h of[300,600])o+=`<path d="M0 ${base-Y(h)}H${W}" stroke="var(--line)" stroke-dasharray="2 4"/>`;
  L.forEach((d,i)=>{const x=i*step,u=dt(d),m=u.getUTCMonth(),k=u.getUTCFullYear()+'-'+m;
   if(k!==pm){if(i)o+=`<path d="M${x+.5} ${base}V${base+20}" stroke="var(--line)"/>`;if(x-lx>30&&x<W-24){const t=(!i||pm.slice(0,4)!==k.slice(0,4)?u.getUTCFullYear()+'년 ':'')+(m+1)+'월';o+=`<text class="pk" data-a="${x}" data-b="0" x="${x+(i?5:0)}" y="${base+20}">${t}</text>`;lx=x+(t.length-3)*8}pm=k}
@@ -72,30 +80,55 @@ function graph(){
  if(ago(z)){const y=hi(W-106,W)-10;put.push([W-106,W,y-14,y+4]);o+=`<text class="t pk" data-a="0" data-b="${W}" data-z="1" x="${W}" y="${y}" text-anchor="end">${ago(z)} ${hm(tot(z))}</text>`}
  peaks(Math.ceil(50/step)+2,450).sort((p,q)=>tot(q)-tot(p)).forEach(d=>{const n=label(d),hw=n.length*3.15+4,x=Math.min(W-hw,Math.max(hw,(L.indexOf(d)+.5)*step)),y=hi(x-hw,x+hw),q=[x-hw-6,x+hw+6,y-34,y-2];if(put.some(p=>p[0]<q[1]&&p[1]>q[0]&&p[2]<q[3]&&p[3]>q[2]))return;put.push(q);o+=`<g class="pk" data-a="${x-hw}" data-b="${x+hw}"><text class="p" x="${x}" y="${y-21}" text-anchor="middle">${esc(n)}</text><text x="${x}" y="${y-7}" text-anchor="middle">${hm(tot(d))}</text></g>`});
  return`<svg width="${W}" height="${base+28}">${o}</svg>`}
-function detail(){const d=st.d;box.innerHTML=`<small>${ago(d)?ago(d)+', ':''}${day(d)}</small><b>${hm(tot(d))}</b><ul>${D[d].map(x=>`<li><i style="background:${col(x[0])}"></i><span>${esc(C[x[0]][0])}</span><em>${hm(x[1])}</em></li>`).join('')}</ul>`+nears(d).map(n=>`<div class="x">${['이날','다음 날','이틀 뒤','사흘 뒤'][n[0]-d]} ${esc(n[1])}${n[3]?` (${esc(n[3])})`:''}</div>`).join('')}
+
+// 그날 한 것: 같은 이름은 합치고 긴 순서로
+const did=(d,c)=>{const o={};(S[d]||[]).filter(x=>x[3]===c&&x[4]).forEach(x=>o[x[4]]=(o[x[4]]||0)+x[2]);return Object.entries(o).sort((a,b)=>b[1]-a[1])};
+const back=(d,y)=>{const u=dt(d),k=Math.round((Date.UTC(u.getUTCFullYear()-y,u.getUTCMonth(),u.getUTCDate())-T0)/864e5);return D[k]?[k,0]:[1,-1,2,-2,3,-3].map(n=>D[k+n]&&[k+n,n]).find(Boolean)};
+function strip(d){const p=m=>Math.max(0,Math.min(100,(m-360)/1080*100));return`<div class="st">${(S[d]||[]).map(x=>`<u style="left:${p(x[1])}%;width:${Math.max(.8,p(x[1]+x[2])-p(x[1]))}%;background:${col(x[3])}"></u>`).join('')}</div><div class="hr"><span>6시</span><span>12시</span><span>18시</span><span>24시</span></div>`}
+function detail(){const d=st.d;let room=6;
+ box.innerHTML=`<small>${ago(d)?ago(d)+', ':''}${day(d)}</small><b>${hm(tot(d))}</b>${strip(d)}<ul>${D[d].map(x=>{const a=did(d,x[0]),n=Math.max(1,Math.min(a.length,room));room-=n;return`<li><i style="background:${col(x[0])}"></i><span>${esc(C[x[0]][0])}</span><em>${hm(x[1])}</em></li>`+a.slice(0,n).map(q=>`<li class="w"><span>${esc(q[0]).replace(/ 외 (\d)/,' 외\u00a0$1')}</span>${a.length>1?`<em>${hm(q[1])}</em>`:''}</li>`).join('')}).join('')}</ul>`+nears(d).map(n=>`<div class="x">${['이날','다음 날','이틀 뒤','사흘 뒤'][n[0]-d]} ${esc(n[1])}</div>`).join('');
+ const o=[1,2].map(y=>{const b=back(d,y);if(!b)return'';const m=D[b[0]][0],w=did(b[0],m[0])[0],u=dt(b[0]);return`<button data-d="${b[0]}"><small>${y===1?'작년':'재작년'} ${b[1]?(u.getUTCMonth()+1)+'월 '+u.getUTCDate()+'일':'이날'}</small><span><i style="background:${col(m[0])}"></i><s>${esc(C[m[0]][0])}</s><em>${hm(tot(b[0]))}</em></span>${w&&/[A-Za-z가-힣]{3}/.test(w[0])?`<q>${esc(w[0])}</q>`:''}</button>`}).join('');
+ past.innerHTML=o;past.hidden=!o}
 // 지금 화면에 보이는 막대들의 과목 (많은 순으로 7개까지)
 function view(){
  const f=sc.scrollLeft/sc.scrollWidth,g=sc.clientWidth/sc.scrollWidth,W=mp.clientWidth,z=mp.querySelector('.z');z.setAttribute('x',f*W+.5);z.setAttribute('width',Math.max(8,Math.min(1,g)*W-1));
  sc.querySelectorAll('.pk').forEach(q=>{if(!q.dataset.z)q.style.opacity=+q.dataset.a<sc.scrollLeft||+q.dataset.b>sc.scrollLeft+sc.clientWidth?0:1});
  const a=Math.floor(sc.scrollLeft/step),b=Math.ceil((sc.scrollLeft+sc.clientWidth)/step),s={};L.slice(a,b).forEach(d=>D[d].forEach(([c,m])=>s[c]=(s[c]||0)+m));
- const cs=Object.keys(s).map(Number).sort((p,q)=>s[q]-s[p]).slice(0,7),k=cs.map(c=>c+':'+Math.round(s[c]/60))+'|'+st.only;if(k===seen)return;seen=k;
- leg.innerHTML=cs.map(c=>`<button data-c="${c}" aria-pressed="${st.only===c}" class="${st.only!=null&&st.only!==c?'off':''}"><i style="background:${col(c)}"></i><span>${esc(C[c][0])}</span><em>${s[c]<60?s[c]+'분':Math.round(s[c]/60)+'시간'}</em></button>`).join('')}
+ const cs=Object.keys(s).map(Number).sort((p,q)=>s[q]-s[p]).slice(0,innerWidth<=640?5:7),k=cs.map(c=>c+':'+Math.round(s[c]/60))+'|'+st.only;if(k===seen)return;seen=k;
+ leg.innerHTML=cs.map(c=>`<button data-c="${c}" aria-pressed="${st.only===c}" class="${st.only!=null&&st.only!==c?'off':''}"><i style="background:${col(c)}"></i><span>${esc(C[c][0])}</span><em>${s[c]<60?s[c]+'분':Math.round(s[c]/60)+'시간'}</em></button>`).join('');yf()}
 function draw(end){
  step=innerWidth<=640?8:9.5;H=innerWidth<=640?180:236;const keep=sc.scrollLeft;sc.innerHTML=graph();sc.scrollLeft=end?1e7:keep;
  const W=mp.clientWidth,p=W/L.length,yr={};let o='';L.forEach((d,i)=>{let y=34;D[d].forEach(([c,m])=>{const h=Math.min(34,m/780*32);y-=h;o+=`<rect x="${(i*p).toFixed(2)}" y="${y.toFixed(1)}" width="${Math.max(.7,p*.85).toFixed(2)}" height="${h.toFixed(1)}" fill="${col(c)}" opacity="${st.only!=null&&st.only!==c?.12:.8}"/>`});const q=dt(d).getUTCFullYear();if(!(q in yr)){yr[q]=i*p;if(i*p<W-34)o+=`<text x="${(i*p).toFixed(1)}" y="50">${q}년</text>`}});
  mp.innerHTML=`<svg width="${W}" height="56">${o}<rect class="z" y=".5" height="35" rx="4" fill="var(--on)" stroke="var(--mut)"/></svg>`;seen='';detail();view()}
 function pick(d){st.d=d;detail();sc.querySelector('.sel')?.classList.remove('sel');sc.querySelector(`[data-d="${d}"]`)?.classList.add('sel')}
 function start(){
- app.innerHTML='<div><div class="d" aria-live="polite"></div><div class="l"></div></div><div class="r"><div class="s" tabindex="0" aria-label="날마다 공부한 시간"></div><span class="y" data-m="300">5시간</span><span class="y" data-m="600">10시간</span><div class="map"></div></div>';
- box=app.querySelector('.d');leg=app.querySelector('.l');sc=app.querySelector('.s');mp=app.querySelector('.map');
+ app.innerHTML='<div><div class="d" aria-live="polite"></div><div class="past"></div></div><div class="r"><div class="l"></div><div class="s" tabindex="0" aria-label="날마다 공부한 시간"></div><span class="y" data-m="300">5시간</span><span class="y" data-m="600">10시간</span><div class="map"></div></div>';
+ box=app.querySelector('.d');past=app.querySelector('.past');past.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){const d=+b.dataset.d;pick(d);sc.scrollTo({left:L.indexOf(d)*step-sc.clientWidth/2,behavior:'smooth'})}});leg=app.querySelector('.l');sc=app.querySelector('.s');mp=app.querySelector('.map');
  sc.addEventListener('scroll',view,{passive:true});sc.addEventListener('click',e=>{const g=e.target.closest('.h');if(g)pick(+g.dataset.d)});
  sc.addEventListener('keydown',e=>{const k={ArrowLeft:-1,ArrowRight:1}[e.key];if(!k)return;e.preventDefault();const i=Math.min(L.length-1,Math.max(0,L.indexOf(st.d)+k));pick(L[i]);const x=i*step;if(x<sc.scrollLeft||x+step>sc.scrollLeft+sc.clientWidth)sc.scrollLeft=x-sc.clientWidth/2});
  leg.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){const c=+b.dataset.c;st.only=st.only===c?null:c;draw()}});
  const go=e=>{const q=mp.getBoundingClientRect();sc.scrollLeft=(e.clientX-q.left)/q.width*sc.scrollWidth-sc.clientWidth/2};mp.addEventListener('pointerdown',e=>{mp.setPointerCapture(e.pointerId);go(e)});mp.addEventListener('pointermove',e=>{if(e.buttons)go(e)});
  st.d=L[L.length-1];draw(true);let w=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w){w=innerWidth;draw(true)}})}
+// 공부 습관 (?view=habit): 문장의 숫자는 모두 기록에서 바로 센다
+const BY=d=>{const u=dt(d);return u.getUTCFullYear()-2024+(u.getUTCMonth()>=8?1:0)};   // 9월에 학년이 바뀐다 (2024년 9월 = 1학년)
+const med=a=>{a=[...a].sort((x,y)=>x-y);const n=a.length;return n?Math.round((a[n>>1]+a[(n-1)>>1])/2):0};
+const clock=h=>h<12?`오전 ${h}시`:h===12?'낮 12시':`${h<18?'오후':h<21?'저녁':'밤'} ${h-12}시`;
+function habit(){
+ const Y=[...new Set(A.map(x=>BY(x[0])))].sort((a,b)=>a-b),h=Y.map(()=>Array(24).fill(0)),len=Y.map(()=>[]),dawn=Y.map(()=>0);
+ A.forEach(x=>{const k=Y.indexOf(BY(x[0]));for(let m=0;m<x[2];m++)h[k][Math.floor((x[1]+m)/60)%24]++;len[k].push(x[2]);if(x[1]<360)dawn[k]++});
+ const all=h.map(r=>r.reduce((a,b)=>a+b,0)),top=Math.max(...h.flatMap((r,k)=>r.map(v=>v/all[k])));
+ const win=h.map(r=>{let b=0;for(let i=0;i<=21;i++)if(r[i]+r[i+1]+r[i+2]>r[b]+r[b+1]+r[b+2])b=i;return b}),f=[];
+ const per=g=>Y.map((y,k)=>`${y}학년 ${g(k)}`).join(', '),share=(k,b)=>Math.round((h[k][b]+h[k][b+1]+h[k][b+2])/all[k]*100)+'%',last=Y.length-1;
+ if(win.every(b=>b===win[0]))f.push([`1학년부터 지금까지 늘 ${clock(win[0])}에서 ${clock(win[0]+3).replace(/^(오후|저녁|밤) /,'')} 사이에 가장 많이 했어요`,'그 시간의 비율: '+per(k=>share(k,win[0]))]);
+ else f.push([`${Y[last]}학년에는 ${clock(win[last])}에서 ${clock(win[last]+3).replace(/^(오후|저녁|밤) /,'')} 사이에 가장 많이 했어요`,'가장 많이 한 세 시간: '+per(k=>`${clock(win[k])}~${(win[k]+2)%12+1}시`)]);
+ const ex=[...new Set(E.map(e=>e[0]))].filter(d=>d<=NOW),avg=(p,q)=>{let n=0,s=0;ex.forEach(d=>{for(let k=p;k<=q;k++){n++;s+=tot(d-k)}});return n?Math.round(s/n):0};
+ if(ex.length)f.push([`시험 전날은 평균 ${hm(avg(1,1))}이에요`,`시험이 2주 넘게 남은 날은 하루 평균 ${hm(avg(15,28))}`]);
+ f.push([dawn[last]?'새벽 6시 전에 시작한 공부예요':`${Y[last]}학년에는 새벽 6시 전에 시작한 공부가 없어요`,per(k=>dawn[k]+'번')]);
+ f.push([`${Y[last]}학년에는 한 번 앉으면 ${hm(med(len[last]))}쯤 해요`,'가운뎃값: '+per(k=>hm(med(len[k])))]);
+ app.className='hb';app.innerHTML=`<div class="day">${h.map((r,k)=>`<span>${Y[k]}학년</span><div>${r.slice(6).map((v,i)=>`<b title="${i+6}시대 ${(v/all[k]*100).toFixed(1)}%" style="opacity:${(.06+v/all[k]/top*.94).toFixed(2)}"></b>`).join('')}</div>`).join('')}<span></span><div>${[...Array(18)].map((_,i)=>`<span>${i%3?'':i+6+'시'}</span>`).join('')}</div></div><div class="fx">${f.map(x=>`<p>${x[0]}<small>${x[1]}</small></p>`).join('')}</div>`}
 async function get(){const k=(location.hash.match(/k=([^&]+)/)||[])[1];if(!k)throw new Error('열쇠가 없는 주소예요');
  const r=await fetch('study.enc?'+Math.floor(Date.now()/3e5));if(!r.ok)throw new Error('자료를 불러오지 못했어요');return decrypt(await r.json(),b64(k))}
-(async()=>{try{const j=await get();stamp=j.updated;load(j);start()}catch(e){app.innerHTML=`<p class="msg">${esc(e.message)}</p>`}})();
+(async()=>{try{const j=await get();stamp=j.updated;load(j);VIEW==='habit'?habit():start()}catch(e){app.innerHTML=`<p class="msg">${esc(e.message)}</p>`}})();
 // 켜 둔 화면으로 돌아오면 새 기록과 날짜를 다시 맞춘다
-document.addEventListener('visibilitychange',async()=>{if(document.hidden||!sc)return;try{const j=await get(),n=NOW;if(j.updated===stamp&&ix(budapest())===n)return;const last=st.d===L[L.length-1];stamp=j.updated;load(j);if(last||!D[st.d])st.d=L[L.length-1];draw(last)}catch(e){}});
+document.addEventListener('visibilitychange',async()=>{if(document.hidden||!stamp)return;try{const j=await get(),n=NOW;if(j.updated===stamp&&ix(budapest())===n)return;if(VIEW==='habit'){stamp=j.updated;load(j);habit();return}const last=st.d===L[L.length-1];stamp=j.updated;load(j);if(last||!D[st.d])st.d=L[L.length-1];draw(last)}catch(e){}});
 </script></body></html>
