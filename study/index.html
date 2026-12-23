@@ -19,7 +19,13 @@ i{width:9px;height:9px;border-radius:2px;flex:none}.x{margin-top:8px;font-size:1
 .s{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}.s::-webkit-scrollbar{display:none}svg{display:block}text{font-size:11px;fill:var(--mut)}.p{fill:var(--ink);font-size:11.5px}.t{fill:var(--ink);font-weight:600;font-size:13px}
 .h{cursor:pointer}.o{fill:transparent}.h:hover .o,.sel .o{fill:var(--on)}.pk{pointer-events:none}
 .r{position:relative}.y{position:absolute;right:calc(100% + 8px);transform:translateY(-50%);font-size:11px;color:var(--mut);white-space:nowrap}.map{margin-top:12px;touch-action:none;cursor:grab}.msg{padding:18px 4px;color:var(--mut)}
-@media(max-width:640px){.l{height:48px;margin:0 0 -8px -38px}#app.hb{grid-template-columns:1fr}.day div b{height:26px}#app{grid-template-columns:1fr;gap:14px}.r{order:-1;padding-left:38px}.y{right:auto;left:0}}
+@media(max-width:640px){.l{height:42px;margin:0 0 -2px -38px;align-content:flex-start}#app.hb{grid-template-columns:1fr}.day div b{height:26px}#app{grid-template-columns:1fr;gap:14px}.r{order:-1;padding-left:38px}.y{right:auto;left:0}}
+#app.bs{--n:10;--g:18px;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:20px var(--g);padding:20px 1px 4px;border-top:1px solid var(--line)}
+.bk{transition:opacity .15s}.bk.dim{opacity:.28}.bk>button{display:block;width:100%}.bk .c{display:block;width:100%;aspect-ratio:.755;object-fit:fill;border-radius:2px;box-shadow:0 0 0 1px var(--line);background:var(--on)}.bk p.c{padding:8px;font-size:11px;overflow-wrap:anywhere;line-height:1.35;font-weight:600;overflow:hidden}
+.bk>button:hover .c{box-shadow:0 0 0 2px var(--mut)}.bk.on>button .c{box-shadow:0 0 0 2px var(--ink)}.bk>button:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:2px}
+.bk .n{margin-top:7px;font-size:12px;line-height:1.35}.bk a{color:inherit;text-decoration:none}.bk a:hover,.bk a:focus-visible{text-decoration:underline;text-underline-offset:3px}.bk .n span{display:block;color:var(--mut)}.bk .n span a{margin-left:8px}
+@media(max-width:900px){#app.bs{--n:7;--g:14px}}
+@media(max-width:640px){#app.bs{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:78px;grid-template-rows:repeat(var(--rows,2),auto);justify-content:start;gap:16px 12px;overflow-x:auto;scrollbar-width:none;padding:16px 3px 4px}#app.bs::-webkit-scrollbar{display:none}.bk .n{font-size:10.5px}.bk .n span a{margin-left:5px}.bk p.c{padding:6px;font-size:10px}}
 </style></head><body><main id="app"></main>
 <script>
 const THEME_KEY='widget-theme';
@@ -74,7 +80,7 @@ function graph(){
  for(const h of[300,600])o+=`<path d="M0 ${base-Y(h)}H${W}" stroke="var(--line)" stroke-dasharray="2 4"/>`;
  L.forEach((d,i)=>{const x=i*step,u=dt(d),m=u.getUTCMonth(),k=u.getUTCFullYear()+'-'+m;
   if(k!==pm){if(i)o+=`<path d="M${x+.5} ${base}V${base+20}" stroke="var(--line)"/>`;if(x-lx>30&&x<W-24){const t=(!i||pm.slice(0,4)!==k.slice(0,4)?u.getUTCFullYear()+'년 ':'')+(m+1)+'월';o+=`<text class="pk" data-a="${x}" data-b="0" x="${x+(i?5:0)}" y="${base+20}">${t}</text>`;lx=x+(t.length-3)*8}pm=k}
-  let y=base;o+=`<g class="h${st.d===d?' sel':''}" data-d="${d}"><rect class="o" x="${x}" y="${top-4}" width="${step}" height="${H+4}"/>`+D[d].map(([c,v],n)=>{const h=Math.max(1.5,Y(v));y-=h;const e=n===D[d].length-1,k=Math.max(1,h-(e?0:1)),q=e?Math.min(2.5,k):0;return`<path d="M${x+1.5} ${(y+(e?0:1)+k).toFixed(1)}v${(q-k).toFixed(1)}q0 ${-q} ${q} ${-q}h${w-2*q}q${q} 0 ${q} ${q}v${(k-q).toFixed(1)}z" fill="${col(c)}" opacity="${st.only!=null&&st.only!==c?.13:1}"/>`}).join('')+'</g>'});
+  let y=base;o+=`<g class="h${st.d===d?' sel':''}" data-d="${d}"><rect class="o" x="${x}" y="${top-4}" width="${step}" height="${H+4}"/>`+D[d].map(([c,v],n)=>{const h=Math.max(1.5,Y(v));y-=h;const e=n===D[d].length-1,k=Math.max(1,h-(e?0:1)),q=e?Math.min(2.5,k):0;return`<path d="M${x+1.5} ${(y+(e?0:1)+k).toFixed(1)}v${(q-k).toFixed(1)}q0 ${-q} ${q} ${-q}h${w-2*q}q${q} 0 ${q} ${q}v${(k-q).toFixed(1)}z" fill="${col(c)}" opacity="${st.only&&!st.only.includes(c)?.13:1}"/>`}).join('')+'</g>'});
  o+=`<path d="M0 ${base+.5}H${W}" stroke="var(--line)"/>`;
  const hi=(a,b)=>{let m=0;for(let k=Math.max(0,Math.floor(a/step));k<=Math.min(L.length-1,Math.ceil(b/step)-1);k++)m=Math.max(m,tot(L[k]));return base-Y(m)},put=[],z=L[L.length-1];
  if(ago(z)){const y=hi(W-106,W)-10;put.push([W-106,W,y-14,y+4]);o+=`<text class="t pk" data-a="0" data-b="${W}" data-z="1" x="${W}" y="${y}" text-anchor="end">${ago(z)} ${hm(tot(z))}</text>`}
@@ -95,18 +101,18 @@ function view(){
  sc.querySelectorAll('.pk').forEach(q=>{if(!q.dataset.z)q.style.opacity=+q.dataset.a<sc.scrollLeft||+q.dataset.b>sc.scrollLeft+sc.clientWidth?0:1});
  const a=Math.floor(sc.scrollLeft/step),b=Math.ceil((sc.scrollLeft+sc.clientWidth)/step),s={};L.slice(a,b).forEach(d=>D[d].forEach(([c,m])=>s[c]=(s[c]||0)+m));
  const cs=Object.keys(s).map(Number).sort((p,q)=>s[q]-s[p]).slice(0,innerWidth<=640?5:7),k=cs.map(c=>c+':'+Math.round(s[c]/60))+'|'+st.only;if(k===seen)return;seen=k;
- leg.innerHTML=cs.map(c=>`<button data-c="${c}" aria-pressed="${st.only===c}" class="${st.only!=null&&st.only!==c?'off':''}"><i style="background:${col(c)}"></i><span>${esc(C[c][0])}</span><em>${s[c]<60?s[c]+'분':Math.round(s[c]/60)+'시간'}</em></button>`).join('');yf()}
+ leg.innerHTML=cs.map(c=>`<button data-c="${c}" aria-pressed="${!!st.only?.includes(c)}" class="${st.only&&!st.only.includes(c)?'off':''}"><i style="background:${col(c)}"></i><span>${esc(C[c][0])}</span><em>${s[c]<60?s[c]+'분':Math.round(s[c]/60)+'시간'}</em></button>`).join('');yf()}
 function draw(end){
  step=innerWidth<=640?8:9.5;H=innerWidth<=640?180:236;const keep=sc.scrollLeft;sc.innerHTML=graph();sc.scrollLeft=end?1e7:keep;
- const W=mp.clientWidth,p=W/L.length,yr={};let o='';L.forEach((d,i)=>{let y=34;D[d].forEach(([c,m])=>{const h=Math.min(34,m/780*32);y-=h;o+=`<rect x="${(i*p).toFixed(2)}" y="${y.toFixed(1)}" width="${Math.max(.7,p*.85).toFixed(2)}" height="${h.toFixed(1)}" fill="${col(c)}" opacity="${st.only!=null&&st.only!==c?.12:.8}"/>`});const q=dt(d).getUTCFullYear();if(!(q in yr)){yr[q]=i*p;if(i*p<W-34)o+=`<text x="${(i*p).toFixed(1)}" y="50">${q}년</text>`}});
+ const W=mp.clientWidth,p=W/L.length,yr={};let o='';L.forEach((d,i)=>{let y=34;D[d].forEach(([c,m])=>{const h=Math.min(34,m/780*32);y-=h;o+=`<rect x="${(i*p).toFixed(2)}" y="${y.toFixed(1)}" width="${Math.max(.7,p*.85).toFixed(2)}" height="${h.toFixed(1)}" fill="${col(c)}" opacity="${st.only&&!st.only.includes(c)?.12:.8}"/>`});const q=dt(d).getUTCFullYear();if(!(q in yr)){yr[q]=i*p;if(i*p<W-34)o+=`<text x="${(i*p).toFixed(1)}" y="50">${q}년</text>`}});
  mp.innerHTML=`<svg width="${W}" height="56">${o}<rect class="z" y=".5" height="35" rx="4" fill="var(--on)" stroke="var(--mut)"/></svg>`;seen='';detail();view()}
 function pick(d){st.d=d;detail();sc.querySelector('.sel')?.classList.remove('sel');sc.querySelector(`[data-d="${d}"]`)?.classList.add('sel')}
 function start(){
  app.innerHTML='<div><div class="d" aria-live="polite"></div><div class="past"></div></div><div class="r"><div class="l"></div><div class="s" tabindex="0" aria-label="날마다 공부한 시간"></div><span class="y" data-m="300">5시간</span><span class="y" data-m="600">10시간</span><div class="map"></div></div>';
- box=app.querySelector('.d');past=app.querySelector('.past');past.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){const d=+b.dataset.d;pick(d);sc.scrollTo({left:L.indexOf(d)*step-sc.clientWidth/2,behavior:'smooth'})}});leg=app.querySelector('.l');sc=app.querySelector('.s');mp=app.querySelector('.map');
+ box=app.querySelector('.d');past=app.querySelector('.past');past.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){const d=+b.dataset.d;pick(d);glide(L.indexOf(d)*step-sc.clientWidth/2)}});leg=app.querySelector('.l');sc=app.querySelector('.s');mp=app.querySelector('.map');
  sc.addEventListener('scroll',view,{passive:true});sc.addEventListener('click',e=>{const g=e.target.closest('.h');if(g)pick(+g.dataset.d)});
  sc.addEventListener('keydown',e=>{const k={ArrowLeft:-1,ArrowRight:1}[e.key];if(!k)return;e.preventDefault();const i=Math.min(L.length-1,Math.max(0,L.indexOf(st.d)+k));pick(L[i]);const x=i*step;if(x<sc.scrollLeft||x+step>sc.scrollLeft+sc.clientWidth)sc.scrollLeft=x-sc.clientWidth/2});
- leg.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){const c=+b.dataset.c;st.only=st.only===c?null:c;draw()}});
+ leg.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){const c=+b.dataset.c;st.only=st.only?.length===1&&st.only[0]===c?null:[c];draw();tell()}});
  const go=e=>{const q=mp.getBoundingClientRect();sc.scrollLeft=(e.clientX-q.left)/q.width*sc.scrollWidth-sc.clientWidth/2};mp.addEventListener('pointerdown',e=>{mp.setPointerCapture(e.pointerId);go(e)});mp.addEventListener('pointermove',e=>{if(e.buttons)go(e)});
  st.d=L[L.length-1];draw(true);let w=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w){w=innerWidth;draw(true)}})}
 // 공부 습관 (?view=habit): 문장의 숫자는 모두 기록에서 바로 센다
@@ -127,9 +133,29 @@ function habit(){
  f.push([dawn[last]?'새벽 6시 전에 시작한 공부예요':`${Y[last]}학년에는 새벽 6시 전에 시작한 공부가 없어요`,per(k=>dawn[k]+'번')]);
  f.push([`${Y[last]}학년에는 한 번 앉으면 ${hm(med(len[last]))}쯤 해요`,'가운뎃값: '+per(k=>hm(med(len[k])))]);
  app.className='hb';app.innerHTML=`<div class="day">${h.map((r,k)=>`<span>${Y[k]}학년</span><div>${r.slice(6).map((v,i)=>`<b title="${i+6}시대 ${(v/all[k]*100).toFixed(1)}%" style="opacity:${(.06+v/all[k]/top*.94).toFixed(2)}"></b>`).join('')}</div>`).join('')}<span></span><div>${[...Array(18)].map((_,i)=>`<span>${i%3?'':i+6+'시'}</span>`).join('')}</div></div><div class="fx">${f.map(x=>`<p>${x[0]}<small>${x[1]}</small></p>`).join('')}</div>`}
-async function get(){const k=(location.hash.match(/k=([^&]+)/)||[])[1];if(!k)throw new Error('열쇠가 없는 주소예요');
- const r=await fetch('study.enc?'+Math.floor(Date.now()/3e5));if(!r.ok)throw new Error('자료를 불러오지 못했어요');return decrypt(await r.json(),b64(k))}
-(async()=>{try{const j=await get();stamp=j.updated;load(j);VIEW==='habit'?habit():start()}catch(e){app.innerHTML=`<p class="msg">${esc(e.message)}</p>`}})();
+// 그래프와 책꽂이는 서로 다른 칸이라 과목 이름으로 고른 것을 맞춘다
+const bc='BroadcastChannel'in window?new BroadcastChannel('study'):null,names=()=>st.only?st.only.map(c=>C[c][0]):[],find=a=>{const o=a.map(n=>C.findIndex(c=>c[0]===n)).filter(i=>i>=0);return o.length?o:null};
+const tell=go=>bc?.postMessage({only:names(),go:!!go});
+if(bc)bc.onmessage=e=>{const m=e.data||{};if(!C||VIEW==='habit')return;if(m.ask){if(!VIEW&&st.only)tell();return}st.only=find(m.only||[]);if(VIEW==='shelf')mark();else{draw();if(m.go&&st.only)jump(st.only)}};
+// 부드럽게 옮기되 끝 자리는 반드시 맞춘다
+let gl=0;function glide(to){const id=++gl,from=sc.scrollLeft,t0=performance.now(),ms=matchMedia('(prefers-reduced-motion:reduce)').matches?0:450;const f=t=>{if(id!==gl)return;const k=ms?Math.min(1,Math.max(0,(t-t0)/ms)):1;sc.scrollLeft=from+(to-from)*(1-(1-k)**3);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+// 그 과목을 가장 많이 한 한 화면으로 옮기고, 그 안에서 가장 오래 한 날을 고른다
+function jump(cs){const v=L.map(d=>D[d].reduce((a,x)=>a+(cs.includes(x[0])?x[1]:0),0)),n=Math.max(1,Math.floor(sc.clientWidth/step));let s=0,b=-1,at=0;for(let i=0;i<v.length;i++){s+=v[i];if(i>=n)s-=v[i-n];if(s>b){b=s;at=Math.max(0,i-n+1)}}
+ let m=at;for(let i=at;i<Math.min(v.length,at+n);i++)if(v[i]>v[m])m=i;const w=v.slice(at,at+n).map((q,i)=>q?at+i:-1).filter(i=>i>=0);if(!w.length)return;pick(L[m]);glide((w[0]+w[w.length-1]+1)/2*step-sc.clientWidth/2)}
+// 과목 책꽂이 (?view=shelf): 최근에 시작한 과목부터. 표지는 covers.enc, 책 목록은 자료의 b
+let BK=[],CV={};
+function shelf(b){
+ BK=b.map(([k,n,ps,t])=>{const cs=ps.map(p=>C.findIndex(c=>c[0]===p[0])),ds=L.filter(d=>D[d].some(x=>cs.includes(x[0]))),y=[BY(ds[0]),...cs.map(c=>BY(L.find(d=>D[d].some(x=>x[0]===c))))],a=Math.min(...y),z=Math.max(...y);
+  return{k,n,ps,t,cs,at:ds[0],m:ds.reduce((s,d)=>s+D[d].reduce((q,x)=>q+(cs.includes(x[0])?x[1]:0),0),0),y:a===z?a+'학년':a+'–'+z+'학년'}}).sort((p,q)=>q.at-p.at);
+ const rows=()=>app.style.setProperty('--rows',innerHeight<330?1:innerHeight<560?2:3),u=p=>`href="https://www.notion.so/${esc(p[1])}" target="_blank" rel="noopener"`,x=app.scrollLeft;
+ app.className='bs';rows();onresize=rows;
+ app.innerHTML=BK.map((b,i)=>`<div class="bk"><button data-i="${i}" title="${esc(b.t||b.n)}" aria-label="${esc(b.n)}: 그래프에서 보기">${b.k?`<img class="c" data-k="${esc(b.k)}" alt="">`:`<p class="c">${esc(b.n)}</p>`}</button><div class="n">${b.ps.length>1?esc(b.n):`<a ${u(b.ps[0])}>${esc(b.n)}</a>`}<span>${b.m<60?b.m+'분':Math.round(b.m/60)+'시간'}${b.ps.length>1?b.ps.map(p=>`<a ${u(p)}>${esc(p[2])}</a>`).join(''):''}</span><span>${b.y}</span></div></div>`).join('');app.scrollLeft=x;fill();mark()}
+const fill=()=>app.querySelectorAll('img[data-k]').forEach(q=>{if(CV[q.dataset.k])q.src='data:image/jpeg;base64,'+CV[q.dataset.k]});
+function mark(){app.querySelectorAll('.bk').forEach((q,i)=>{const on=!!st.only&&BK[i].cs.some(c=>st.only.includes(c));q.classList.toggle('on',on);q.classList.toggle('dim',!!st.only&&!on);q.querySelector('button').setAttribute('aria-pressed',on)})}
+if(VIEW==='shelf')app.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const k=BK[b.dataset.i],off=b.parentNode.classList.contains('on')&&st.only.length===k.cs.length;st.only=off?null:k.cs;mark();tell(!off)});
+async function get(f='study.enc'){const k=(location.hash.match(/k=([^&]+)/)||[])[1];if(!k)throw new Error('열쇠가 없는 주소예요');
+ const r=await fetch(f+'?'+Math.floor(Date.now()/3e5));if(!r.ok)throw new Error('자료를 불러오지 못했어요');return decrypt(await r.json(),b64(k))}
+(async()=>{try{const j=await get();stamp=j.updated;load(j);if(VIEW==='shelf'){if(!j.b)throw new Error('책 목록을 불러오는 중이에요. 잠시 뒤 다시 열어 주세요');shelf(j.b);bc?.postMessage({ask:1});CV=await get('covers.enc');fill()}else VIEW==='habit'?habit():start()}catch(e){app.innerHTML=`<p class="msg">${esc(e.message)}</p>`}})();
 // 켜 둔 화면으로 돌아오면 새 기록과 날짜를 다시 맞춘다
-document.addEventListener('visibilitychange',async()=>{if(document.hidden||!stamp)return;try{const j=await get(),n=NOW;if(j.updated===stamp&&ix(budapest())===n)return;if(VIEW==='habit'){stamp=j.updated;load(j);habit();return}const last=st.d===L[L.length-1];stamp=j.updated;load(j);if(last||!D[st.d])st.d=L[L.length-1];draw(last)}catch(e){}});
+document.addEventListener('visibilitychange',async()=>{if(document.hidden||!stamp)return;try{const j=await get(),n=NOW;if(j.updated===stamp&&ix(budapest())===n)return;const keep=names();if(VIEW==='habit'){stamp=j.updated;load(j);habit();return}if(VIEW==='shelf'){stamp=j.updated;load(j);st.only=find(keep);shelf(j.b);return}const last=st.d===L[L.length-1];stamp=j.updated;load(j);st.only=find(keep);if(last||!D[st.d])st.d=L[L.length-1];draw(last)}catch(e){}});
 </script></body></html>
