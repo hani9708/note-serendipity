@@ -33,6 +33,18 @@ i{width:9px;height:9px;border-radius:2px;flex:none}.x{margin-top:8px;font-size:1
 @media(min-width:641px) and (max-width:1100px){.tg{top:23px}#app.open .tg{top:0}}
 @media(max-width:900px){.gd{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px 12px}}
 @media(max-width:640px){.tg{width:100%;top:auto;bottom:0;position:static;order:-2;height:24px;margin-bottom:-6px}.sh{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:12px}.sh small{line-height:24px}.yr{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 0}.yr button{padding:4px 9px;gap:6px}.yr em{display:none}.gd{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 12px}.gd .bk .n{font-size:11px}}
+/* 누적 성적 (?view=grade) */
+#app.gr{display:block;padding:0 1px}.gt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:52px}
+.gw{display:grid;grid-template-columns:78px minmax(0,1fr) 46px 44px 52px;align-items:center;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}.gw>em{text-align:right;font-size:13px}.gw>em:last-child{color:var(--ink);font-weight:600;font-size:15px}
+.gw.h1{border:0;padding-bottom:6px;font-size:12px;color:var(--mut)}.gw.h1>em,.gw.h1>em:last-child{font-size:12px;font-weight:400;color:var(--mut)}
+.gk{display:flex;gap:9px;align-items:flex-end;padding:11px 0 8px}.gk button{flex:none;text-align:center;border-radius:4px}.gk button:focus-visible,.gy button:focus-visible,.gc button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.gk .e{display:block;line-height:1.12;transition:transform .15s,filter .15s,opacity .15s}.gk img.e{height:1em;margin:auto}.gk button:hover .e{transform:translateY(-3px)}.gk u{display:block;height:16px;margin-top:4px;text-decoration:none;font-size:12px;line-height:16px;color:var(--mut)}
+.gk .n:not(.v) .e{filter:grayscale(1);opacity:.5}.gk .n:not(.v):hover .e{opacity:.8}.gk .v u,.gw>em.v{text-decoration:underline dotted;text-underline-offset:3px}.gk .v u{color:var(--ink);font-weight:600}
+.gc{height:20px;margin-top:6px;font-size:12px;line-height:20px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gc b{color:var(--ink);font-weight:600}.gc button{margin-left:10px;text-decoration:underline;text-underline-offset:3px}
+.gy{display:none}
+@media(max-width:1120px){.gt{column-gap:36px}.gw{grid-template-columns:70px minmax(0,1fr) 42px 38px 44px}}
+@media(max-width:859px){.gt{grid-template-columns:1fr}.gw{grid-template-columns:1fr 46px 46px 50px;padding-top:8px}.gw .gk{grid-column:1/-1;grid-row:2;padding:7px 0 6px}.gw.h1{padding:0 0 5px}.gw.h1>:nth-child(2){display:none}.gy{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}.gy button{padding:4px 9px;border-radius:5px;font-size:12px;color:var(--mut)}.gy [aria-pressed=true]{background:var(--on);color:var(--ink);font-weight:600}}
+@media(prefers-reduced-motion:reduce){.gk .e{transition:none}}
 </style></head><body><main id="app"></main>
 <script>
 const THEME_KEY='widget-theme';
@@ -175,9 +187,32 @@ function shelf(b){
 const fill=()=>app.querySelectorAll('img[data-k]').forEach(q=>{if(CV?.[q.dataset.k])q.src='data:image/jpeg;base64,'+CV[q.dataset.k]});
 function mark(){app.querySelectorAll('.bk').forEach((q,i)=>{const on=!!st.only&&BK[i].cs.some(c=>st.only.includes(c));q.classList.toggle('on',on);q.classList.toggle('dim',!!st.only&&!on);q.querySelector('button').setAttribute('aria-pressed',on)})}
 if(VIEW==='shelf')app.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const k=BK[b.dataset.i],off=b.parentNode.classList.contains('on')&&st.only.length===k.cs.length;st.only=off?null:k.cs;mark();tell(!off)});
+// 누적 성적 (?view=grade): 학기마다 한 줄, 과목 아이콘 크기 = 학점. 자료는 grades.enc, 계산은 여기서 한다 (Σ 성적×학점 ÷ Σ 학점)
+// g.t = [[학기, [[과목, 학점, 점수|0|'P', 아이콘], …]], …]. 점수가 없는 과목을 누르면 5 → 4 → 3 → 2 → 빈칸. 넣어 본 점수는 저장하지 않는다
+function grade(g){
+ const T=g.t,IF={},f=x=>(Math.round(x*100+1e-6)/100).toFixed(2),of=(i,j)=>T[i][1][j][2]||IF[i+','+j]||0,num=x=>typeof x==='number'&&x>1,yr=t=>t[0].slice(0,3),ys=[...new Set(T.map(yr))];
+ let y=ys[ys.length-1],cap='',fit=1;document.title='누적 성적';app.className='gr';app.innerHTML='<div class="gy"></div><div class="gt"></div><div class="gc" aria-live="polite"></div>';
+ const box=app.querySelector('.gt'),line=app.querySelector('.gc'),tabs=app.querySelector('.gy');
+ const icon=(x,s)=>/^https:/.test(x)?`<img class="e" alt="" src="${esc(x)}" style="font-size:${s}px">`:`<span class="e" style="font-size:${s}px">${esc(x||'📘')}</span>`;
+ const hint=()=>T.some(t=>t[1].some(q=>!q[2]))?'흐린 과목을 누르면 점수를 넣어 볼 수 있어요':'';
+ function show(){
+  const one=innerWidth<860,base=one?.76:.84;let c0=0,p0=0,mock=false;const head='<div class="gw h1"><span>학기</span><span>과목</span><em>학점</em><em>평점</em><em>누적</em></div>';
+  tabs.innerHTML=ys.map(k=>`<button data-y="${k}" aria-pressed="${k===y}">${k}</button>`).join('');
+  const rows=T.map((t,i)=>{let c=0,p=0,got=0,all=0,m=false;const b=t[1].map((q,j)=>{const v=of(i,j),e=!q[2];all+=q[1];if(v==='P'||num(v))got+=q[1];if(num(v)){c+=q[1];p+=v*q[1];if(e)m=true}
+    return`<button data-k="${i},${j}" class="${e?'n':''}${e&&v?' v':''}" title="${esc(q[0])}" aria-label="${esc(q[0])}, ${q[1]}학점, ${v||'점수 없음'}">${icon(q[3],((15+7.6*Math.sqrt(q[1]))*base*fit).toFixed(1))}<u>${v||''}</u></button>`}).join('');
+   c0+=c;p0+=p;mock=mock||m;return one&&yr(t)!==y?'':`<div class="gw"><span>${esc(t[0])}</span><div class="gk" style="gap:${(9*Math.max(.55,fit)).toFixed(1)}px">${b}</div><em>${got<all?got+'/'+all:got}</em><em class="${m?'v':''}">${c&&(m||got===all||i<T.length-1)?f(p/c):''}</em><em class="${mock?'v':''}">${c0?f(p0/c0):''}</em></div>`}).join('');
+  box.innerHTML=(one?head:head+(T.length>1?head:''))+rows;line.innerHTML=(cap||hint())+(Object.keys(IF).length?'<button>넣어 본 점수 지우기</button>':'')}
+ // 아이콘 줄이 칸보다 길면 모두 같은 비율로 줄인다
+ function size(){fit=1;show();const k=Math.min(1,...[...box.querySelectorAll('.gk')].map(e=>e.clientWidth/e.scrollWidth));if(k<1){fit=k*.97;show();if([...box.querySelectorAll('.gk')].some(e=>e.scrollWidth>e.clientWidth)){fit*=.93;show()}}}
+ app.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.y){y=b.dataset.y;cap='';size();tabs.querySelector(`[data-y="${y}"]`).focus();return}
+  if(!b.dataset.k){for(const k in IF)delete IF[k];cap='';show();return}
+  const k=b.dataset.k,[i,j]=k.split(',').map(Number),q=T[i][1][j];if(!q[2]){IF[k]=IF[k]===2?0:(IF[k]||6)-1;if(!IF[k])delete IF[k]}
+  const v=of(i,j);cap=`<b>${esc(q[0])}</b>, ${q[1]}학점, ${v?(v==='P'?'Pass':v+'점'):'아직 점수 없음'}${!q[2]&&v?' (넣어 본 점수)':''}`;show();box.querySelector(`[data-k="${k}"]`).focus({preventScroll:true})};
+ let w=innerWidth;onresize=()=>{if(innerWidth!==w){w=innerWidth;size()}};size()}
 async function get(f='study.enc'){const k=(location.hash.match(/k=([^&]+)/)||[])[1];if(!k)throw new Error('열쇠가 없는 주소예요');
  const r=await fetch(f+'?'+Math.floor(Date.now()/3e5));if(!r.ok)throw new Error('자료를 불러오지 못했어요');return decrypt(await r.json(),b64(k))}
-(async()=>{try{const j=await get();stamp=j.updated;load(j);if(VIEW==='shelf'){if(!j.b)throw new Error('책 목록을 불러오는 중이에요. 잠시 뒤 다시 열어 주세요');shelf(j.b);bc?.postMessage({ask:1});CV=await get('covers.enc');fill()}else VIEW==='habit'?habit():start()}catch(e){app.innerHTML=`<p class="msg">${esc(e.message)}</p>`}})();
+(async()=>{try{if(VIEW==='grade'){const g=await get('grades.enc');grade(g);document.addEventListener('visibilitychange',async()=>{if(document.hidden)return;try{const n=await get('grades.enc');if(JSON.stringify(n.t)!==JSON.stringify(g.t)){g.t=n.t;grade(g)}}catch(e){}});return}const j=await get();stamp=j.updated;load(j);if(VIEW==='shelf'){if(!j.b)throw new Error('책 목록을 불러오는 중이에요. 잠시 뒤 다시 열어 주세요');shelf(j.b);bc?.postMessage({ask:1});CV=await get('covers.enc');fill()}else VIEW==='habit'?habit():start()}catch(e){app.innerHTML=`<p class="msg">${esc(e.message)}</p>`}})();
 // 켜 둔 화면으로 돌아오면 새 기록과 날짜를 다시 맞춘다
 document.addEventListener('visibilitychange',async()=>{if(document.hidden||!stamp)return;try{const j=await get(),n=NOW;if(j.updated===stamp&&ix(budapest())===n)return;const keep=names();if(VIEW==='habit'){stamp=j.updated;load(j);habit();return}if(VIEW==='shelf'){stamp=j.updated;load(j);st.only=find(keep);shelf(j.b);return}const last=st.d===L[L.length-1];stamp=j.updated;load(j);st.only=find(keep);if(last||!D[st.d])st.d=L[L.length-1];BK=books();draw(last)}catch(e){}});
 </script></body></html>
