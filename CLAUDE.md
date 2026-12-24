@@ -60,3 +60,15 @@
 - `workroom/workroom.enc` — 맥 `~/Projects/lounge-sync/workroom_data.py`가 매시간(`sync.py --shelf`) 노션에서 다시 만들어 GitHub contents API로 올린다. 같은 내용이면 건너뜀.
 - 노션 작품 페이지용 기능별 위젯 = 같은 index.html에 `?view=rel|scenes|people&w=작품번호` (작품마다 w만 다름). 위젯끼리 BroadcastChannel('workroom')로 장면·인물 선택을 맞춘다. `?view` 없으면 아이폰용 한 장짜리.
 - 화면을 고칠 땐 맥 `lounge-sync/workroom/index.html`도 같이 고친다 (매시간 작업이 그 파일을 올리므로, 저장소만 고치면 되돌아간다).
+
+---
+
+# next/ — 다음 책 (Library, 2026-12-24)
+
+「읽고 싶은 책」을 네 방향(사랑 이야기 · 다른 세계로 · 더 묵직하게 · 소설 말고)으로 나눠 추천 순서대로 쌓은 표지 더미. 표지를 누르면 다음 순위, 제목을 누르면 노션 책 페이지.
+**내용은 암호화해서만 올린다** (공개 저장소).
+
+- `next/index.html` — 화면. `next.enc`를 주소 `#` 뒤 `n=`(이 위젯만의 열쇠)로 풀고, `k=`(책장 열쇠)가 있으면 `shelf/books.enc`로 이미 펼친 책을 바로 뺀다.
+- `next/next.enc` — 매일 예약 작업이 책 DB를 읽고, 바뀐 게 있을 때만 main에 새로 올린다. 다른 파일은 건드리지 않는다.
+- `next/seal.py` — 평문 ↔ 암호문. 열쇠는 환경 변수 `NEXT_BOOK_KEY`로만 받는다. 평문·열쇠는 커밋하지 않는다 (작업 폴더 밖 임시 파일에만).
+- 평문: `{updated, seen, groups:[{name, books:[{id, t, a, p, isbn, why, but}]}]}` — `books`는 추천 순서, `why`는 48자·`but`은 36자까지(넘으면 임베드에서 잘린다), `seen`은 지난번에 본 책 상태(바뀐 게 있는지 비교용).
