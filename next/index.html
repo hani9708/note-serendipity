@@ -8,6 +8,7 @@
 <style>
   /* Library 「다음 책」 (2026-12-24, 국자가 고른 시안 = 표지 더미 넷).
      「읽고 싶은 책」을 네 방향으로 나눠 추천 순서대로 쌓는다. 표지를 누르면 다음 순위, 제목을 누르면 노션 책 페이지.
+     맨 왼쪽은 방금 덮은 책과 그 평에서 고른 한 권 (국자 12-24: 「한 권 짚어주는 부분이 혼자 어색하지 않게」).
      노션 기본 색 — 책장·책 속 문장 위젯과 같은 값. 버튼은 오른쪽 위에 두지 않는다 (노션 도구 막대가 가림) */
   :root { --bg: #fff; --text: rgb(55,53,47); --muted: rgba(55,53,47,.66); --faint: rgba(55,53,47,.5); --line: rgba(55,53,47,.12); --hover: rgba(55,53,47,.08); color-scheme: light; }
   @media (prefers-color-scheme: dark) {
@@ -28,20 +29,24 @@
   h1 { font-size: 16px; font-weight: 600; letter-spacing: -.01em; line-height: 1.3; margin-bottom: 14px; }
   .notice { font-size: 12.5px; color: var(--muted); padding: 8px 0; }
 
-  /* 좁은 화면(폰)에서는 옆으로 민다: 노션 임베드는 높이가 기기마다 같아서 아래로 늘리면 잘린다 */
-  .row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 20px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-left: 2px; padding: 2px 2px 8px; margin: 0 -2px; scrollbar-width: none; }
-  @media (max-width: 559px) { .row { grid-auto-columns: 138px; } }   /* 다음 더미가 살짝 보여서 옆에 더 있다는 걸 안다 */
+  /* 다섯 칸(방금 덮은 책 → 다음 한 권 | 더미 넷). 폭이 모자라면 줄이지 않고 옆으로 민다: 노션 임베드는 높이가 기기마다 같아서 아래로 늘리면 잘린다.
+     폰에서는 첫 칸이 다 보이고 다음 더미가 살짝 보인다. 표지는 어디서나 76px = 아래 노션 갤러리 표지와 비슷한 크기 */
+  .row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(138px, 1fr); gap: 24px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-left: 2px; padding: 2px 2px 8px; margin: 0 -2px; scrollbar-width: none; }
+  .row.has { grid-template-columns: minmax(290px, 1.62fr); }
   .row::-webkit-scrollbar { display: none; }
   .g { min-width: 0; scroll-snap-align: start; }
-  h2 { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; line-height: 1.4; margin-bottom: 12px; white-space: nowrap; }
+  h2 { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; line-height: 1.4; height: 18px; margin-bottom: 12px; white-space: nowrap; }
   h2 span { font-weight: 400; font-size: 11.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
-  .st { position: relative; display: block; width: 100%; }
+  .pick { display: grid; grid-template-columns: 76px 44px minmax(0, 1fr); scroll-snap-align: start; min-width: 0; }
+  .pick .one { position: relative; display: block; width: 76px; height: 112px; }
+  .pick .arrow { width: 20px; height: 12px; margin: 80px 0 0 12px; fill: none; stroke: var(--faint); stroke-width: 1.4; }   /* 제목 줄 30 + 표지 절반 */
+  .pick .from .tt { font-size: 12px; font-weight: 400; color: var(--muted); }
+  .st { position: relative; display: block; width: 100%; height: 112px; }
   .cv { position: absolute; bottom: 0; left: 0; border-radius: 2px; overflow: hidden; background: #d9d5cc; box-shadow: 0 0 0 1px rgba(0,0,0,.07), 0 2px 7px rgba(0,0,0,.2);
     transition: left .32s cubic-bezier(.2,.8,.2,1), width .32s cubic-bezier(.2,.8,.2,1), height .32s cubic-bezier(.2,.8,.2,1), opacity .25s; }
   .cv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
   .cv b { display: block; padding: 12px 9px; font-size: 12.5px; font-weight: 600; line-height: 1.45; color: #37352f; }   /* 표지 그림이 없는 책 */
   .cv.gone { opacity: 0; }
-  .st.still .cv { transition: none; }   /* 처음 뜰 때·폭이 바뀔 때는 움직이지 않고, 눌러서 넘길 때만 움직인다 */
   .st:hover .cv:first-child { box-shadow: 0 0 0 1px rgba(0,0,0,.07), 0 4px 12px rgba(0,0,0,.28); }
   .tt { display: block; font-size: 13.5px; font-weight: 600; line-height: 1.45; margin-top: 13px; }
   .by { font-size: 11.5px; color: var(--faint); margin-top: 1px; }
@@ -56,7 +61,7 @@
 <script>
 // 데이터 = next.enc 암호문 {v,iv,ct} (gzip 뒤 AES-GCM, seal.py). 매일 예약 작업이 바뀐 게 있을 때만 올린다. 주소 # 뒤 n=<이 위젯 열쇠>.
 // k=<책장 열쇠>가 있으면 ../shelf/books.enc (맥이 매시간 올림)로 이미 펼치거나 다 읽은 책을 바로 뺀다.
-// 평문 = { updated, groups: [{ name, books: [{ id, t, a, p, isbn, cover, why, but }] }] }  — books는 추천 순서
+// 평문 = { updated, pick: { from: { id, t, isbn, cover, d: 다 읽은 날 }, books: [{ id, why, but }] }, groups: [{ name, books: [{ id, t, a, p, isbn, cover, why, but }] }] }  — books는 추천 순서
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
@@ -81,52 +86,66 @@ $('theme').onclick = () => {
 applyTheme(themeNow());
 addEventListener('storage', e => { if (e.key === THEME_KEY) applyTheme(e.newValue || 'auto'); });
 
-const RATIO = 1.48, SHOWN = 4;   // 맨 앞 표지 104px일 때 더미 폭 152px, 칸이 좁으면 비율대로 줄이고 넓으면(전체 폭 임베드) 1.45배까지 키운다
+const W = 76, H = 112, SHOWN = 4;
+function cover(b) {
+  const c = el('span', 'cv');
+  // 교보 표지(ISBN) → 노션 책 페이지에 있는 표지 주소(cover, ISBN 없는 웹소설 등) → 글자
+  const srcs = [b.isbn && `https://contents.kyobobook.co.kr/sih/fit-in/458x0/pdt/${encodeURIComponent(b.isbn)}.jpg`, /^https:/.test(b.cover || '') && b.cover].filter(Boolean);
+  const i = new Image(); i.alt = ''; i.referrerPolicy = 'no-referrer';
+  const next = () => { const u = srcs.shift(); if (u) i.src = u; else c.replaceChildren(el('b', '', b.t)); };
+  i.onerror = next; c.append(i); next();
+  return c;
+}
+const link = (b, cls, text) => { const a = el('a', cls, text); a.href = 'https://app.notion.com/p/' + b.id; a.target = '_blank'; a.rel = 'noopener'; a.title = '노션에서 열기'; return a; };
+const about = (b, why, but) => [link(b, 'tt', b.t), el('p', 'by', [b.a, b.p && b.p + '쪽'].filter(Boolean).join(' · ')), el('p', 'why', why), ...(but ? [el('p', 'but', but)] : [])];
+function single(b) { const a = link(b, 'one'), c = cover(b); a.setAttribute('aria-label', b.t); c.style.cssText = `width:${W}px;height:${H}px`; a.append(c); return a; }
+
+// 방금 덮은 책 → 다음 한 권. 두 표지를 더미와 같은 크기·같은 줄에, 글도 더미처럼 표지 아래에 놓는다
+function pick(from, b) {
+  const box = el('section', 'pick'), l = el('div', 'from'), r = el('div');
+  const [, m, d] = from.d.split('-').map(Number);
+  l.append(el('h2', '', '방금 덮은 책'), single(from), link(from, 'tt', from.t), el('p', 'by', `${m}월 ${d}일`));
+  r.append(el('h2', '', '다음 한 권'), single(b), ...about(b, b.pickWhy, b.pickBut));
+  const t = document.createElement('template'); t.innerHTML = '<svg class="arrow" viewBox="0 0 20 12" aria-hidden="true"><path d="M1 6h17M13.5 1.5 18 6l-4.5 4.5"/></svg>';
+  box.append(l, t.content, r);
+  return box;
+}
 function group(g) {
   const box = el('section', 'g'), order = g.books.slice(), n = order.length;
   const h = el('h2', '', g.name), count = el('span'); h.append(count);
   const st = el('button', 'st'); st.type = 'button';
   const text = el('div');
-  const covers = new Map(order.map(b => {
-    const c = el('span', 'cv');
-    // 교보 표지(ISBN) → 노션 책 페이지에 있는 표지 주소(cover, ISBN 없는 웹소설 등) → 글자
-    const srcs = [b.isbn && `https://contents.kyobobook.co.kr/sih/fit-in/458x0/pdt/${encodeURIComponent(b.isbn)}.jpg`, /^https:/.test(b.cover || '') && b.cover].filter(Boolean);
-    const i = new Image(); i.alt = ''; i.referrerPolicy = 'no-referrer';
-    const next = () => { const u = srcs.shift(); if (u) i.src = u; else c.replaceChildren(el('b', '', b.t)); };
-    i.onerror = next; c.append(i); next();
-    return [b, c];
-  }));
-  function place() {
-    const bw = box.clientWidth || 152, f = Math.min(bw / 152, Math.max(1, Math.min(1.45, bw / 200))), W = 104 * f;
-    st.style.height = W * RATIO + 'px';
+  const covers = new Map(order.map(b => [b, cover(b)]));
+  function draw() {
     order.forEach((b, i) => {
-      const c = covers.get(b), k = Math.min(i, SHOWN - 1), w = W - k * 6 * f;
-      c.style.cssText = `width:${w}px;height:${w * RATIO}px;left:${k * 22 * f}px;z-index:${n - i}`;
+      const c = covers.get(b), k = Math.min(i, SHOWN - 1), w = W - k * 4;
+      c.style.cssText = `width:${w}px;height:${w * H / W}px;left:${k * 14}px;z-index:${n - i}`;
       c.classList.toggle('gone', i >= SHOWN);
     });
-  }
-  function draw() {
-    place();
     const b = order[0], rank = g.books.indexOf(b) + 1;
     count.textContent = n > 1 ? `${rank}/${n}` : '';
     st.setAttribute('aria-label', n > 1 ? `${b.t}, ${n}권 중 ${rank}순위. 누르면 다음 순위` : b.t);
     st.title = n > 1 ? '다음 순위 보기' : '';
-    const a = el('a', 'tt', b.t); a.href = 'https://app.notion.com/p/' + b.id; a.target = '_blank'; a.rel = 'noopener'; a.title = '노션에서 열기';
-    text.replaceChildren(a, el('p', 'by', [b.a, b.p && b.p + '쪽'].filter(Boolean).join(' · ')), el('p', 'why', b.why));
-    if (b.but) text.append(el('p', 'but', b.but));
+    text.replaceChildren(...about(b, b.why, b.but));
   }
   st.append(...order.map(b => covers.get(b)));
   st.onclick = () => { if (n > 1) { order.push(order.shift()); draw(); } };
   box.append(h, st, text); draw();
-  new ResizeObserver(() => { st.classList.add('still'); place(); st.offsetWidth; st.classList.remove('still'); }).observe(box);
   return box;
 }
 let last = '';
 function render(d, out) {
-  const groups = d.groups.map(g => ({ name: g.name, books: g.books.filter(b => !out.has(b.id)) })).filter(g => g.books.length);
-  const sig = JSON.stringify(groups); if (sig === last) return; last = sig;   // 바뀐 게 없으면 보던 순서를 그대로 둔다
-  if (!groups.length) return $('app').replaceChildren(el('p', 'notice', '「읽고 싶은 책」이 비어 있어요.'));
-  const row = el('div', 'row'); row.append(...groups.map(group));
+  const left = d.groups.map(g => ({ name: g.name, books: g.books.filter(b => !out.has(b.id)) }));
+  // 짚어 줄 책 = pick.books 가운데 아직 안 펼친 첫 책. 더미에서는 뺀다
+  let one = null;
+  for (const p of d.pick ? d.pick.books : []) {
+    const b = left.flatMap(g => g.books).find(b => b.id === p.id);
+    if (b) { one = { ...b, pickWhy: p.why, pickBut: p.but }; break; }
+  }
+  const groups = left.map(g => ({ name: g.name, books: g.books.filter(b => !one || b.id !== one.id) })).filter(g => g.books.length);
+  const sig = JSON.stringify([one, one && d.pick.from, groups]); if (sig === last) return; last = sig;   // 바뀐 게 없으면 보던 순서를 그대로 둔다
+  if (!one && !groups.length) return $('app').replaceChildren(el('p', 'notice', '「읽고 싶은 책」이 비어 있어요.'));
+  const row = el('div', one ? 'row has' : 'row'); row.append(...(one ? [pick(d.pick.from, one)] : []), ...groups.map(group));
   $('app').replaceChildren(el('h1', '', '지금 꺼낸다면'), row);
 }
 

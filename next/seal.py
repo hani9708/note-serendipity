@@ -31,6 +31,14 @@ def check(d):
             assert b["t"] and b["why"], f"제목·이유: {b['id']}"
             assert re.match(r"https://", b.get("cover") or "https://"), f"표지 주소: {b['t']}"
             assert len(b["why"]) <= 48 and len(b.get("but") or "") <= 36, f"글이 길어 화면에서 잘림: {b['t']}"
+    pick = d.get("pick")
+    if pick:
+        assert re.fullmatch(r"[0-9a-f]{32}", pick["from"]["id"]) and pick["from"]["t"], "방금 덮은 책"
+        assert re.fullmatch(r"\d{4}-\d\d-\d\d", pick["from"]["d"]), "다 읽은 날"
+        assert 1 <= len(pick["books"]) <= 3, "짚어 줄 책은 1~3권"
+        for b in pick["books"]:
+            assert b["id"] in seen, f"더미에 없는 책을 짚음: {b['id']}"
+            assert 0 < len(b["why"]) <= 55 and len(b.get("but") or "") <= 36, f"짚은 이유가 길거나 비었음: {b['id']}"
     return d
 
 
