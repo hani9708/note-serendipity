@@ -8,7 +8,7 @@
 <style>
   /* Library 「다음 책」 (2026-12-24, 국자가 고른 시안 = 표지 더미 넷).
      「읽고 싶은 책」을 네 방향으로 나눠 추천 순서대로 쌓는다. 표지를 누르면 다음 순위, 제목을 누르면 노션 책 페이지.
-     맨 왼쪽은 방금 덮은 책과 그 평에서 고른 한 권 (국자 12-24: 「한 권 짚어주는 부분이 혼자 어색하지 않게」).
+     맨 왼쪽은 방금 덮은 책의 평을 보고 고른 한 권. 덮은 책 표지·화살표는 넣지 않는다 (국자 12-24: 「화살표가 어색해. 방금 덮은 책은 안 나오는 게 좋겠어」).
      노션 기본 색 — 책장·책 속 문장 위젯과 같은 값. 버튼은 오른쪽 위에 두지 않는다 (노션 도구 막대가 가림) */
   :root { --bg: #fff; --text: rgb(55,53,47); --muted: rgba(55,53,47,.66); --faint: rgba(55,53,47,.5); --line: rgba(55,53,47,.12); --hover: rgba(55,53,47,.08); color-scheme: light; }
   @media (prefers-color-scheme: dark) {
@@ -16,7 +16,7 @@
   }
   :root[data-theme="dark"] { --bg: #191919; --text: rgba(255,255,255,.81); --muted: rgba(255,255,255,.6); --faint: rgba(255,255,255,.45); --line: rgba(255,255,255,.14); --hover: rgba(255,255,255,.07); color-scheme: dark; }
   * { box-sizing: border-box; margin: 0; }
-  body { background: var(--bg); color: var(--text); padding: 10px 4px 12px; font-size: 13px; line-height: 1.65; word-break: keep-all; overflow-wrap: anywhere; -webkit-font-smoothing: antialiased;
+  body { background: var(--bg); color: var(--text); padding: 10px 4px 2px; font-size: 13px; line-height: 1.65; word-break: keep-all; overflow-wrap: anywhere; -webkit-font-smoothing: antialiased;
     font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif; }
   button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
   a { color: inherit; text-decoration: none; }
@@ -29,18 +29,14 @@
   h1 { font-size: 16px; font-weight: 600; letter-spacing: -.01em; line-height: 1.3; margin-bottom: 14px; }
   .notice { font-size: 12.5px; color: var(--muted); padding: 8px 0; }
 
-  /* 다섯 칸(방금 덮은 책 → 다음 한 권 | 더미 넷). 폭이 모자라면 줄이지 않고 옆으로 민다: 노션 임베드는 높이가 기기마다 같아서 아래로 늘리면 잘린다.
-     폰에서는 첫 칸이 다 보이고 다음 더미가 살짝 보인다. 표지는 어디서나 76px = 아래 노션 갤러리 표지와 비슷한 크기 */
-  .row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(124px, 1fr); gap: 20px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-left: 2px; padding: 2px 2px 8px; margin: 0 -2px; scrollbar-width: none; }
-  .row.has { grid-template-columns: minmax(264px, 1.62fr); }
+  /* 똑같은 다섯 칸(다음 한 권 | 더미 넷). 폭이 모자라면 줄이지 않고 옆으로 민다: 노션 임베드는 높이가 기기마다 같아서 아래로 늘리면 잘린다.
+     칸이 164px보다 좁아지면 글이 길어져 높이가 늘어난다. 표지는 어디서나 76px = 아래 노션 갤러리 표지와 비슷한 크기 */
+  .row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(164px, 1fr); gap: 20px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-left: 2px; padding: 2px; margin: 0 -2px; scrollbar-width: none; }
   .row::-webkit-scrollbar { display: none; }
   .g { min-width: 0; scroll-snap-align: start; }
   h2 { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; line-height: 1.4; height: 18px; margin-bottom: 12px; white-space: nowrap; }
   h2 span { font-weight: 400; font-size: 11.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
-  .pick { display: grid; grid-template-columns: 76px 44px minmax(0, 1fr); scroll-snap-align: start; min-width: 0; }
-  .pick .one { position: relative; display: block; width: 76px; height: 112px; }
-  .pick .arrow { width: 20px; height: 12px; margin: 80px 0 0 12px; fill: none; stroke: var(--faint); stroke-width: 1.4; }   /* 제목 줄 30 + 표지 절반 */
-  .pick .from .tt { font-size: 12px; font-weight: 400; color: var(--muted); }
+  .one { position: relative; display: block; width: 76px; height: 112px; }
   .st { position: relative; display: block; width: 100%; height: 112px; }
   .cv { position: absolute; bottom: 0; left: 0; border-radius: 2px; overflow: hidden; background: #d9d5cc; box-shadow: 0 0 0 1px rgba(0,0,0,.07), 0 2px 7px rgba(0,0,0,.2);
     transition: left .32s cubic-bezier(.2,.8,.2,1), width .32s cubic-bezier(.2,.8,.2,1), height .32s cubic-bezier(.2,.8,.2,1), opacity .25s; }
@@ -53,9 +49,10 @@
   .why { font-size: 12.5px; margin-top: 7px; }
   .but { font-size: 12px; color: var(--muted); margin-top: 5px; }
   /* 다섯 칸이 다 안 들어가면 마지막 칸을 반만 보여서 옆으로 더 있다는 걸 알린다 */
-  @media (max-width: 859px) { .row.has { grid-template-columns: 280px; grid-auto-columns: calc((100% - 360px) / 3.5); } }
-  @media (max-width: 799px) { .row.has { grid-auto-columns: calc((100% - 340px) / 2.5); } }
-  @media (max-width: 679px) { .row.has { grid-auto-columns: 138px; } }
+  @media (max-width: 907px) { .row { grid-auto-columns: calc((100% - 80px) / 4.5); } }
+  @media (max-width: 829px) { .row { grid-auto-columns: calc((100% - 60px) / 3.5); } }
+  @media (max-width: 649px) { .row { grid-auto-columns: calc((100% - 40px) / 2.5); } }
+  @media (max-width: 469px) { .row { grid-auto-columns: calc((100% - 20px) / 1.6); } }
   @media (prefers-reduced-motion: reduce) { .cv { transition: none; } }
 </style>
 </head>
@@ -65,7 +62,7 @@
 <script>
 // 데이터 = next.enc 암호문 {v,iv,ct} (gzip 뒤 AES-GCM, seal.py). 매일 예약 작업이 바뀐 게 있을 때만 올린다. 주소 # 뒤 n=<이 위젯 열쇠>.
 // k=<책장 열쇠>가 있으면 ../shelf/books.enc (맥이 매시간 올림)로 이미 펼치거나 다 읽은 책을 바로 뺀다.
-// 평문 = { updated, pick: { from: { id, t, isbn, cover, d: 다 읽은 날 }, books: [{ id, why, but }] }, groups: [{ name, books: [{ id, t, a, p, isbn, cover, why, but }] }] }  — books는 추천 순서
+// 평문 = { updated, pick: { from: 방금 덮은 책 { id, t, d } (화면에는 안 나옴), books: [{ id, why, but }] }, groups: [{ name, books: [{ id, t, a, p, isbn, cover, why, but }] }] }  — books는 추천 순서
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
@@ -101,17 +98,14 @@ function cover(b) {
   return c;
 }
 const link = (b, cls, text) => { const a = el('a', cls, text); a.href = 'https://app.notion.com/p/' + b.id; a.target = '_blank'; a.rel = 'noopener'; a.title = '노션에서 열기'; return a; };
-const about = (b, why, but) => [link(b, 'tt', b.t), el('p', 'by', [b.a, b.p && b.p + '쪽'].filter(Boolean).join(' · ')), el('p', 'why', why), ...(but ? [el('p', 'but', but)] : [])];
+const glue = s => s.replace(/』(?=\S)/g, '』\u2060');   // 『책』 뒤 조사가 다음 줄로 떨어지지 않게
+const about = (b, why, but) => [link(b, 'tt', b.t), el('p', 'by', [b.a, b.p && b.p + '쪽'].filter(Boolean).join(' · ')), el('p', 'why', glue(why)), ...(but ? [el('p', 'but', glue(but))] : [])];
 function single(b) { const a = link(b, 'one'), c = cover(b); a.setAttribute('aria-label', b.t); c.style.cssText = `width:${W}px;height:${H}px`; a.append(c); return a; }
 
-// 방금 덮은 책 → 다음 한 권. 두 표지를 더미와 같은 크기·같은 줄에, 글도 더미처럼 표지 아래에 놓는다
-function pick(from, b) {
-  const box = el('section', 'pick'), l = el('div', 'from'), r = el('div');
-  const [, m, d] = from.d.split('-').map(Number);
-  l.append(el('h2', '', '방금 덮은 책'), single(from), link(from, 'tt', from.t), el('p', 'by', `${m}월 ${d}일`));
-  r.append(el('h2', '', '다음 한 권'), single(b), ...about(b, b.pickWhy, b.pickBut));
-  const t = document.createElement('template'); t.innerHTML = '<svg class="arrow" viewBox="0 0 20 12" aria-hidden="true"><path d="M1 6h17M13.5 1.5 18 6l-4.5 4.5"/></svg>';
-  box.append(l, t.content, r);
+// 다음 한 권: 더미와 같은 칸, 같은 크기, 글도 표지 아래
+function pick(b) {
+  const box = el('section', 'g');
+  box.append(el('h2', '', '다음 한 권'), single(b), ...about(b, b.pickWhy, b.pickBut));
   return box;
 }
 function group(g) {
@@ -147,9 +141,9 @@ function render(d, out) {
     if (b) { one = { ...b, pickWhy: p.why, pickBut: p.but }; break; }
   }
   const groups = left.map(g => ({ name: g.name, books: g.books.filter(b => !one || b.id !== one.id) })).filter(g => g.books.length);
-  const sig = JSON.stringify([one, one && d.pick.from, groups]); if (sig === last) return; last = sig;   // 바뀐 게 없으면 보던 순서를 그대로 둔다
+  const sig = JSON.stringify([one, groups]); if (sig === last) return; last = sig;   // 바뀐 게 없으면 보던 순서를 그대로 둔다
   if (!one && !groups.length) return $('app').replaceChildren(el('p', 'notice', '「읽고 싶은 책」이 비어 있어요.'));
-  const row = el('div', one ? 'row has' : 'row'); row.append(...(one ? [pick(d.pick.from, one)] : []), ...groups.map(group));
+  const row = el('div', 'row'); row.append(...(one ? [pick(one)] : []), ...groups.map(group));
   $('app').replaceChildren(el('h1', '', '지금 꺼낸다면'), row);
 }
 
