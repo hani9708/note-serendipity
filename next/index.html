@@ -7,7 +7,7 @@
 <title>다음 책</title>
 <style>
   /* Library 「다음 책」 (2026-12-24, 국자가 고른 시안 = 표지 더미 넷).
-     「읽고 싶은 책」과 아직 안 담은 새 책을 같은 기준으로 견줘, 네 방향으로 나눠 추천 순서대로 쌓는다. 표지를 누르면 다음 순위, 제목을 누르면 노션 책 페이지(새 책은 서점).
+     「읽고 싶은 책」과 아직 안 담은 새 책을 같은 기준으로 견줘, 네 방향으로 나눠 추천 순서대로 쌓는다. 표지를 누르면 다음 순위, 제목을 누르면 노션 책 페이지(새 책은 교보문고).
      새 책은 저자 앞에 「새 책」이라고만 적는다. 종류를 고르는 단추는 넣지 않는다 (국자 12-24: 「모양은 지금 모양이 좋긴 한데」).
      맨 왼쪽은 방금 덮은 책의 평을 보고 고른 한 권. 덮은 책 표지·화살표는 넣지 않는다 (국자 12-24: 「화살표가 어색해. 방금 덮은 책은 안 나오는 게 좋겠어」).
      노션 기본 색 — 책장·책 속 문장 위젯과 같은 값. 버튼은 오른쪽 위에 두지 않는다 (노션 도구 막대가 가림) */
@@ -101,7 +101,7 @@ function cover(b) {
   return c;
 }
 const isNew = b => /^\d{13}$/.test(b.id);
-const link = (b, cls, text) => { const a = el('a', cls, text); a.href = isNew(b) ? 'https://www.aladin.co.kr/shop/wproduct.aspx?ISBN=' + b.id : 'https://app.notion.com/p/' + b.id; a.target = '_blank'; a.rel = 'noopener'; a.title = isNew(b) ? '알라딘에서 보기' : '노션에서 열기'; return a; };
+const link = (b, cls, text) => { const a = el('a', cls, text); a.href = isNew(b) ? 'https://www.kyobobook.co.kr/product/detailViewKor.laf?barcode=' + b.id : 'https://app.notion.com/p/' + b.id; a.target = '_blank'; a.rel = 'noopener'; a.title = isNew(b) ? '교보문고에서 보기' : '노션에서 열기'; return a; };
 const glue = s => s.replace(/』(?=\S)/g, '』\u2060');   // 『책』 뒤 조사가 다음 줄로 떨어지지 않게
 function by(b) {
   const p = el('p', 'by'), t = [b.a, b.p && b.p + '쪽'].filter(Boolean).join(' · ');
