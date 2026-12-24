@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>다음 책</title>
+<style>
+  /* Library 「다음 책」 (2026-12-24, 국자가 고른 시안 = 표지 더미 넷).
+     「읽고 싶은 책」을 네 방향으로 나눠 추천 순서대로 쌓는다. 표지를 누르면 다음 순위, 제목을 누르면 노션 책 페이지.
+     노션 기본 색 — 책장·책 속 문장 위젯과 같은 값. 버튼은 오른쪽 위에 두지 않는다 (노션 도구 막대가 가림) */
+  :root { --bg: #fff; --text: rgb(55,53,47); --muted: rgba(55,53,47,.66); --faint: rgba(55,53,47,.5); --line: rgba(55,53,47,.12); --hover: rgba(55,53,47,.08); color-scheme: light; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #191919; --text: rgba(255,255,255,.81); --muted: rgba(255,255,255,.6); --faint: rgba(255,255,255,.45); --line: rgba(255,255,255,.14); --hover: rgba(255,255,255,.07); color-scheme: dark; }
+  }
+  :root[data-theme="dark"] { --bg: #191919; --text: rgba(255,255,255,.81); --muted: rgba(255,255,255,.6); --faint: rgba(255,255,255,.45); --line: rgba(255,255,255,.14); --hover: rgba(255,255,255,.07); color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--text); padding: 10px 4px 12px; font-size: 13px; line-height: 1.65; word-break: keep-all; overflow-wrap: anywhere; -webkit-font-smoothing: antialiased;
+    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+  a { color: inherit; text-decoration: none; }
+  a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  :focus-visible { outline: 2px solid rgb(110,138,178); outline-offset: 3px; border-radius: 3px; }
+  header { display: flex; align-items: center; gap: 8px; color: var(--faint); font-size: 12px; margin-bottom: 10px; }
+  .theme { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 4px; }
+  .theme:hover { background: var(--hover); }
+  .theme svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+  h1 { font-size: 16px; font-weight: 600; letter-spacing: -.01em; line-height: 1.3; margin-bottom: 14px; }
+  .notice { font-size: 12.5px; color: var(--muted); padding: 8px 0; }
+
+  /* 좁은 화면(폰)에서는 옆으로 민다: 노션 임베드는 높이가 기기마다 같아서 아래로 늘리면 잘린다 */
+  .row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 20px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-left: 2px; padding: 2px 2px 8px; margin: 0 -2px; scrollbar-width: none; }
+  @media (max-width: 559px) { .row { grid-auto-columns: 138px; } }   /* 다음 더미가 살짝 보여서 옆에 더 있다는 걸 안다 */
+  .row::-webkit-scrollbar { display: none; }
+  .g { min-width: 0; scroll-snap-align: start; }
+  h2 { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; line-height: 1.4; margin-bottom: 12px; white-space: nowrap; }
+  h2 span { font-weight: 400; font-size: 11.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
+  .st { position: relative; display: block; width: 100%; }
+  .cv { position: absolute; bottom: 0; left: 0; border-radius: 2px; overflow: hidden; background: #d9d5cc; box-shadow: 0 0 0 1px rgba(0,0,0,.07), 0 2px 7px rgba(0,0,0,.2);
+    transition: left .32s cubic-bezier(.2,.8,.2,1), width .32s cubic-bezier(.2,.8,.2,1), height .32s cubic-bezier(.2,.8,.2,1), opacity .25s; }
+  .cv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cv b { display: block; padding: 12px 9px; font-size: 12.5px; font-weight: 600; line-height: 1.45; color: #37352f; }   /* 표지 그림이 없는 책 */
+  .cv.gone { opacity: 0; }
+  .st:hover .cv:first-child { box-shadow: 0 0 0 1px rgba(0,0,0,.07), 0 4px 12px rgba(0,0,0,.28); }
+  .tt { display: block; font-size: 13.5px; font-weight: 600; line-height: 1.45; margin-top: 13px; }
+  .by { font-size: 11.5px; color: var(--faint); margin-top: 1px; }
+  .why { font-size: 12.5px; margin-top: 7px; }
+  .but { font-size: 12px; color: var(--muted); margin-top: 5px; }
+  @media (prefers-reduced-motion: reduce) { .cv { transition: none; } }
+</style>
+</head>
+<body>
+<header><span>다음 책</span><button class="theme" id="theme" type="button"></button></header>
+<main id="app"><p class="notice">불러오는 중…</p></main>
+<script>
+// 데이터 = next.enc 암호문 {v,iv,ct} (gzip 뒤 AES-GCM, seal.py). 매일 예약 작업이 바뀐 게 있을 때만 올린다. 주소 # 뒤 n=<이 위젯 열쇠>.
+// k=<책장 열쇠>가 있으면 ../shelf/books.enc (맥이 매시간 올림)로 이미 펼치거나 다 읽은 책을 바로 뺀다.
+// 평문 = { updated, groups: [{ name, books: [{ id, t, a, p, isbn, why, but }] }] }  — books는 추천 순서
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+const THEME_KEY = 'widget-theme', THEMES = ['auto', 'light', 'dark'];
+const THEME_ICON = {
+  auto: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg>',
+  light: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.8M8 12.7v1.8M1.5 8h1.8M12.7 8h1.8M3.4 3.4l1.3 1.3M11.3 11.3l1.3 1.3M3.4 12.6l1.3-1.3M11.3 4.7l1.3-1.3"/></svg>',
+  dark: '<svg viewBox="0 0 16 16"><path d="M13 9.8A5.5 5.5 0 0 1 6.2 3a5.5 5.5 0 1 0 6.8 6.8z"/></svg>',
+};
+const THEME_NAME = { auto: '테마: 자동 (기기 설정)', light: '테마: 라이트', dark: '테마: 다크' };
+const themeNow = () => { try { return localStorage.getItem(THEME_KEY) || 'auto'; } catch (e) { return 'auto'; } };
+function applyTheme(t) {
+  if (!THEME_ICON[t]) t = 'auto';
+  if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
+  const b = $('theme'); b.innerHTML = THEME_ICON[t]; b.title = THEME_NAME[t]; b.setAttribute('aria-label', THEME_NAME[t]);
+}
+$('theme').onclick = () => {
+  const next = THEMES[(THEMES.indexOf(themeNow()) + 1) % 3];
+  try { next === 'auto' ? localStorage.removeItem(THEME_KEY) : localStorage.setItem(THEME_KEY, next); } catch (e) {}
+  applyTheme(next);
+};
+applyTheme(themeNow());
+addEventListener('storage', e => { if (e.key === THEME_KEY) applyTheme(e.newValue || 'auto'); });
+
+const RATIO = 1.48, SHOWN = 4;   // 맨 앞 표지 104px일 때 더미 폭 152px, 칸이 좁으면 비율대로 줄인다
+function group(g) {
+  const box = el('section', 'g'), order = g.books.slice(), n = order.length;
+  const h = el('h2', '', g.name), count = el('span'); h.append(count);
+  const st = el('button', 'st'); st.type = 'button';
+  const text = el('div');
+  const covers = new Map(order.map(b => {
+    const c = el('span', 'cv');
+    if (b.isbn) {
+      const i = new Image(); i.alt = ''; i.referrerPolicy = 'no-referrer';
+      i.onerror = () => c.replaceChildren(el('b', '', b.t));
+      i.src = `https://contents.kyobobook.co.kr/sih/fit-in/458x0/pdt/${encodeURIComponent(b.isbn)}.jpg`; c.append(i);
+    } else c.append(el('b', '', b.t));
+    return [b, c];
+  }));
+  function place() {
+    const f = Math.min(1, (box.clientWidth || 152) / 152), W = 104 * f;
+    st.style.height = W * RATIO + 'px';
+    order.forEach((b, i) => {
+      const c = covers.get(b), k = Math.min(i, SHOWN - 1), w = W - k * 6 * f;
+      c.style.cssText = `width:${w}px;height:${w * RATIO}px;left:${k * 22 * f}px;z-index:${n - i}`;
+      c.classList.toggle('gone', i >= SHOWN);
+    });
+  }
+  function draw() {
+    place();
+    const b = order[0], rank = g.books.indexOf(b) + 1;
+    count.textContent = n > 1 ? `${rank}/${n}` : '';
+    st.setAttribute('aria-label', n > 1 ? `${b.t}, ${n}권 중 ${rank}순위. 누르면 다음 순위` : b.t);
+    st.title = n > 1 ? '다음 순위 보기' : '';
+    const a = el('a', 'tt', b.t); a.href = 'https://app.notion.com/p/' + b.id; a.target = '_blank'; a.rel = 'noopener'; a.title = '노션에서 열기';
+    text.replaceChildren(a, el('p', 'by', [b.a, b.p && b.p + '쪽'].filter(Boolean).join(' · ')), el('p', 'why', b.why));
+    if (b.but) text.append(el('p', 'but', b.but));
+  }
+  st.append(...order.map(b => covers.get(b)));
+  st.onclick = () => { if (n > 1) { order.push(order.shift()); draw(); } };
+  box.append(h, st, text); draw(); new ResizeObserver(place).observe(box);
+  return box;
+}
+let last = '';
+function render(d, out) {
+  const groups = d.groups.map(g => ({ name: g.name, books: g.books.filter(b => !out.has(b.id)) })).filter(g => g.books.length);
+  const sig = JSON.stringify(groups); if (sig === last) return; last = sig;   // 바뀐 게 없으면 보던 순서를 그대로 둔다
+  if (!groups.length) return $('app').replaceChildren(el('p', 'notice', '「읽고 싶은 책」이 비어 있어요.'));
+  const row = el('div', 'row'); row.append(...groups.map(group));
+  $('app').replaceChildren(el('h1', '', '지금 꺼낸다면'), row);
+}
+
+/* 열쇠는 주소의 # 뒤에만 있고 서버로 가지 않는다 */
+const b64 = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
+async function unseal(d, raw) {
+  const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+  const gz = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(d.iv) }, key, b64(d.ct));
+  return new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+}
+const data = async () => (await fetch('next.enc', { cache: 'no-store' })).json();
+// 책장 데이터 풀기 (shelf/index.html과 같은 HMAC 방식) → 읽는 중·다 읽은 책 id
+async function opened(k) {
+  if (!k) return new Set();
+  const d = await (await fetch('../shelf/books.enc', { cache: 'no-store' })).json();
+  const key = await crypto.subtle.importKey('raw', b64(k), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const mac = async (...p) => new Uint8Array(await crypto.subtle.sign('HMAC', key, new Uint8Array(await new Blob(p).arrayBuffer())));
+  const n = b64(d.n), c = b64(d.c), t = b64(d.t), tag = await mac(new TextEncoder().encode('tag'), n, c);
+  if (t.some((x, i) => x !== tag[i])) throw new Error('key');
+  const out = new Uint8Array(c.length);
+  for (let i = 0, ctr = 0; i < c.length; i += 32, ctr++) {
+    const cb = new Uint8Array(4); new DataView(cb.buffer).setUint32(0, ctr);
+    const ks = await mac(n, cb); for (let j = 0; j < 32 && i + j < c.length; j++) out[i + j] = c[i + j] ^ ks[j];
+  }
+  const p = JSON.parse(new TextDecoder().decode(out)), books = Array.isArray(p) ? p : p.books || [];
+  return new Set(books.map(b => (String(b.url || '').replace(/-/g, '').match(/[0-9a-f]{32}/) || [])[0]).filter(Boolean));
+}
+async function load() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  if (!q.get('n')) return $('app').replaceChildren(el('p', 'notice', '주소에 열쇠가 없어요.'));
+  try {
+    const [d, out] = await Promise.all([data().then(d => unseal(d, b64(q.get('n')))), opened(q.get('k')).catch(() => new Set())]);
+    render(d, out);
+  } catch (e) { if (!last) $('app').replaceChildren(el('p', 'notice', '다음 책을 불러오지 못했어요. 페이지를 새로 고쳐 주세요.')); }
+}
+if (window.PREVIEW_DATA) render(window.PREVIEW_DATA, new Set());   // 시안·점검 전용
+else { load(); setInterval(load, 30 * 60 * 1000); }
+</script>
+</body>
+</html>
