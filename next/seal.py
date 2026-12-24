@@ -29,6 +29,7 @@ def check(d):
             assert b["id"] not in seen, f"두 번 들어간 책: {b['t']}"
             seen.add(b["id"])
             assert b["t"] and b["why"], f"제목·이유: {b['id']}"
+            assert re.match(r"https://", b.get("cover") or "https://"), f"표지 주소: {b['t']}"
             assert len(b["why"]) <= 48 and len(b.get("but") or "") <= 36, f"글이 길어 화면에서 잘림: {b['t']}"
     return d
 

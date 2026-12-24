@@ -55,7 +55,7 @@
 <script>
 // 데이터 = next.enc 암호문 {v,iv,ct} (gzip 뒤 AES-GCM, seal.py). 매일 예약 작업이 바뀐 게 있을 때만 올린다. 주소 # 뒤 n=<이 위젯 열쇠>.
 // k=<책장 열쇠>가 있으면 ../shelf/books.enc (맥이 매시간 올림)로 이미 펼치거나 다 읽은 책을 바로 뺀다.
-// 평문 = { updated, groups: [{ name, books: [{ id, t, a, p, isbn, why, but }] }] }  — books는 추천 순서
+// 평문 = { updated, groups: [{ name, books: [{ id, t, a, p, isbn, cover, why, but }] }] }  — books는 추천 순서
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
@@ -88,11 +88,11 @@ function group(g) {
   const text = el('div');
   const covers = new Map(order.map(b => {
     const c = el('span', 'cv');
-    if (b.isbn) {
-      const i = new Image(); i.alt = ''; i.referrerPolicy = 'no-referrer';
-      i.onerror = () => c.replaceChildren(el('b', '', b.t));
-      i.src = `https://contents.kyobobook.co.kr/sih/fit-in/458x0/pdt/${encodeURIComponent(b.isbn)}.jpg`; c.append(i);
-    } else c.append(el('b', '', b.t));
+    // 교보 표지(ISBN) → 노션 책 페이지에 있는 표지 주소(cover, ISBN 없는 웹소설 등) → 글자
+    const srcs = [b.isbn && `https://contents.kyobobook.co.kr/sih/fit-in/458x0/pdt/${encodeURIComponent(b.isbn)}.jpg`, /^https:/.test(b.cover || '') && b.cover].filter(Boolean);
+    const i = new Image(); i.alt = ''; i.referrerPolicy = 'no-referrer';
+    const next = () => { const u = srcs.shift(); if (u) i.src = u; else c.replaceChildren(el('b', '', b.t)); };
+    i.onerror = next; c.append(i); next();
     return [b, c];
   }));
   function place() {
