@@ -20,17 +20,30 @@ def unb64(s):
     return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
 
 
+def fits(t, b):
+    # 제목이 길면 두 줄이 되므로 글을 더 짧게: 노션 임베드 높이가 정해져 있어 넘치면 잘린다
+    why, but = (36, 28) if len(t) > 13 else (48, 36)
+    return 0 < len(b["why"]) <= why and len(b.get("but") or "") <= but
+
+
 def check(d):
-    seen = set()
+    seen, isbns, title = set(), set(), {}
     for g in d["groups"]:
         assert g["name"] and g["books"], "빈 더미"
         for b in g["books"]:
-            assert re.fullmatch(r"[0-9a-f]{32}", b["id"]), f"id: {b['t']}"
+            # 노션 책 id 32자리, 아직 안 담은 새 책은 ISBN 13자리
+            assert re.fullmatch(r"[0-9a-f]{32}|97[89]\d{10}", b["id"]), f"id: {b['t']}"
+            if len(b["id"]) == 13:
+                assert b["isbn"] == b["id"] and re.fullmatch(r"\d{4}-\d\d-\d\d", b["since"]), f"새 책의 isbn·since: {b['t']}"
+                assert b["id"] not in d.get("passed", []), f"이미 지나간 새 책: {b['t']}"
             assert b["id"] not in seen, f"두 번 들어간 책: {b['t']}"
             seen.add(b["id"])
+            assert not b.get("isbn") or b["isbn"] not in isbns, f"같은 ISBN이 두 번: {b['t']}"
+            isbns.add(b.get("isbn"))
             assert b["t"] and b["why"], f"제목·이유: {b['id']}"
             assert re.match(r"https://", b.get("cover") or "https://"), f"표지 주소: {b['t']}"
-            assert len(b["why"]) <= 48 and len(b.get("but") or "") <= 36, f"글이 길어 화면에서 잘림: {b['t']}"
+            assert fits(b["t"], b), f"글이 길어 화면에서 잘림: {b['t']}"
+            title[b["id"]] = b["t"]
     pick = d.get("pick")
     if pick:
         assert re.fullmatch(r"[0-9a-f]{32}", pick["from"]["id"]) and pick["from"]["t"], "방금 덮은 책"
@@ -38,7 +51,7 @@ def check(d):
         assert 1 <= len(pick["books"]) <= 3, "짚어 줄 책은 1~3권"
         for b in pick["books"]:
             assert b["id"] in seen, f"더미에 없는 책을 짚음: {b['id']}"
-            assert 0 < len(b["why"]) <= 48 and len(b.get("but") or "") <= 36, f"짚은 이유가 길거나 비었음: {b['id']}"
+            assert fits(title[b["id"]], b), f"짚은 이유가 길거나 비었음: {b['id']}"
             assert "『" in b["why"], "짚은 이유에는 방금 덮은 책 제목을 『』로 넣는다"
     return d
 
