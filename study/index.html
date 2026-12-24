@@ -34,17 +34,16 @@ i{width:9px;height:9px;border-radius:2px;flex:none}.x{margin-top:8px;font-size:1
 @media(max-width:900px){.gd{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px 12px}}
 @media(max-width:640px){.tg{width:100%;top:auto;bottom:0;position:static;order:-2;height:24px;margin-bottom:-6px}.sh{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:12px}.sh small{line-height:24px}.yr{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 0}.yr button{padding:4px 9px;gap:6px}.yr em{display:none}.gd{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 12px}.gd .bk .n{font-size:11px}}
 /* 누적 성적 (?view=grade) */
-#app.gr{display:block;padding:0 1px}.gt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:52px}
-.gw{display:grid;grid-template-columns:78px minmax(0,1fr) 46px 44px 52px;align-items:center;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}.gw>em{text-align:right;font-size:13px}.gw>em:last-child{color:var(--ink);font-weight:600;font-size:15px}
-.gw.h1{border:0;padding-bottom:6px;font-size:12px;color:var(--mut)}.gw.h1>em,.gw.h1>em:last-child{font-size:12px;font-weight:400;color:var(--mut)}
-.gk{display:flex;gap:9px;align-items:flex-end;padding:11px 0 8px}.gk button{flex:none;text-align:center;border-radius:4px}.gk button:focus-visible,.gy button:focus-visible,.gc button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.gk .e{display:block;line-height:1.12;transition:transform .15s,filter .15s,opacity .15s}.gk img.e{height:1em;margin:auto}.gk button:hover .e{transform:translateY(-3px)}.gk u{display:block;height:16px;margin-top:4px;text-decoration:none;font-size:12px;line-height:16px;color:var(--mut)}
-.gk .n:not(.v) .e{filter:grayscale(1);opacity:.5}.gk .n:not(.v):hover .e{opacity:.8}.gk .v u,.gw>em.v{text-decoration:underline dotted;text-underline-offset:3px}.gk .v u{color:var(--ink);font-weight:600}
-.gc{height:20px;margin-top:6px;font-size:12px;line-height:20px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gc b{color:var(--ink);font-weight:600}.gc button{margin-left:10px;text-decoration:underline;text-underline-offset:3px}
-.gy{display:none}
-@media(max-width:1120px){.gt{column-gap:36px}.gw{grid-template-columns:70px minmax(0,1fr) 42px 38px 44px}}
-@media(max-width:859px){.gt{grid-template-columns:1fr}.gw{grid-template-columns:1fr 46px 46px 50px;padding-top:8px}.gw .gk{grid-column:1/-1;grid-row:2;padding:7px 0 6px}.gw.h1{padding:0 0 5px}.gw.h1>:nth-child(2){display:none}.gy{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}.gc{height:auto;white-space:normal}.gc button{margin-left:0;margin-right:10px;display:block}.gy button{padding:4px 9px;border-radius:5px;font-size:12px;color:var(--mut)}.gy [aria-pressed=true]{background:var(--on);color:var(--ink);font-weight:600}}
-@media(prefers-reduced-motion:reduce){.gk .e{transition:none}}
+#app.gr{gap:20px 5%;font-variant-numeric:tabular-nums}#app.gr em{font-size:inherit}#app.gr small{display:block;font-size:12px;color:var(--mut)}#app.gr button:focus-visible{outline:2px solid var(--ink);outline-offset:-1px;border-radius:5px}
+.gn b{display:block;font-weight:600;font-size:18px;line-height:1.4}.gl{margin-top:10px;display:grid;gap:1px}.gl>*{display:grid;grid-template-columns:1fr 52px 48px;padding:4px 8px;border-radius:5px;align-items:baseline}.gl div{font-size:12px;color:var(--mut);padding-bottom:1px}.gl em{text-align:right}.gl button em:last-child{color:var(--ink)}.gl button:hover,.gl [aria-pressed=true]{background:var(--on)}.gl [aria-pressed=true]{font-weight:600}.gl [aria-pressed=true] em:nth-child(2){font-weight:400}
+.gh{display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline}.gh b{font-weight:600;font-size:14px}.gh span,.gq em,.gq s,.gc{font-size:12px;color:var(--mut)}#app.gr .gq em{font-size:12px}
+.gq{display:grid;align-items:start;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px 20px;margin-top:14px}.gq>div,.gq>button{display:block}.gq p{display:flex;align-items:center;gap:9px;height:28px}.gq .e{font-size:25px;line-height:1}.gq img.e{height:1em;width:1em;object-fit:contain}.gq b{font-size:15px;font-weight:600}.gq s{text-decoration:none;white-space:nowrap}.gq q{quotes:none;display:block;margin-top:6px;font-size:12.5px;line-height:1.35}.gq q span{overflow-wrap:break-word}.gq q em{display:block;margin-top:1px}
+.gq button .e{filter:grayscale(1) brightness(var(--gb,1));opacity:var(--go,.5);transition:opacity .15s}.gq button:hover .e{opacity:1}.gq button:hover s{color:var(--ink)}#app.gr .v{text-decoration:underline dotted;text-underline-offset:3px}
+.gc{margin-top:12px;min-height:18px}.gc button{margin-left:10px;text-decoration:underline;text-underline-offset:3px}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--gb:1.7;--go:.85}}:root[data-theme="dark"]{--gb:1.7;--go:.85}
+@media(max-width:900px){.gq{grid-template-columns:repeat(4,minmax(0,1fr))}.gl>*{grid-template-columns:1fr 50px 40px;padding:4px 6px}}
+@media(max-width:640px){#app.gr{gap:10px}.gn{display:flex;align-items:baseline;gap:8px}.gl{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:6px 0 0}.gl::-webkit-scrollbar{display:none}.gl div,.gl em{display:none}.gl button{display:block;flex:none;padding:4px 6px;font-size:11.5px}.gq{grid-template-columns:1fr;gap:0;margin-top:4px}.gq>div,.gq>button{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;padding:3px 0;width:100%}.gq p{display:contents}.gq .e{font-size:16px}.gq q{order:1;margin:0;display:flex;gap:8px;align-items:baseline}.gq q em{margin:0;flex:none}.gq b,.gq s{order:2;line-height:18px}.gc{margin-top:8px}}
+@media(prefers-reduced-motion:reduce){.gq .e{transition:none!important}}
 </style></head><body><main id="app"></main>
 <script>
 const THEME_KEY='widget-theme';
@@ -187,29 +186,25 @@ function shelf(b){
 const fill=()=>app.querySelectorAll('img[data-k]').forEach(q=>{if(CV?.[q.dataset.k])q.src='data:image/jpeg;base64,'+CV[q.dataset.k]});
 function mark(){app.querySelectorAll('.bk').forEach((q,i)=>{const on=!!st.only&&BK[i].cs.some(c=>st.only.includes(c));q.classList.toggle('on',on);q.classList.toggle('dim',!!st.only&&!on);q.querySelector('button').setAttribute('aria-pressed',on)})}
 if(VIEW==='shelf')app.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const k=BK[b.dataset.i],off=b.parentNode.classList.contains('on')&&st.only.length===k.cs.length;st.only=off?null:k.cs;mark();tell(!off)});
-// 누적 성적 (?view=grade): 학기마다 한 줄, 과목 아이콘 크기 = 학점. 자료는 grades.enc, 계산은 여기서 한다 (Σ 성적×학점 ÷ Σ 학점)
+// 누적 성적 (?view=grade): 왼쪽 = 지금 누적과 학기 목록, 오른쪽 = 고른 학기의 과목. 자료는 grades.enc, 계산은 여기서 한다 (Σ 성적×학점 ÷ Σ 학점)
 // g.t = [[학기, [[과목, 학점, 점수|0|'P', 아이콘], …]], …]. 점수가 없는 과목을 누르면 5 → 4 → 3 → 2 → 빈칸. 넣어 본 점수는 저장하지 않는다
 function grade(g){
- const T=g.t,IF={},f=x=>(Math.round(x*100+1e-6)/100).toFixed(2),of=(i,j)=>T[i][1][j][2]||IF[i+','+j]||0,num=x=>typeof x==='number'&&x>1,yr=t=>t[0].slice(0,3),ys=[...new Set(T.map(yr))];
- let y=ys[ys.length-1],cap='',fit=1;document.title='누적 성적';app.className='gr';app.innerHTML='<div class="gy"></div><div class="gt"></div><div class="gc" aria-live="polite"></div>';
- const box=app.querySelector('.gt'),line=app.querySelector('.gc'),tabs=app.querySelector('.gy');
- const icon=(x,s)=>/^https:/.test(x)?`<img class="e" alt="" src="${esc(x)}" style="font-size:${s}px">`:`<span class="e" style="font-size:${s}px">${esc(x||'📘')}</span>`;
- const hint=()=>T.some(t=>t[1].some(q=>!q[2]))?'흐린 과목을 누르면 점수를 넣어 볼 수 있어요':'';
+ const T=g.t,L=T.length-1,IF={},f=x=>(Math.round(x*100+1e-6)/100).toFixed(2),num=x=>typeof x==='number'&&x>0;let sel=L;
+ document.title='누적 성적';app.className='gr';
+ const icon=x=>/^https:/.test(x)?`<img class="e" alt="" src="${esc(x)}">`:`<span class="e">${esc(x||'📘')}</span>`;
  function show(){
-  const one=innerWidth<860,base=one?.76:.84;let c0=0,p0=0,mock=false;const head='<div class="gw h1"><span>학기</span><span>과목</span><em>학점</em><em>평점</em><em>누적</em></div>';
-  tabs.innerHTML=ys.map(k=>`<button data-y="${k}" aria-pressed="${k===y}">${k}</button>`).join('');
-  const rows=T.map((t,i)=>{let c=0,p=0,got=0,all=0,m=false;const b=t[1].map((q,j)=>{const v=of(i,j),e=!q[2];all+=q[1];if(v==='P'||num(v))got+=q[1];if(num(v)){c+=q[1];p+=v*q[1];if(e)m=true}
-    return`<button data-k="${i},${j}" class="${e?'n':''}${e&&v?' v':''}" title="${esc(q[0])}" aria-label="${esc(q[0])}, ${q[1]}학점, ${v||'점수 없음'}">${icon(q[3],((15+7.6*Math.sqrt(q[1]))*base*fit).toFixed(1))}<u>${v||''}</u></button>`}).join('');
-   c0+=c;p0+=p;mock=mock||m;return one&&yr(t)!==y?'':`<div class="gw"><span>${esc(t[0])}</span><div class="gk" style="gap:${(9*Math.max(.55,fit)).toFixed(1)}px">${b}</div><em>${got<all?got+'/'+all:got}</em><em class="${m?'v':''}">${c&&(m||got===all||i<T.length-1)?f(p/c):''}</em><em class="${mock?'v':''}">${c0?f(p0/c0):''}</em></div>`}).join('');
-  box.innerHTML=(one?head:head+(T.length>1?head:''))+rows;line.innerHTML=(cap||hint())+(Object.keys(IF).length?'<button>넣어 본 점수 지우기</button>':'')}
- // 아이콘 줄이 칸보다 길면 모두 같은 비율로 줄인다
- function size(){fit=1;show();const k=Math.min(1,...[...box.querySelectorAll('.gk')].map(e=>e.clientWidth/e.scrollWidth));if(k<1){fit=k*.97;show();if([...box.querySelectorAll('.gk')].some(e=>e.scrollWidth>e.clientWidth)){fit*=.93;show()}}}
- app.onclick=e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.y){y=b.dataset.y;cap='';size();tabs.querySelector(`[data-y="${y}"]`).focus();return}
-  if(!b.dataset.k){for(const k in IF)delete IF[k];cap='';show();return}
-  const k=b.dataset.k,[i,j]=k.split(',').map(Number),q=T[i][1][j];if(!q[2]){IF[k]=IF[k]===2?0:(IF[k]||6)-1;if(!IF[k])delete IF[k]}
-  const v=of(i,j);cap=`<b>${esc(q[0])}</b>, ${q[1]}학점, ${v?(v==='P'?'Pass':v+'점'):'아직 점수 없음'}${!q[2]&&v?' (넣어 본 점수)':''}`;show();box.querySelector(`[data-k="${k}"]`).focus({preventScroll:true})};
- let w=innerWidth;onresize=()=>{if(innerWidth!==w){w=innerWidth;size()}};size()}
+  let C=0,P=0;const old=app.querySelector('.gl'),keep=old?old.scrollLeft:null,any=Object.keys(IF).length>0;
+  // got = 이수한 학점(Pass 포함), c·p = 평균에 드는 학점과 점수, m = 넣어 본 점수가 있나
+  const R=T.map(([name,l],i)=>{let c=0,p=0,got=0,all=0,m=false;const q=l.map((x,j)=>{const k=i+','+j,v=x[2]||IF[k]||0;all+=x[1];if(v)got+=x[1];if(num(v)){c+=x[1];p+=v*x[1]}if(!x[2]&&v)m=true;return{k,name:x[0],cr:x[1],v,fixed:!!x[2],ic:x[3]}});
+   C+=c;P+=p;const end=got===all;return{name,q,all,got,m,end,avg:c&&(m||end||i<L)?f(p/c):'',cum:C?f(P/C):''}});
+  const r=R[sel],u=on=>on?' class="v"':'';
+  app.innerHTML=`<div><div class="gn"><small>지금 누적</small><b${u(any)}>${R[L].cum||'아직 없음'}</b><small>${any?'넣어 본 점수까지':'이수한'} ${C}학점의 평균</small></div><div class="gl"><div><span>학기</span><em>학기 평점</em><em>누적</em></div>${R.map((x,i)=>`<button data-s="${i}" aria-pressed="${i===sel}"><span>${esc(x.name)}</span><em${u(x.m)}>${x.avg||'진행 중'}</em><em${u(x.m||any&&i===L)}>${x.cum}</em></button>`).join('')}</div></div>
+<div><div class="gh"><b>${esc(r.name)}</b><span>${r.end?r.all+'학점':`${r.all}학점 중 ${r.got}학점 점수 나옴`}${r.avg?`, 학기 평점 ${r.avg}`:''}</span></div><div class="gq">${r.q.map(x=>{const t=x.fixed?'div':'button',s=x.v?`<b${u(!x.fixed)}>${x.v==='P'?'Pass':x.v}</b>`:'<s>점수 전</s>';return`<${t}${x.fixed?'':` data-k="${x.k}"`}><p>${icon(x.ic)}${s}</p><q><span>${esc(x.name)}</span><em>${x.cr}학점</em></q></${t}>`}).join('')}</div><div class="gc" aria-live="polite">${any?'점선 밑줄은 넣어 본 점수예요<button data-r>지우기</button>':r.q.some(x=>!x.fixed)?'흐린 과목을 누르면 점수를 넣어 볼 수 있어요':''}</div></div>`;
+  const n=app.querySelector('.gl');n.scrollLeft=keep===null?n.scrollWidth:keep}
+ app.onclick=e=>{const b=e.target.closest('button');if(!b)return;const{s,k}=b.dataset;
+  if(s)sel=+s;else if(k){IF[k]=IF[k]===2?0:(IF[k]||6)-1;if(!IF[k])delete IF[k]}else for(const x in IF)delete IF[x];
+  show();const n=s?app.querySelector(`[data-s="${s}"]`):k&&app.querySelector(`[data-k="${k}"]`);if(n)n.focus({preventScroll:true})};
+ show()}
 async function get(f='study.enc'){const k=(location.hash.match(/k=([^&]+)/)||[])[1];if(!k)throw new Error('열쇠가 없는 주소예요');
  const r=await fetch(f+'?'+Math.floor(Date.now()/3e5));if(!r.ok)throw new Error('자료를 불러오지 못했어요');return decrypt(await r.json(),b64(k))}
 (async()=>{try{if(VIEW==='grade'){const g=await get('grades.enc');grade(g);document.addEventListener('visibilitychange',async()=>{if(document.hidden)return;try{const n=await get('grades.enc');if(JSON.stringify(n.t)!==JSON.stringify(g.t)){g.t=n.t;grade(g)}}catch(e){}});return}const j=await get();J=j;got=Date.now();load(j);if(VIEW==='shelf'){if(!j.b)throw new Error('책 목록을 불러오는 중이에요. 잠시 뒤 다시 열어 주세요');shelf(j.b);bc?.postMessage({ask:1});CV=await get('covers.enc');fill()}else VIEW==='habit'?habit():start();fresh()}catch(e){app.innerHTML=`<p class="msg">${esc(e.message)}</p>`}})();
