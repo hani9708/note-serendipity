@@ -71,4 +71,4 @@
 - `next/index.html` — 화면. `next.enc`를 주소 `#` 뒤 `n=`(이 위젯만의 열쇠)로 풀고, `k=`(책장 열쇠)가 있으면 `shelf/books.enc`로 이미 펼친 책을 바로 뺀다.
 - `next/next.enc` — 매일 예약 작업이 책 DB를 읽고, 바뀐 게 있을 때만 main에 새로 올린다. 다른 파일은 건드리지 않는다.
 - `next/seal.py` — 평문 ↔ 암호문. 열쇠는 환경 변수 `NEXT_BOOK_KEY`로만 받는다. 평문·열쇠는 커밋하지 않는다 (작업 폴더 밖 임시 파일에만).
-- 평문: `{updated, seen, groups:[{name, books:[{id, t, a, p, isbn, why, but}]}]}` — `books`는 추천 순서, `why`는 48자·`but`은 36자까지(넘으면 임베드에서 잘린다), `seen`은 지난번에 본 책 상태(바뀐 게 있는지 비교용).
+- 평문: `{updated, seen, groups:[{name, books:[{id, t, a, p, isbn, cover, why, but}]}]}` — `books`는 추천 순서, `why`는 48자·`but`은 36자까지(넘으면 임베드에서 잘린다), `cover`는 ISBN이 없는 책만(노션 책 페이지 `표지`의 https 주소), `seen`은 지난번에 본 책 상태(바뀐 게 있는지 비교용).
