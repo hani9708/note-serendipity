@@ -80,7 +80,7 @@ $('theme').onclick = () => {
 applyTheme(themeNow());
 addEventListener('storage', e => { if (e.key === THEME_KEY) applyTheme(e.newValue || 'auto'); });
 
-const RATIO = 1.48, SHOWN = 4;   // 맨 앞 표지 104px일 때 더미 폭 152px, 칸이 좁으면 비율대로 줄인다
+const RATIO = 1.48, SHOWN = 4;   // 맨 앞 표지 104px일 때 더미 폭 152px, 칸이 좁으면 비율대로 줄이고 넓으면(전체 폭 임베드) 1.45배까지 키운다
 function group(g) {
   const box = el('section', 'g'), order = g.books.slice(), n = order.length;
   const h = el('h2', '', g.name), count = el('span'); h.append(count);
@@ -96,7 +96,7 @@ function group(g) {
     return [b, c];
   }));
   function place() {
-    const f = Math.min(1, (box.clientWidth || 152) / 152), W = 104 * f;
+    const bw = box.clientWidth || 152, f = Math.min(bw / 152, Math.max(1, Math.min(1.45, bw / 200))), W = 104 * f;
     st.style.height = W * RATIO + 'px';
     order.forEach((b, i) => {
       const c = covers.get(b), k = Math.min(i, SHOWN - 1), w = W - k * 6 * f;
