@@ -38,7 +38,8 @@ def check(d):
         assert 1 <= len(pick["books"]) <= 3, "짚어 줄 책은 1~3권"
         for b in pick["books"]:
             assert b["id"] in seen, f"더미에 없는 책을 짚음: {b['id']}"
-            assert 0 < len(b["why"]) <= 55 and len(b.get("but") or "") <= 36, f"짚은 이유가 길거나 비었음: {b['id']}"
+            assert 0 < len(b["why"]) <= 48 and len(b.get("but") or "") <= 36, f"짚은 이유가 길거나 비었음: {b['id']}"
+            assert "『" in b["why"], "짚은 이유에는 방금 덮은 책 제목을 『』로 넣는다"
     return d
 
 
