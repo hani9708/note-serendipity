@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>취미 메뉴판</title>
+<style>
+/* Dashboard 「취미 메뉴판」 (2026-12-25, 국자가 고른 시안 = 입체 아이콘). 쉬고 싶을 때 뭘 할지 떠오르게 하는 판이라 노는 것만 있고 날짜·체크·밀림 표시는 넣지 않는다.
+   바로 아래 「하루 기록」(days/)과 글자 크기·색·일곱 칸 세로줄이 맞는다 — 한쪽을 바꾸면 같이 바꿀 것 */
+:root{--bg:#fff;--fg:#37352f;--mu:#787774;--li:#e9e9e7;--hov:#fafaf9;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#191919;--fg:rgba(255,255,255,.86);--mu:rgba(255,255,255,.6);--li:rgba(255,255,255,.09);--hov:rgba(255,255,255,.03);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#191919;--fg:rgba(255,255,255,.86);--mu:rgba(255,255,255,.6);--li:rgba(255,255,255,.09);--hov:rgba(255,255,255,.03);color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
+body{margin:0;padding:6px 4px 4px;font:14px/1.55 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:var(--fg);background:var(--bg);word-break:keep-all;overflow-wrap:anywhere}
+h1{font-size:15px;font-weight:600;line-height:1.55;margin:0 0 9px}
+.row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--li);min-height:184px}
+.c{padding:14px 10px 8px;border-right:1px solid var(--li);transition:background .15s}
+.c:last-child{border-right:0}.c:hover{background:var(--hov)}
+.i{height:50px;display:flex;align-items:flex-end}.i img{display:block;transform-origin:0 100%;transition:transform .15s}
+.c:hover .i img{transform:scale(1.12)}
+h2{font-size:13px;font-weight:600;line-height:1.5;margin:10px 0 0}
+.t{display:block;margin-top:7px;font-size:12px;line-height:1.45;color:inherit;text-decoration:none}h2+.t{margin-top:4px}
+a.t:hover span{text-decoration:underline;text-underline-offset:3px}
+.t span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.t small{display:block;color:var(--mu);font-size:10.5px;line-height:1.35;margin-top:1px}
+:focus-visible{outline:2px solid rgb(110,138,178);outline-offset:2px;border-radius:3px}
+/* 좁으면 줄이지 않고 옆으로 민다: 노션 임베드는 높이가 기기마다 같아서 아래로 늘리면 잘린다 */
+@media(max-width:899px){.row{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:150px;overflow-x:auto;scrollbar-width:none}.row::-webkit-scrollbar{display:none}}
+@media(prefers-reduced-motion:reduce){.c,.i img{transition:none}}
+</style></head><body>
+<h1>취미 메뉴판</h1><main class="row" id="app"></main>
+<script>
+// 소설 = ../shelf/books.enc 「읽는 중」, 영상·게임 = ../archive/media.enc 「관람중」(r). 둘 다 맥이 매시간 올리는 것을 읽기만 한다. 최근에 시작한 것부터 두 개까지.
+// 그림·릴레이 = menu.enc {draw:[{t,s,u}], relay:[{t,s,u}]} (노션에 기록이 없는 칸). 산책·잠은 이름만.
+// 열쇠는 주소 # 뒤 k=<책장 열쇠>. 책 at(읽은 쪽)·작품 w(보는 곳)는 자료에 있을 때만 작게 적는다
+const THEME_KEY='widget-theme';
+function applyTheme(t){const r=document.documentElement;if(t==='light'||t==='dark')r.dataset.theme=t;else delete r.dataset.theme}
+try{applyTheme(localStorage.getItem(THEME_KEY)||'auto')}catch(e){}
+addEventListener('storage',e=>{if(e.key===THEME_KEY)applyTheme(e.newValue||'auto')});
+
+const b64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function hmac(key,data){return new Uint8Array(await crypto.subtle.sign('HMAC',key,data))}
+function cat(...p){const o=new Uint8Array(p.reduce((n,x)=>n+x.length,0));let i=0;for(const x of p){o.set(x,i);i+=x.length}return o}
+async function decrypt(blob,rawKey){
+ const key=await crypto.subtle.importKey('raw',rawKey,{name:'HMAC',hash:'SHA-256'},false,['sign']);
+ const n=b64(blob.n),c=b64(blob.c),t=b64(blob.t);
+ const tag=(await hmac(key,cat(new TextEncoder().encode('tag'),n,c))).slice(0,16);
+ if(tag.length!==t.length||tag.some((x,i)=>x!==t[i]))throw new Error('열쇠가 맞지 않아요');
+ const out=new Uint8Array(c.length);
+ for(let i=0,ctr=0;i<c.length;i+=32,ctr++){const cb=new Uint8Array(4);new DataView(cb.buffer).setUint32(0,ctr);const ks=await hmac(key,cat(n,cb));for(let j=0;j<32&&i+j<c.length;j++)out[i+j]=c[i+j]^ks[j]}
+ return JSON.parse(new TextDecoder().decode(out))}
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const link=u=>/^https:\/\//.test(u||'')?u:'';
+const CELLS=[['draw','그림',48,45],['novel','소설',48,39],['video','영상',37,50],['game','게임',48,37],['relay','릴레이',48,34],['walk','산책',48,48],['sleep','잠',48,46]];
+const item=x=>{const u=link(x.u),b=`<span>${esc(x.t)}</span>${x.s?`<small>${esc(x.s)}</small>`:''}`;
+ return u?`<a class="t" href="${esc(u)}" target="_blank" rel="noopener">${b}</a>`:`<div class="t">${b}</div>`};
+function draw(d){document.getElementById('app').innerHTML=CELLS.map(([k,n,w,h])=>`<section class="c"><div class="i"><img src="icons/${k}.png" width="${w}" height="${h}" alt=""></div><h2>${n}</h2>${(d[k]||[]).map(item).join('')}</section>`).join('')}
+
+const recent=(a,b)=>String(b.on||'').localeCompare(String(a.on||''));
+const top2=a=>a.sort(recent).slice(0,2);
+const short=t=>t.length>14?t.split(/\s*[:：]\s/)[0]:t;   // 긴 게임 이름은 부제를 뺀다
+function build(books,media,own){
+ const now=(media&&media.items||[]).filter(x=>x.r).map(x=>({t:short(x.t),on:x.s,u:x.u,k:x.k,s:x.w||(x.k==='game'&&/steam/.test(x.p||'')?'Steam':'')}));
+ return{draw:own&&own.draw,relay:own&&own.relay,
+  novel:top2((books&&books.books||[]).filter(b=>b.status==='읽는 중'&&/소설/.test(b.cat||'')).map(b=>({t:b.title,on:b.start,u:b.url,s:b.at?b.at+'쪽까지':''}))),
+  video:top2(now.filter(x=>x.k!=='game')),game:top2(now.filter(x=>x.k==='game'))}}
+async function load(k){
+ const raw=b64(k),get=async f=>decrypt(await(await fetch(f,{cache:'no-store'})).json(),raw).catch(()=>null);
+ const r=await Promise.all(['../shelf/books.enc','../archive/media.enc','menu.enc'].map(f=>get(f).catch(()=>null)));
+ return r.some(Boolean)?build(...r):null}
+let seen='';
+async function show(k){const d=await load(k);if(!d)return;const s=JSON.stringify(d);if(s!==seen){seen=s;draw(d)}}
+draw({});   // 못 읽어도 일곱 가지 이름은 보인다
+const k=new URLSearchParams(location.hash.slice(1)).get('k');
+if(k){show(k);setInterval(()=>show(k),18e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)show(k)})}
+</script></body></html>
