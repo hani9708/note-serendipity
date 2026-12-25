@@ -92,6 +92,24 @@
     box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 2px 5px rgba(0,0,0,.14); transition: transform .2s, opacity .2s; }
   .pt.none { display: grid; place-items: center; font-size: 10px; color: var(--muted); text-align: center; padding: 3px; line-height: 1.25; word-break: keep-all; overflow: hidden; }
   .pt:hover { transform: translateY(-2px); }
+  /* 12-25 국자 「A로 가되」: 별점이 깎이는 이유 = 이유 한 줄마다 별 칸에 포스터를 겹쳐 쌓기. 분류는 why.json(작품 id만), 별은 DATA.works에서 바로 센다 */
+  .why { display: grid; grid-template-columns: 200px .8fr 1.05fr 2.2fr .9fr .8fr; column-gap: 12px; }
+  .why > * { border-top: 1px solid var(--line); padding: 10px 0 9px; min-width: 0; }
+  .why .hd { border: 0; padding: 0 0 6px; text-align: center; color: #c9a227; font-size: 12px; letter-spacing: .02em; white-space: nowrap; }
+  .why .hd i { display: none; font-style: normal; }
+  .why .nm { padding-right: 12px; font-size: 12px; align-self: stretch; }
+  .why .nm b { display: block; font-family: "Noto Serif KR", serif; font-weight: 600; font-size: 14.5px; line-height: 1.5; word-break: keep-all; }
+  .why .nm .mk { background-size: 100% 46%; --c: var(--tag-low); }
+  .why .c { display: flex; align-items: center; justify-content: center; min-height: 76px; --w: 38px; }
+  .why .c span { flex: 0 1 calc(var(--w) + 4px); min-width: 0; }
+  .why .c span:last-child { flex: none; width: var(--w); }
+  .why .c .pt { width: var(--w); }
+  @media (max-width: 700px) {   /* 폰: 이유는 한 줄로 위에, 별 칸은 「★3」처럼 짧게 */
+    .why { grid-template-columns: 30px 60px minmax(0, 1fr) 30px 30px; column-gap: 8px; }
+    .why .hd.e, .why .hd b { display: none; } .why .hd i { display: inline; }
+    .why .nm { grid-column: 1 / -1; padding: 10px 0 0; } .why .nm b { display: inline; margin-right: 8px; }
+    .why .c { border-top: 0; min-height: 58px; --w: 28px; }
+  }
 
   /* 축: 1~5점 칸 */
   .axes { display: grid; grid-template-columns: 40px 1fr 92px; gap: 9px 12px; align-items: end; }
@@ -624,10 +642,25 @@ function todoSec(m) {
     '', 'wide');
 }
 
+// 별점이 깎이는 이유 (12-25): 한줄평을 읽고 나눈 목록은 why.json(작품 id만, 제목·글 없음). 새 한줄평은 매일 예약 작업이 읽고 더한다. 파일이 없으면 이 칸만 안 나온다
+let WHY = window.PREVIEW_WHY || null;
+const WHY_ROWS = [['look', '배우·화면·액션만 좋았다'], ['harsh', '자극이 과했다'], ['drag', '이야기가 늘어졌다'], ['lead', '주인공에게 정이 안 갔다']];
+const starsOf = id => (String((W(id) || {}).st || '').split('·')[0].match(/★/g) || []).length;   // 종합 별
+function whySec() {
+  if (!WHY) return '';
+  const rows = WHY_ROWS.map(([k, name]) => { const ids = (WHY[k] || []).filter(starsOf); return { k, name, ids, low: ids.filter(id => starsOf(id) <= 3).length }; }).filter(r => r.ids.length);
+  if (!rows.length) return '';
+  const look = rows.find(r => r.k === 'look');
+  const head = look && look.low / look.ids.length >= .8 ? '<span class="mk" style="--c:var(--tag-low)">배우나 화면만</span> 좋으면 별 세 개에서 멈춰요.' : '';
+  const body = '<div class="hd e"></div>' + [1, 2, 3, 4, 5].map(n => `<div class="hd"><b style="font-weight:400">${'★'.repeat(n)}</b><i>★${n}</i></div>`).join('') +
+    rows.map(r => `<div class="nm"><b>${r.name}</b><span class="mk">${r.low === r.ids.length ? `${r.low}편 모두` : `${r.ids.length}편 중 ${r.low}편이`} 3점 이하</span></div>` +
+      [1, 2, 3, 4, 5].map(n => `<div class="c">${r.ids.filter(id => starsOf(id) === n).map(id => `<span>${poster(id)}</span>`).join('')}</div>`).join('')).join('');
+  return sec('별점이 깎이는 이유', '한줄평에 그렇게 쓴 작품이 받은 별', head, `<div class="why">${body}</div>`, 'wide');
+}
 function renderMedia() {
   const m = DATA.media;
   document.getElementById('app').innerHTML = heroMedia(m) +
-    `<div class="grid">${[driveSec(m), axesSec(m), genreSec(m), yearsSec(m), wordsSec(m), publicSec(m), peopleSec(m), bingeSec(m), todoSec(m)].join('')}</div>`;
+    `<div class="grid">${[whySec(), driveSec(m), axesSec(m), genreSec(m), yearsSec(m), wordsSec(m), publicSec(m), peopleSec(m), bingeSec(m), todoSec(m)].join('')}</div>`;
   const first = DATA.media.words.pos[0]; if (first) showQuote('pos|' + first[0]);
 }
 
@@ -900,6 +933,7 @@ function notice(text) { document.getElementById('app').innerHTML = `<p class="no
       const mb = await (await fetch('../archive/media.enc', { cache: 'no-store' })).json();
       for (const it of (await decrypt(mb, b64(k))).items || []) { const id = (String(it.u).match(/[0-9a-f]{32}/) || [])[0]; if (id) SPINES[id] = it; }
     } catch (e) {}
+    if (VIEW !== 'reading') try { WHY = await (await fetch('why.json', { cache: 'no-store' })).json(); } catch (e) {}
     render();
   } catch (e) { notice('취향 분석을 불러오지 못했어요.'); }
 })();
