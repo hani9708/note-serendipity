@@ -102,7 +102,7 @@ function col(d,i){
  if(v.fin){const b=v.fin;used=true;t+=`${pic(b.c)}<div class="cap">${ic('bk')}『${esc(b.t)}』${stars(b.st)?`<br><span class="st">${stars(b.st)}</span>`:''}</div>${b.rv?`<p>${ic('msg')}<span class="cl">「${esc(b.rv)}」</span></p>`:''}`}
  const mline=(x,first)=>`${first?pic(x.p):''}<div class="cap"${first?'':' style="color:var(--fg)"'}>${ic(x.k==='game'?'gm':'fl')}${esc(x.t)}${stars(x.st)?` <span class="st">${stars(x.st)}</span>`:''}</div>${x.rv?`<p>${ic('msg')}<span class="cl">「${esc(x.rv)}」</span></p>`:''}`;
  [...shows,...games].forEach(x=>{t+=mline(x,!used);used=true});
- if(!used&&v.read){t+=`${pic(v.read.c,1)}<div class="cap">${ic('bk')}『${esc(v.read.t)}』 읽는 중</div>`}
+ (v.beg||[]).forEach(b=>{t+=`${used?'':pic(b.c,1)}<div class="cap">${ic('bk')}『${esc(b.t)}』 읽기 시작</div>`;used=true});
  const q=v.q||[];
  if(q.length){const [qt,b]=q[0];t+=`<p>${ic('hl')}<span class="cl"><mark>${esc(qt)}</mark></span><small>『${esc(b)}』${q.length>1?` 외 밑줄 ${q.length-1}개`:''}</small></p>`}
  const n=v.n||[];
@@ -132,9 +132,8 @@ function mix(b,v){
  for(const k in T){const o=T[k],ks=Object.keys(o.d).sort();let c=0;ks.forEach((d,i)=>{c+=o.d[d];if(d>=v.from)((days[d]??={}).st??=[]).push({n:o.n,m:o.d[d],c,k:i+1,fin:o.done&&i===ks.length-1,tp:o.tp})})}
  for(const id in v.t){const[n,done,d]=v.t[id];if(done&&d>=v.from&&d<=today&&!T[id]){const g=days[d]??={};(g.done??=[]).push(n);if(EXAM.test(n))g.exam=1}}
  for(const k in days){const g=days[k];if(k<v.from)continue;g.st?.sort((p,q)=>q.m-p.m);
-  if(!Object.keys(g).some(x=>x!=='read')){delete days[k];continue}
-  const was=b.days[k]?.done;if(was&&g.done)g.done.sort((p,q)=>(was.indexOf(p)+1||99)-(was.indexOf(q)+1||99));
-  if(!b.days[k]&&b.rd&&!g.fin)g.read=b.rd}
+  if(!Object.keys(g).length){delete days[k];continue}
+  const was=b.days[k]?.done;if(was&&g.done)g.done.sort((p,q)=>(was.indexOf(p)+1||99)-(was.indexOf(q)+1||99))}
  return{...b,days,today}}
 async function pull(k){
  if(!B.r)return;const hk=await crypto.subtle.importKey('raw',b64(k),{name:'HMAC',hash:'SHA-256'},false,['sign']);
