@@ -4,7 +4,8 @@
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#191919;--fg:rgba(255,255,255,.88);--mu:rgba(255,255,255,.6);--fa:rgba(255,255,255,.46);--li:rgba(255,255,255,.1);--bd:rgba(255,255,255,.1);--ac:#8fabd6;--rd:#e0766e}}
 :root[data-theme="dark"]{--bg:#191919;--fg:rgba(255,255,255,.88);--mu:rgba(255,255,255,.6);--fa:rgba(255,255,255,.46);--li:rgba(255,255,255,.1);--bd:rgba(255,255,255,.1);--ac:#8fabd6;--rd:#e0766e}
 *{box-sizing:border-box;margin:0;min-width:0}
-html{scrollbar-width:none}html.st{scrollbar-width:thin}html:not(.st)::-webkit-scrollbar{display:none}
+html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
+.more{position:fixed;left:0;right:0;bottom:0;height:36px;background:linear-gradient(transparent,var(--bg));pointer-events:none;opacity:0;transition:opacity .15s}.more.on{opacity:1}
 body{padding:1px 3px 1px 1px;background:var(--bg);color:var(--fg);font:12.5px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
 a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
 button:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:3px}
@@ -37,7 +38,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:
 @media(min-width:480px){.card.step{max-width:none;display:grid;grid-template-columns:1fr 1fr;gap:0 32px;padding:14px 16px 10px}.step .ft{grid-column:1/-1;border-top:0;padding-top:4px}.step .gap{padding-top:0}}
 @media(hover:hover){.r:hover .b{transform:scale(1.1)}a:hover{text-decoration:underline;text-underline-offset:3px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style></head><body><main id="app"><p class="msg">불러오는 중</p></main>
+</style></head><body><main id="app"><p class="msg">불러오는 중</p></main><div class="more"></div>
 <script>/*DEMO*/</script>
 <script>
 const THEME_KEY='widget-theme';
@@ -215,7 +216,10 @@ function drawMonth(){
  +words+'</div>'
  +foot(M.fam>0?`가족이 쓴 ${won(M.fam)}은 뺐어요`:'')}
 const DRAW={plan:drawPlan,area:drawArea,step:drawStep,month:drawMonth};
-function draw(){document.documentElement.classList.toggle('st',V!=='plan'||TAB);if(!D){if(TAB)app.innerHTML=card()+`<p class="msg">${esc(st(OPOF[V]).msg||'불러오는 중')}</p></div>`;else if(st(OPOF[V]).msg)app.innerHTML=`<p class="msg">${esc(st(OPOF[V]).msg)}</p>`;return}DRAW[V]()}
+/* 스크롤 막대 대신, 아래에 더 있을 때만 끝을 흐리게 */
+const more=()=>document.querySelector('.more').classList.toggle('on',document.documentElement.scrollHeight-innerHeight-scrollY>6);
+addEventListener('scroll',more,{passive:true});addEventListener('resize',more);new ResizeObserver(more).observe(app);
+function draw(){if(!D){if(TAB)app.innerHTML=card()+`<p class="msg">${esc(st(OPOF[V]).msg||'불러오는 중')}</p></div>`;else if(st(OPOF[V]).msg)app.innerHTML=`<p class="msg">${esc(st(OPOF[V]).msg)}</p>`;return}DRAW[V]()}
 function use(v){V=v;const s=st(OPOF[v]);D=s.D||null;read=s.read||null;err=!!s.err;open=OPEN[v];draw()}
 app.addEventListener('click',e=>{const tb=e.target.closest('[data-tab]');if(tb){use(tb.dataset.tab);app.querySelector('[aria-selected=true]').focus({preventScroll:true});scrollTo(0,0);load();return}
  const b=e.target.closest('[data-d]');if(!b)return;const k=b.dataset.d;open.has(k)?open.delete(k):open.add(k);draw();app.querySelector(`[data-d="${k}"]`)?.focus({preventScroll:true})});
