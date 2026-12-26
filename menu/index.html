@@ -27,7 +27,7 @@ input{height:28px;font-size:16px;padding:0 7px;border:1px solid var(--mut);borde
 .tb{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0 2px;border-top:1px solid var(--line);margin-top:10px;padding-top:6px;align-items:start}
 .tb button{display:block;padding:5px 2px 5px 8px;border-radius:5px}.tb button:hover,.tb .on{background:var(--on)}.tb .n{display:flex;align-items:center;gap:6px;font-weight:600}.tb .n .e{font-size:14px}.tb small{display:block;font-size:10.5px;letter-spacing:-.02em;line-height:1.4;color:var(--mut);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .src{font-size:10.5px;line-height:1.4;margin-top:2px;color:var(--fnt)}.src a{color:inherit;text-decoration:none;border-bottom:1px solid var(--line)}.src a:hover{color:var(--ink)}.src+.ft{margin-top:7px}
-.mr:first-child{padding-left:0}.mr .no{margin:0}
+.mr:first-child{padding-left:0}.mr:first-child i:first-child{margin-left:0}.mr .no{margin:0}
 .tb .n{white-space:nowrap}
 .hd a{color:inherit;text-decoration:none}.hd a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
 .ob>a{display:block;transition:transform .18s}.ev a{display:block;transition:transform .18s}@media(hover:hover){.ob>a:hover,.ev a:hover{transform:translateY(-3px)}}
@@ -58,7 +58,8 @@ async function decrypt(blob,rawKey){
  return JSON.parse(new TextDecoder().decode(out))}
 
 
-const C=[['video','영상','🍿'],['game','게임','🎮'],['novel','소설','📖'],['draw','그림','🎨'],['relay','릴레이','💌'],['walk','산책','👟'],['sleep','잠','🌙']],by=k=>C.find(c=>c[0]===k),MINE=['draw','relay','walk','sleep'];
+// 추천과 「아무거나」는 혼자 하는 것(SOLO)만. 영상·게임은 칸만 맨 뒤에 둔다(국자 12-26)
+const C=[['novel','소설','📖'],['draw','그림','🎨'],['relay','릴레이','💌'],['walk','산책','👟'],['sleep','잠','🌙'],['video','영상','🍿'],['game','게임','🎮']],SOLO=['novel','draw','relay','walk','sleep'],by=k=>C.find(c=>c[0]===k),MINE=['draw','relay','walk','sleep'];
 const DO={video:['보기','보는','본'],game:['하기','하는','한'],novel:['읽기','읽는','읽은']};
 let D={video:[],game:[],novel:[]},F={},base={},edits={},key='',got={};
 const own=k=>edits[k]||base[k]||[],items=k=>D[k]||own(k);
@@ -126,60 +127,66 @@ function facts(books,media,month){
 /* 지금 추천 (국자 12-26 「연구결과 베이스의 좋은 추천」). 까닭은 논문이 실제로 말하는 만큼만 적고, 출처를 함께 보인다.
    아침 = 산책: 아침 햇빛을 본 날 밤 잠의 질이 더 좋았다(일기 연구). 낮 = 산책: 낮에 밖에 있는 시간과 기분·불면 증상(UK Biobank, 관찰).
    오후 1–3시 = 낮잠: 10–60분 모두 기분이 나아졌고 30분이 가장 알맞음(교차 실험). 대학생은 늦은 낮잠일수록 늦게 잤다(Rea 2022, 10.1016/j.sleh.2022.05.002).
-   해 진 뒤~자기 3시간 전 = 릴레이·게임·그림: 휴대폰·컴퓨터처럼 주고받는 화면은 자기 전 두 시간을 피한다(Brosnan 2024; 16–25세 문헌고찰 Brautsch 2023, 10.1016/j.smrv.2022.101742).
-     게임은 150분 하면 50분보다 잠이 줄었다(King 2013, 10.1111/j.1365-2869.2012.01060.x). 그림에 맞는 시각을 말하는 연구는 찾지 못해 이 칸에 함께 둔다.
+   해 진 뒤~자기 2시간 전 = 릴레이·그림: 휴대폰·컴퓨터처럼 주고받는 화면은 자기 전 두 시간을 피한다(Brosnan 2024; 16–25세 문헌고찰 Brautsch 2023, 10.1016/j.smrv.2022.101742).
+     그림에 맞는 시각을 말하는 연구는 찾지 못해 이 칸에 함께 둔다.
      무엇을 그릴지(국자 12-26 질문): 개인 맞춤이 아니라 넓은 추천만. 슬픈 일을 그린 쪽보다 상관없는 것(집)을 그린 쪽이 나았고(Drake & Winner 2012, 슬픔을 일으킨 뒤),
      색칠·자유 그림 모두 시험 불안을 낮췄다(Carsley 2020)
-   자기 3시간~1시간 반 전 = 영상: 같은 문헌고찰에서 TV는 나쁜 잠과 이어지지 않았고, 몰아 보기만 이어졌다. 자기 1시간 반 전부터 = 소설: 무작위 시험 */
+   자기 2시간 전부터 = 소설: 무작위 시험
+   잘 시간 = 잠이 안 올 때 피할 것(NO, 국자 12-26). 날마다 하나씩 돌아가며 먼저 보이고, 나머지는 단추로 */
 const P=(s,by,doi)=>({s,by,doi}),SAY={
  morning:P(`아침 햇빛을 본 날은 그날 밤 ${mk('잠의 질')}이 더 좋았어요.`,'성인 103명의 일기, 2025','10.1177/13591053241262643'),
  day:P(`낮에 밖에 오래 있는 사람일수록 ${mk('기분이 가라앉는 일')}이 적었어요.`,'영국 40만 명 관찰, 2021','10.1016/j.jad.2021.08.056'),
  nap:P(`졸리면 ${mk('30분')}이 알맞아요. 네 시간 뒤까지 기분이 더 좋았어요.`,'청년 32명 실험, 2023','10.1093/sleep/zsad025'),
  relay:P(`자기 전 두 시간에 주고받는 화면을 볼수록 ${mk('늦게 잠들었어요.')}`,'11–14세 79명 관찰, 2024','10.1001/jamapediatrics.2024.2914'),
- game:P(`머리 쓰는 일 뒤에 가벼운 게임을 하면 ${mk('기분이 돌아왔어요.')}`,'무작위 실험, 2017','10.1177/0018720817715360'),
  draw:{...P(`슬픈 일보다 ${mk('상관없는 것')}을 그린 쪽이 기분이 더 나아졌어요. 손이 안 가면 색칠도 좋아요.`,'대학생 170명 실험, 2012','10.1037/a0026909'),and:['색칠은 대학생 167명 실험, 2020','10.1080/07448481.2019.1583239']},
- video:P(`몰아 보는 사람은 잠의 질이 낮았고, ${mk('평소처럼 보는 건')} 관계없었어요.`,'18–25세 423명 설문, 2017','10.5664/jcsm.6704'),
  novel:P(`침대에서 책을 읽은 쪽은 ${mk('42%')}가 잠이 나아졌어요. 안 읽은 쪽은 28%.`,'991명 무작위 시험, 2021','10.1186/s13063-021-05831-3')};
+const NO=[
+ ['시계','잠이 안 와도 <b>시계</b>는 보지 마세요.',P(`시계를 본 쪽은 걱정이 늘고 ${mk('잠드는 데 더 오래')} 걸렸어요.`,'60명 실험, 2007','10.1016/j.jbtep.2005.07.004')],
+ ['누워서 휴대폰','누워서 <b>휴대폰</b>은 보지 마세요.',P(`누워서 화면을 한 시간 더 보는 사람은 불면이 더 흔했고 ${mk('24분 덜')} 잤어요.`,'대학생 4만 5천 명 설문, 2025','10.3389/fpsyt.2025.1548273')],
+ ['애쓰기','<b>빨리 자려고 애쓰지</b> 마세요.',P(`오히려 편하게 깨어 있어 보기로 한 쪽이 ${mk('불면이 더')} 나아졌어요.`,'시험 10건 종합, 2022','10.1111/jsr.13464')],
+ ['누워 버티기','잠이 안 오는데 <b>계속 누워 있지</b> 마세요.',P(`일어났다가 졸릴 때 다시 눕는 방법을 쓴 쪽이 ${mk('더 빨리')} 잠들었어요.`,'시험 11건 종합, 2024','10.1111/jsr.14002')],
+ ['걱정','떠오르는 <b>걱정을 따라가지</b> 마세요.',P(`흥미로운 장면을 자세히 떠올린 쪽이 ${mk('더 빨리')} 잠들었어요.`,'불면이 있는 41명 실험, 2002','10.1016/s0005-7967(01)00012-2')]];
+let no=null;const night=()=>{const h=now().h;return h>=BED-2||h<5},tip=()=>no??Math.floor(now().day-(now().h<5?1:0))%NO.length;   // 자정이 지나도 그날 밤 것이 그대로
 const BED=22,TZ='Europe/Budapest',LAT=47.4979,LON=19.0402;
 const now=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:TZ,year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,+x.value]));const u=Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute),off=Math.round((u-Math.floor(Date.now()/6e4)*6e4)/36e5);return{h:p.hour+p.minute/60,day:Math.floor(u/864e5),wd:new Date(u).getUTCDay(),n:Math.floor((u-Date.UTC(p.year,0,1))/864e5)+1,off}};
 const sun=t=>{const g=2*Math.PI/365*(t.n-.5),eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g)),d=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g),L=LAT*Math.PI/180,a=Math.acos(Math.cos(90.833*Math.PI/180)/(Math.cos(L)*Math.cos(d))-Math.tan(L)*Math.tan(d))*180/Math.PI,m=720-4*LON-eq;return[(m-4*a)/60+t.off,(m+4*a)/60+t.off]};
 const clock=h=>{const m=Math.round(h*60),H=Math.floor(m/60);return`${H%12||12}시${m%60?' '+m%60+'분':''}`},ap=h=>(h<12?'오전 ':'오후 ')+clock(h),span=h=>{const m=Math.round(h*6)*10,H=Math.floor(m/60);return[H?H+'시간':'',m%60?m%60+'분':''].filter(Boolean).join(' ')};
 
 function rec(){const t=now(),[up,down]=sun(t),h=t.h,go=(ks,why)=>{const o=ks.filter(k=>MINE.includes(k)||items(k).length),q=o.length?o:ks,k=q[t.day%q.length],n=items(k).length;return{k,i:n?Math.floor(t.day/q.length)%n:-1,why:why||SAY[k]}};
- if(h>=BED||h<5)return go(['sleep'],{s:'잘 시간이에요.'});
- if(h>=BED-1.5)return go(['novel']);
- if(h>=BED-3)return go(['video']);
+ if(h>=BED||h<5)return{k:'sleep',i:-1,why:{s:''}};
+ if(h>=BED-2)return go(['novel']);
  if(h<12)return go(['walk'],h<up?{...SAY.morning,l:`${clock(up)}에 해가 뜨면 산책하기 좋아요.`}:SAY.morning);
  if(h>=13&&h<15)return go(['sleep'],SAY.nap);
  if(h<Math.min(down-.5,BED-5))return go(['walk'],SAY.day);
- return go(['relay','game','draw'])}
+ return go(['relay','draw'])}
 // 고른 칸의 두 번째 줄: 추천이면 연구, 아니면 소설·영상·게임은 국자 기록에서 찾은 것, 나머지는 연구나 지금 시각에서 나오는 사실
 function told(k,r){if(r)return R.why;if(D[k])return F[k]||{s:''};const t=now(),[up,down]=sun(t),h=t.h;
  if(k==='draw')return SAY.draw;
  if(k==='relay')return h<BED-2&&h>=5?SAY.relay:{s:''};
- if(k==='sleep')return h>=11&&h<15?SAY.nap:h>=BED||h<5?{s:'잘 시간이에요.'}:{s:`잘 시간까지 ${mk(span(BED-h))} 남았어요.`};
+ if(k==='sleep')return h>=11&&h<15?SAY.nap:{s:`잘 시간까지 ${mk(span(BED-h))} 남았어요.`};
  return h>=up&&h<down-.17?h<12?SAY.morning:{s:`해가 ${mk(span(down-h))} 더 떠 있어요.`}:{s:h<up?`해는 ${clock(up)}에 떠요.`:'오늘 해는 졌어요.'}}
 
 let R,A,mine=0,ed=null;
-function draw(){const [k,i]=A,L=items(k),x=L[i],r=k===R.k,nt=!!D[k],{s,by:from,doi,and}=told(k,r),v=DO[k],ev=(F[k]?.ev||[]);
+function draw(){const [k,i]=A,L=items(k),x=L[i],r=k===R.k,nt=!!D[k],z=k==='sleep'&&i<0&&ed==null&&night()?NO[tip()]:null,{s,by:from,doi,and}=z?z[2]:told(k,r),v=DO[k],ev=(F[k]?.ev||[]);
  const T=x?`<b>${x.u?`<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a>`:esc(x.t)}</b>`:'';
- const l1=nt?!x?!got[k]?key&&got[k]==null?' ':'기록을 불러오지 못했어요.':`지금 ${v[1]} 중인 ${by(k)[1]}${josa(by(k)[1],'이','가')} 없어요.`:r?`${T}${josa(x.t,'을','를')} ${v[0]} 좋은 때예요.`:`${T}${josa(x.t,'을','를')} ${v[1]} 중이에요.`:r?x?`지금은 ${T}.`:k==='sleep'?'':R.why.l||`${by(k)[1]}하기 좋은 때예요.`.replace('그림하기','그림 그리기'):T;
+ const l1=z?z[1]:nt?!x?!got[k]?key&&got[k]==null?' ':'기록을 불러오지 못했어요.':`지금 ${v[1]} 중인 ${by(k)[1]}${josa(by(k)[1],'이','가')} 없어요.`:r?`${T}${josa(x.t,'을','를')} ${v[0]} 좋은 때예요.`:`${T}${josa(x.t,'을','를')} ${v[1]} 중이에요.`:r?x?`지금은 ${T}.`:k==='sleep'?'':R.why.l||`${by(k)[1]}하기 좋은 때예요.`.replace('그림하기','그림 그리기'):T;
  const btn=(w,t)=>`<button type="button" class="lk" ${w}>${t}</button>`;
- const more=(nt&&L.length>1?`<i>또 ${v[1]} 중</i>`:'')+L.map((y,j)=>j===i?'':btn(`data-a="${k},${j}"`,esc(y.t))).join('')+(nt?'':(x?btn(`data-ed="${i}"`,'고치기'):'')+(L.length<3?btn(`data-ed="${L.length}"`,'+ 적기'):'')+(fail&&Q.length?'<i class="no">아직 노션에 저장되지 않았어요</i>':''));
+ const more=z?'<i>이것도 피하기</i>'+NO.map((y,j)=>y===z?'':btn(`data-no="${j}"`,y[0])).join('')+L.map((y,j)=>btn(`data-a="${k},${j}"`,esc(y.t))).join(''):(nt&&L.length>1?`<i>또 ${v[1]} 중</i>`:'')+L.map((y,j)=>j===i?'':btn(`data-a="${k},${j}"`,esc(y.t))).join('')+(nt?'':(x?btn(`data-ed="${i}"`,'고치기'):'')+(L.length<3?btn(`data-ed="${L.length}"`,'+ 적기'):'')+(fail&&Q.length?'<i class="no">아직 노션에 저장되지 않았어요</i>':''));
  const inp=ed==null?'':`<input id="in" maxlength="40" enterkeyhint="done" aria-label="${by(k)[1]} 적기" value="${esc(own(k)[ed]?.t||'')}">`;
  $('#w').innerHTML=`<div class="a1"><div class="ob">${x&&x.c?img(x):E(by(k)[2])}</div><div><p class="hd sf">${inp||(l1?`<span class="l">${l1}</span>`:'')+(s?`<span class="l">${s}</span>`:'')||`<span class="l">${by(k)[1]}</span>`}</p>${from&&!inp?`<p class="src"><a href="https://doi.org/${doi}" target="_blank" rel="noopener" title="논문 보기">${from}</a>${and?` · <a href="https://doi.org/${and[1]}" target="_blank" rel="noopener" title="논문 보기">${and[0]}</a>`:''}</p>`:''}
  <div class="ft${r?' rf':''}">${ev.length?`<span class="ev">${ev.map(e=>`<span><a${e.u?` href="${esc(e.u)}" target="_blank" rel="noopener"`:''} title="${esc(e.t)}"><img class="cv" src="${esc(e.c)}" alt="${esc(e.t)}" referrerpolicy="no-referrer"></a>${e.st!=null?`<span class="st">★ ${e.st.toFixed(1)}</span>`:/시즌 \d+$/.exec(e.t)?.[0]||''}</span>`).join('')}</span>`:''}<span class="mr">${ed==null?more:''}</span></div></div></div>
- <div class="tb">${C.map(([q])=>{const a=items(q),on=q===k;return`<button type="button" data-a="${q},${q===R.k?R.i:a.length?0:-1}" class="${on?'on':''}" aria-pressed="${on}">${N(q)}<small>${q===R.k?'지금 추천':esc(a[on?Math.max(i,0):0]?.t||'')}</small></button>`}).join('')}<button type="button" id="any"><span class="n">${E('🎲')}아무거나</span></button></div>`;
+ <div class="tb">${C.map(([q])=>{const a=items(q),on=q===k;return`<button type="button" data-a="${q},${q===R.k?R.i:q==='sleep'&&night()?-1:a.length?0:-1}" class="${on?'on':''}" aria-pressed="${on}">${N(q)}<small>${q===R.k?q==='sleep'&&night()?'잠 안 올 때':'지금 추천':esc(a[on?Math.max(i,0):0]?.t||'')}</small></button>`}).join('')}<button type="button" id="any"><span class="n">${E('🎲')}아무거나</span></button></div>`;
  $('#w').querySelectorAll('img').forEach(m=>m.onerror=()=>{const o=m.closest('.ob');if(o)o.innerHTML=E(by(k)[2]);else m.closest('.ev>span').remove()});   // 표지를 못 불러오면 이모지로
  const n=$('#in');if(!n)return;n.focus({preventScroll:true});n.setSelectionRange(99,99);let done=0;
  const end=ok=>{if(done)return;done=1;const t=n.value.trim(),j=ed;ed=null;if(ok){change(k,j,t);const m=own(k).length;A=[k,m?Math.min(t?j:0,m-1):-1]}R=rec();draw()};
  n.onkeydown=e=>{if(e.isComposing)return;if(e.key==='Enter')end(1);if(e.key==='Escape')end(0)};n.onblur=()=>end(1)}
 $('#w').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(b.id==='any'){const o=C.filter(c=>c[0]!==A[0]),k=o[Math.random()*o.length|0][0],m=items(k).length;A=[k,m?Math.random()*m|0:-1]}
+ if(b.id==='any'){const o=C.filter(c=>SOLO.includes(c[0])&&c[0]!==A[0]),k=o[Math.random()*o.length|0][0],m=items(k).length;A=[k,m?Math.random()*m|0:-1]}
  else if(d.a){const [k,i]=d.a.split(',');A=[k,+i]}
  else if(d.ed)ed=+d.ed;
+ else if(d.no)no=+d.no;
  mine=1;draw();const f=d.a&&$(`.tb [data-a^="${A[0]},"]`)||b.id&&$('#any');if(f)f.focus({preventScroll:true})};
-const tick=()=>{if(ed!=null)return;R=rec();const n=A&&items(A[0]).length;if(!mine||!A)A=[R.k,R.i];else if(A[1]>=n||A[1]<0&&n)A=[A[0],n?0:-1];draw()};
+const tick=()=>{if(ed!=null)return;R=rec();const n=A&&items(A[0]).length;if(!mine||!A)A=[R.k,R.i];else if(A[1]>=n||A[1]<0&&n&&!(A[0]==='sleep'&&night()))A=[A[0],n?0:-1];draw()};
 
 const recent=(a,b)=>String(b.on||'').localeCompare(String(a.on||'')),top2=a=>a.sort(recent).slice(0,2);
 async function load(){
