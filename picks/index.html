@@ -45,8 +45,13 @@
   .year { font-size: 13px; font-weight: 600; padding: 0 4px; color: var(--text); font-variant-numeric: tabular-nums; }
   .nav { width: 22px; height: 22px; color: var(--muted); font-size: 16px; line-height: 1; }
 
-  /* 달마다 한 편 (12-25): 왼쪽 = 이달의 작품, 오른쪽 = 다른 달 + 그달 후보. 폭은 비율이라 #box 폭만 줄이면 통째로 작아진다 */
-  .wrap { display: grid; grid-template-columns: minmax(0, 340fr) minmax(0, 594fr); gap: 36px; }
+  /* 스크롤 막대는 숨긴다 (12-26 국자: 오른쪽 띠). 마우스를 쓰는 맥은 막대가 늘 자리를 차지해, 막대 때문에 좁아진 폭에서만 딱 맞는 높이가 되면 빈 띠가 남았다 */
+  html { scrollbar-width: none; } ::-webkit-scrollbar { display: none; }
+
+  /* 달마다 한 편 (12-25): 왼쪽 = 이달의 작품, 오른쪽 = 다른 달, 아래 = 그달 후보. 폭은 비율이라 #box 폭만 줄이면 통째로 작아진다.
+     12-26 국자 「표지가 너무너무너무 커」 → 이달 표지 290px → 180px, 화면이 넓어도 더 커지지 않게 폭을 묶음 */
+  #box { max-width: 860px; }
+  .wrap { display: grid; grid-template-columns: minmax(0, 176fr) minmax(0, 624fr); gap: 0 32px; }
   .m { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; white-space: nowrap; }
   .p { display: block; width: 100%; aspect-ratio: 2 / 3; border-radius: 3px; background: center/cover no-repeat var(--line);
     box-shadow: 0 0 0 1px var(--line), 0 4px 12px rgba(0,0,0,.16); transition: transform .2s; overflow: hidden; }
@@ -54,27 +59,26 @@
   .t { font-family: "Noto Serif KR", "Apple Myungjo", serif; font-weight: 600; word-break: keep-all; overflow-wrap: anywhere;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .big .m { color: var(--text); font-weight: 600; }
-  .big .t { font-size: 17px; line-height: 1.4; margin-top: 12px; }
+  .big .t { font-size: 15px; line-height: 1.4; margin-top: 10px; }
   .st { color: #c9a227; font-size: 12px; letter-spacing: .02em; white-space: nowrap; }
-  .mon { display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: 14px; }
+  .mon { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px 18px; align-content: start; }
   .mon button, .row button { display: block; width: 100%; min-width: 0; text-align: left; }
   .mon button:hover:not(:disabled), .row button:hover:not(:disabled) { background: none; }
   .mon .t { font-size: 12px; line-height: 17px; height: 34px; margin-top: 7px; }
   .mon .t.tight { font-size: 11px; letter-spacing: -.05em; }   /* 두 줄을 살짝 넘기는 제목만 */
-  .cd { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 13px; }
-  .mon:empty + .cd { margin-top: 0; border-top: 0; padding-top: 0; }
+  .cd { grid-column: 1 / -1; margin-top: 12px; border-top: 1px solid var(--line); padding-top: 13px; }
   .hint { display: block; font-size: 12px; color: var(--muted); }
-  .row { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 9px; margin-top: 10px; }
+  .row { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 9px; margin-top: 10px; }
   .row .p { box-shadow: 0 0 0 1px var(--line); }
   .row button:disabled { opacity: 1; }
   .row .on .p { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--text); transform: none; }
   button:focus-visible, a:focus-visible { outline: 2px solid var(--muted); outline-offset: 2px; }
   /* 좁으면 위아래로 쌓고 스크롤 */
   @media (max-width: 619px) {
-    .wrap { display: block; }
-    .big { display: grid; grid-template-columns: 44% 1fr; column-gap: 16px; align-content: end; margin-bottom: 22px; }
+    .wrap { display: flex; flex-direction: column; gap: 20px; }
+    .big { display: grid; grid-template-columns: 34% 1fr; column-gap: 16px; align-content: end; }
     .big .m { grid-column: 1 / -1; } .big .p { grid-row: 2 / 4; } .big .t { align-self: end; margin: 0; } .big .st { align-self: start; margin-top: 4px; }
-    .side { display: flex; flex-direction: column; gap: 20px; } .side .cd { order: -1; margin: 0; }
+    .cd { order: 1; margin: 0; } .mon { order: 2; }
     .mon { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 10px; }
     .row { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   }
@@ -149,10 +153,10 @@ function render() {
   box.innerHTML = `<div class="wrap"><div class="big"><span class="m">${label(sel)}의 작품</span>
       <a class="p" ${pic(big)} ${at(big)} href="${esc(big.u)}" target="_blank" rel="noopener" aria-label="${esc(big.t)} 노션에서 열기"></a>
       <p class="t">${esc(short(big.t))}</p><span class="st">${stars(big)}</span></div>
-    <div class="side"><div class="mon" style="--n:${rest.length > 10 ? 6 : 5}">${rest.map(m => { const e = pickOf(m);
+    <div class="mon">${rest.map(m => { const e = pickOf(m);
       return `<button type="button" data-m="${m}" ${at(e)}><span class="m">${label(m)}</span><span class="p" ${pic(e)}></span><span class="t">${esc(brief(e.t))}</span></button>`; }).join('')}</div>
     <div class="cd"><span class="hint" role="status">${note || `${label(sel)}에 본 ${list.length}편${can ? ` · 표지를 누르면 ${label(sel)}의 작품이 바뀌어요` : ''}`}</span>
-      <div class="row">${list.map(e => `<button type="button" class="${e === big ? 'on' : ''}" data-c="${idOf(e)}" ${at(e)} ${can ? '' : 'disabled'} aria-pressed="${e === big}" aria-label="${esc(e.t)}"><span class="p" ${pic(e)}></span></button>`).join('')}</div></div></div></div>`;
+      <div class="row">${list.map(e => `<button type="button" class="${e === big ? 'on' : ''}" data-c="${idOf(e)}" ${at(e)} ${can ? '' : 'disabled'} aria-pressed="${e === big}" aria-label="${esc(e.t)}"><span class="p" ${pic(e)}></span></button>`).join('')}</div></div></div>`;
   box.querySelectorAll('[data-i]').forEach(el => {
     const e = DATA.pool[+el.dataset.i], pic = el.querySelector('.p') || el;
     el.addEventListener('mouseenter', () => showTip(pic, `<b>${esc(short(e.t))}</b><span class="s"> · ${+e.d.slice(5, 7)}월${e.d.length > 7 ? ` ${+e.d.slice(8, 10)}일` : ''}${e.sc ? ` · ${stars(e)}` : ''}</span>`));
