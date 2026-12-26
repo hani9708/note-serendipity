@@ -27,7 +27,7 @@ input{height:28px;font-size:16px;padding:0 7px;border:1px solid var(--mut);borde
 .tb{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0 2px;border-top:1px solid var(--line);margin-top:10px;padding-top:6px;align-items:start}
 .tb button{display:block;padding:5px 2px 5px 8px;border-radius:5px}.tb button:hover,.tb .on{background:var(--on)}.tb .n{display:flex;align-items:center;gap:6px;font-weight:600}.tb .n .e{font-size:14px}.tb small{display:block;font-size:10.5px;letter-spacing:-.02em;line-height:1.4;color:var(--mut);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .src{font-size:10.5px;line-height:1.4;margin-top:2px;color:var(--fnt)}.src a{color:inherit;text-decoration:none;border-bottom:1px solid var(--line)}.src a:hover{color:var(--ink)}.src+.ft{margin-top:7px}
-.mr:first-child{padding-left:0}
+.mr:first-child{padding-left:0}.mr .no{margin:0}
 .tb .n{white-space:nowrap}
 .hd a{color:inherit;text-decoration:none}.hd a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
 .ob>a{display:block;transition:transform .18s}.ev a{display:block;transition:transform .18s}@media(hover:hover){.ob>a:hover,.ev a:hover{transform:translateY(-3px)}}
@@ -38,7 +38,7 @@ input{height:28px;font-size:16px;padding:0 7px;border:1px solid var(--mut);borde
 <script>
 // 취미 메뉴판 (국자 12-26 「취향 분석처럼」). 지금 할 것 하나를 문장과 표지로 말하고, 나머지는 아래 줄에서 고른다.
 // 소설 = ../shelf/books.enc 「읽는 중」, 영상·게임 = ../archive/media.enc 「관람중」(r). 맥이 매시간 올리는 것을 읽기만 한다. 최근에 시작한 것부터 두 개까지.
-// 그림·릴레이·산책·잠 = 국자가 위젯에 적은 것. menu.enc {draw,relay,walk,sleep: ["…"]}가 바탕이고, 고친 것은 그 기기(localStorage hobby-own)에 남는다. 언제 뭘 했는지는 따로 기록하지 않는다(국자 12-26)
+// 그림·릴레이·산책·잠 = 국자가 위젯에 적은 것. 노션 「취미 메뉴판」 표가 원본이고, menu.enc의 r(중계 스크립트 배포 ID)로 읽고 쓴다(국자 12-26 「노션에 저장」, 아래 sync). 못 읽으면 이 기기에 남은 것(localStorage hobby-own)이나 menu.enc의 처음 값. 언제 뭘 했는지는 따로 기록하지 않는다(국자 12-26)
 // 문장 속 숫자는 모두 위 자료에서 그때그때 센다(FACT). 열쇠는 주소 # 뒤 k=<책장 열쇠>
 const THEME_KEY='widget-theme';
 function applyTheme(t){const r=document.documentElement;if(t==='light'||t==='dark')r.dataset.theme=t;else delete r.dataset.theme}
@@ -63,7 +63,42 @@ const DO={video:['보기','보는','본'],game:['하기','하는','한'],novel:[
 let D={video:[],game:[],novel:[]},F={},base={},edits={},key='',got={};
 const own=k=>edits[k]||base[k]||[],items=k=>D[k]||own(k);
 try{edits=JSON.parse(localStorage.getItem('hobby-own')||'{}')||{};for(const k of MINE)if(edits[k])edits[k]=edits[k].map(x=>x.t?x:{t:String(x)})}catch(e){edits={}}
-const save=()=>{try{localStorage.setItem('hobby-own',JSON.stringify(edits))}catch(e){}};
+const save=()=>{try{localStorage.setItem('hobby-own',JSON.stringify(edits));localStorage.setItem('hobby-q',JSON.stringify(Q));if(synced)localStorage.setItem('hobby-sync','1')}catch(e){}};
+
+/* 노션 「취미 메뉴판」 표와 맞추기. 항목 = {t: 글, id: 노션 줄, n: 아직 줄이 없을 때의 임시 이름}. 고친 일은 Q에 차례로 쌓아 하나씩 보내고, 못 보내면 이 기기에 남겨 두었다가 다시 보낸다.
+   열쇠는 위젯 열쇠에서 계산한 값(HMAC 'menu-live')이라 이 표만 읽고 쓸 수 있다 (맥 workroom-app/menu.gs) */
+let Q=[],REL='',synced=false,busy=false,fail=false;
+try{Q=JSON.parse(localStorage.getItem('hobby-q')||'[]')||[];synced=!!localStorage.getItem('hobby-sync')}catch(e){}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+async function call(body){
+ const hk=await crypto.subtle.importKey('raw',b64(key),{name:'HMAC',hash:'SHA-256'},false,['sign']),k=[...await hmac(hk,new TextEncoder().encode('menu-live'))].map(x=>x.toString(16).padStart(2,'0')).join('');
+ const r=await(await fetch('https://script.google.com/macros/s/'+REL+'/exec',{method:'POST',body:JSON.stringify({...body,key:k}),signal:AbortSignal.timeout(3e4)})).json();if(!r.ok)throw new Error(r.error);return r.data}
+async function sync(){
+ if(!REL||busy)return;busy=true;
+ try{
+  let sent=await send();
+  // 막 보낸 뒤에는 노션 목록이 한 박자 늦을 수 있어, 읽기는 보낼 것이 없을 때만 한다
+  if(!sent){const v=await call({op:'menu'});if(!Q.length&&ed==null){take(v);save();await send()}}
+  fail=false}catch(e){fail=true}
+ busy=false;tick()}
+async function send(){let n=0;
+ while(Q.length){const q=Q[0],d=await call({op:q.op,k:q.k,t:q.t,id:q.id}).catch(e=>{if(q.op!=='menuAdd'&&/Could not find|이상해요|아니에요/.test(e.message))return{};throw e});   // 노션에서 아주 지운 줄이면 넘어간다
+  if(q.op==='menuAdd')for(const x of[...Object.values(edits).flat(),...Q])if(x.n===q.n)x.id=d.id;
+  Q.shift();save();n++}
+ return n}
+function take(v){const cur=A&&edits[A[0]]&&edits[A[0]][A[1]];
+ for(const k of MINE){let l=(v[k]||[]).map(x=>({t:x.t,id:x.id}));
+  if(!synced&&edits[k]){const mine=edits[k],has=t=>mine.some(x=>x.t===t),gone=l.filter(x=>(base[k]||[]).some(b=>b.t===x.t)&&!has(x.t)),add=mine.filter(x=>!l.some(y=>y.t===x.t)).map(x=>({t:x.t,n:uid()}));   // 노션에 저장하기 전에 이 기기에서 고친 것을 옮긴다
+   gone.forEach(x=>Q.push({op:'menuDel',id:x.id}));add.forEach(x=>Q.push({op:'menuAdd',k,t:x.t,n:x.n}));l=[...l.filter(x=>!gone.includes(x)),...add]}
+  edits[k]=l.slice(0,3)}
+ synced=true;
+ if(cur&&A){const i=edits[A[0]].findIndex(x=>x.id===cur.id||x.t===cur.t);if(i>=0)A[1]=i}}
+function change(k,j,t){const o=own(k).map(x=>({...x})),x=o[j];
+ if(x?x.t===t:!t)return;
+ if(!t){o.splice(j,1);if(synced)Q.push({op:'menuDel',id:x.id,n:x.n})}
+ else if(x){x.t=t;if(synced)Q.push({op:'menuEdit',id:x.id,n:x.n,t})}
+ else{const y={t,n:uid()};o.push(y);if(synced)Q.push({op:'menuAdd',k,t,n:y.n})}
+ edits[k]=o;save();sync()}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),url=u=>/^https:\/\//.test(u||'')?u:'';
 const E=e=>`<span class="e">${e}</span>`,N=k=>`<span class="n">${E(by(k)[2])}${by(k)[1]}</span>`,mk=s=>`<span class="mk">${s}</span>`;
@@ -130,14 +165,14 @@ function draw(){const [k,i]=A,L=items(k),x=L[i],r=k===R.k,nt=!!D[k],{s,by:from,d
  const T=x?`<b>${x.u?`<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a>`:esc(x.t)}</b>`:'';
  const l1=nt?!x?!got[k]?key&&got[k]==null?' ':'기록을 불러오지 못했어요.':`지금 ${v[1]} 중인 ${by(k)[1]}${josa(by(k)[1],'이','가')} 없어요.`:r?`${T}${josa(x.t,'을','를')} ${v[0]} 좋은 때예요.`:`${T}${josa(x.t,'을','를')} ${v[1]} 중이에요.`:r?x?`지금은 ${T}.`:k==='sleep'?'':R.why.l||`${by(k)[1]}하기 좋은 때예요.`.replace('그림하기','그림 그리기'):T;
  const btn=(w,t)=>`<button type="button" class="lk" ${w}>${t}</button>`;
- const more=(nt&&L.length>1?`<i>또 ${v[1]} 중</i>`:'')+L.map((y,j)=>j===i?'':btn(`data-a="${k},${j}"`,esc(y.t))).join('')+(nt?'':(x?btn(`data-ed="${i}"`,'고치기'):'')+(L.length<3?btn(`data-ed="${L.length}"`,'+ 적기'):''));
+ const more=(nt&&L.length>1?`<i>또 ${v[1]} 중</i>`:'')+L.map((y,j)=>j===i?'':btn(`data-a="${k},${j}"`,esc(y.t))).join('')+(nt?'':(x?btn(`data-ed="${i}"`,'고치기'):'')+(L.length<3?btn(`data-ed="${L.length}"`,'+ 적기'):'')+(fail&&Q.length?'<i class="no">아직 노션에 저장되지 않았어요</i>':''));
  const inp=ed==null?'':`<input id="in" maxlength="40" enterkeyhint="done" aria-label="${by(k)[1]} 적기" value="${esc(own(k)[ed]?.t||'')}">`;
  $('#w').innerHTML=`<div class="a1"><div class="ob">${x&&x.c?img(x):E(by(k)[2])}</div><div><p class="hd sf">${inp||(l1?`<span class="l">${l1}</span>`:'')+(s?`<span class="l">${s}</span>`:'')||`<span class="l">${by(k)[1]}</span>`}</p>${from&&!inp?`<p class="src"><a href="https://doi.org/${doi}" target="_blank" rel="noopener" title="논문 보기">${from}</a>${and?` · <a href="https://doi.org/${and[1]}" target="_blank" rel="noopener" title="논문 보기">${and[0]}</a>`:''}</p>`:''}
  <div class="ft${r?' rf':''}">${ev.length?`<span class="ev">${ev.map(e=>`<span><a${e.u?` href="${esc(e.u)}" target="_blank" rel="noopener"`:''} title="${esc(e.t)}"><img class="cv" src="${esc(e.c)}" alt="${esc(e.t)}" referrerpolicy="no-referrer"></a>${e.st!=null?`<span class="st">★ ${e.st.toFixed(1)}</span>`:/시즌 \d+$/.exec(e.t)?.[0]||''}</span>`).join('')}</span>`:''}<span class="mr">${ed==null?more:''}</span></div></div></div>
  <div class="tb">${C.map(([q])=>{const a=items(q),on=q===k;return`<button type="button" data-a="${q},${q===R.k?R.i:a.length?0:-1}" class="${on?'on':''}" aria-pressed="${on}">${N(q)}<small>${q===R.k?'지금 추천':esc(a[on?Math.max(i,0):0]?.t||'')}</small></button>`}).join('')}<button type="button" id="any"><span class="n">${E('🎲')}아무거나</span></button></div>`;
  $('#w').querySelectorAll('img').forEach(m=>m.onerror=()=>{const o=m.closest('.ob');if(o)o.innerHTML=E(by(k)[2]);else m.closest('.ev>span').remove()});   // 표지를 못 불러오면 이모지로
  const n=$('#in');if(!n)return;n.focus({preventScroll:true});n.setSelectionRange(99,99);let done=0;
- const end=ok=>{if(done)return;done=1;const t=n.value.trim(),j=ed;ed=null;if(ok){const o=own(k).slice();if(t)o[j]={t};else if(j<o.length)o.splice(j,1);edits[k]=o;save();const m=o.length;A=[k,m?Math.min(t?j:0,m-1):-1]}R=rec();draw()};
+ const end=ok=>{if(done)return;done=1;const t=n.value.trim(),j=ed;ed=null;if(ok){change(k,j,t);const m=own(k).length;A=[k,m?Math.min(t?j:0,m-1):-1]}R=rec();draw()};
  n.onkeydown=e=>{if(e.isComposing)return;if(e.key==='Enter')end(1);if(e.key==='Escape')end(0)};n.onblur=()=>end(1)}
 $('#w').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(b.id==='any'){const o=C.filter(c=>c[0]!==A[0]),k=o[Math.random()*o.length|0][0],m=items(k).length;A=[k,m?Math.random()*m|0:-1]}
@@ -151,12 +186,12 @@ async function load(){
  const raw=b64(key),get=async f=>decrypt(await(await fetch(f,{cache:'no-store'})).json(),raw).catch(()=>null);
  const [b,m,o]=await Promise.all(['../shelf/books.enc','../archive/media.enc','menu.enc'].map(f=>get(f).catch(()=>null)));
  got={video:!!m||!!got.video,game:!!m||!!got.game,novel:!!b||!!got.novel};
- if(o)base=Object.fromEntries(MINE.map(k=>[k,(o[k]||[]).map(x=>({t:x.t||x})).slice(0,3)]));
+ if(o)base=Object.fromEntries(MINE.map(k=>[k,(o[k]||[]).map(x=>({t:x.t||x})).slice(0,3)]));if(o&&o.r)REL=o.r;
  if(m){const n=(m.items||[]).filter(x=>x.r).map(x=>({t:name(x.t),full:x.t,on:x.s,u:url(x.u),c:url(x.p),e:x.c,k:x.k==='game'?'game':'video'}));D.video=top2(n.filter(x=>x.k==='video'));D.game=top2(n.filter(x=>x.k==='game'))}
  if(b)D.novel=top2((b.books||[]).filter(x=>x.status==='읽는 중'&&/소설/.test(x.cat||'')).map(x=>({t:x.title,on:x.start,u:url(x.url),c:url(x.cover),e:x.color,k:'novel'})));
  const f=facts(b&&b.books,m&&m.items,new Intl.DateTimeFormat('sv-SE',{timeZone:TZ,year:'numeric',month:'2-digit'}).format(new Date()).slice(0,7));
- F={video:m?f.video:F.video,game:m?f.game:F.game,novel:b?f.novel:F.novel};tick()}
+ F={video:m?f.video:F.video,game:m?f.game:F.game,novel:b?f.novel:F.novel};tick();sync()}
 tick();setInterval(tick,6e4);
 try{key=new URLSearchParams(location.hash.slice(1)).get('k')||''}catch(e){}
-if(key){load();setInterval(load,18e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()})}
+if(key){load();setInterval(load,18e5);setInterval(()=>{if(!document.hidden)sync()},3e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()})}
 </script></body></html>
