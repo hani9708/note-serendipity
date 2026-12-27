@@ -45,6 +45,9 @@
 
   * { box-sizing: border-box; margin: 0; }
   html, body { height: 100%; }
+  /* 세로 바는 늘 숨긴다. 문장이 길면 아래 fit()이 간격·글자를 줄여 한 화면에 맞추고, 그래도 넘치면 바 없이 넘겨 볼 수 있다 */
+  html { scrollbar-width: none; }
+  html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
   body {
     padding: 10px 0; /* 위아래 여백은 body에: main 바깥 여백이 넘쳐 임베드에 스크롤바가 생기지 않게 */
     background: var(--bg);
@@ -154,6 +157,15 @@
   .cover img { width: 62px; display: block; border-radius: 2px; box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 4px 10px rgba(0,0,0,.08); transition: transform .2s ease; }
   .cover:hover img { transform: translateY(-3px); }
   #sentence.withcover .sentence { margin-top: -2px; }
+
+  /* 긴 문장 맞춤: 넘칠 때만 한 단계씩 (fit()이 main에 data-fit을 붙임). 짧은 날은 원래 크기 그대로 */
+  main[data-fit] .body { padding-top: 14px; }
+  main[data-fit] .sentence a { line-height: 1.75; }
+  main[data-fit] .bone { line-height: 1.8; margin-top: 9px; }
+  main[data-fit] .meta { margin-top: 7px; }
+  main[data-fit="2"] .sentence a, main[data-fit="3"] .sentence a { font-size: 16px; line-height: 1.7; }
+  main[data-fit="3"] .sentence a { font-size: 15px; line-height: 1.62; }
+  main[data-fit="3"] .bone { font-size: 12px; line-height: 1.7; }
 </style>
 </head>
 <body>
@@ -291,7 +303,19 @@
       sentenceEl.classList.add("withcover"); sentenceEl.replaceChildren(fig, box);
     } else { sentenceEl.classList.remove("withcover"); sentenceEl.replaceChildren(...parts); }
     [...dots.children].forEach((b, i) => b.setAttribute("aria-current", i === index ? "true" : "false"));
+    fit();
   }
+
+  // 임베드 높이보다 길면 넘치지 않을 때까지 0→3단계로 줄인다. 한 칸으로 쌓이는 좁은 화면은 넘겨 보는 게 자연스러워 그대로 둔다
+  const mainEl = document.querySelector("main");
+  function fit() {
+    delete mainEl.dataset.fit;
+    if (matchMedia("(max-width: 560px)").matches) return;
+    const root = document.documentElement;
+    for (let step = 1; step <= 3 && root.scrollHeight > root.clientHeight; step++) mainEl.dataset.fit = step;
+  }
+  addEventListener("resize", fit);
+  if (document.fonts) { document.fonts.ready.then(fit); document.fonts.addEventListener("loadingdone", fit); }
 
   function show(i) {
     index = i;
