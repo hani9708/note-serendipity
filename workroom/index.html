@@ -168,6 +168,14 @@
   body.embed .sd, body.embed .pc { max-height: calc(100vh - 92px); overflow: auto; padding: 4px 6px 0 4px; }
   body.embed .slist, body.embed .plist { max-height: calc(100vh - 92px); overflow: auto; padding: 4px 2px 0 4px; }
   @media (max-width: 640px) { body.embed .sd, body.embed .pc, body.embed .slist { max-height: none; } }
+  /* 세로 바 없이 (12-29 국자) — 아래에 더 있으면 끝이 옅어지고 작은 화살표가 뜬다 */
+  html, body.embed .sd, body.embed .pc, body.embed .slist, body.embed .plist { scrollbar-width: none; } html::-webkit-scrollbar, body.embed .sd::-webkit-scrollbar, body.embed .pc::-webkit-scrollbar, body.embed .slist::-webkit-scrollbar, body.embed .plist::-webkit-scrollbar { display: none; }
+  .dim { -webkit-mask-image: linear-gradient(#000 calc(100% - 40px), rgba(0,0,0,.12)); mask-image: linear-gradient(#000 calc(100% - 40px), rgba(0,0,0,.12)); }
+  .dn { position: fixed; z-index: 5; width: 26px; height: 26px; margin-left: -13px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); box-shadow: 0 0 0 1px var(--line), 0 2px 8px rgba(0,0,0,.08); color: var(--muted); }
+  .dn:hover { color: var(--text); } .dn svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .pgfade { position: fixed; left: 0; right: 0; bottom: 0; height: 40px; pointer-events: none; background: linear-gradient(transparent, var(--bg)); z-index: 4; }
+  @media (min-width: 900px) { body.embed .pc .one, body.embed .sd .s, body.embed .sd .next { max-width: none; } body.embed[data-view="people"] .pc { padding-top: 0; } body.embed .pc .pgrid { margin-top: 14px; gap: 16px 34px; } }
+
 
   /* 캐릭터 공방 — ?view=workshop : 인물을 고르고 커맨드를 누르면 Claude 데스크톱 새 대화가 열린다 */
   .wpick { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 14px; }
@@ -424,7 +432,7 @@ function drawPeople() {
       ${(p.mind || []).length ? block('내가 읽은 속마음', list(p.mind)) : ''}
       ${p.root ? block('뿌리', `<div class="facts"><div>${esc(p.root)}</div></div>`) : ''}
     </div>`;
-  const m = $('#more'); if (m) m.onclick = () => { showAll = !showAll; drawPeople(); };
+  const m = $('#more'); if (m) m.onclick = () => { showAll = !showAll; drawPeople(); cues(); };
 }
 
 // 캐릭터 공방 커맨드 (persona-workshop 스킬과 같은 목록)
@@ -464,12 +472,29 @@ function drawIntro() {
     <div class="imeta">${esc([W.kind, W.status, `장면 ${W.scenes.length}개`, last ? `${last.d}까지` : ''].filter(Boolean).join(' · '))}</div>`;
 }
 
+
+/* 세로 바 대신: 아래에 더 있는 칸마다 화살표 하나 */
+const DN = {};
+function below(sel) {
+  const root = !sel, el = root ? document.scrollingElement : document.querySelector(sel), key = sel || 'page'; let b = DN[key];
+  const more = el && (root || el.offsetParent) && el.scrollHeight - el.clientHeight - el.scrollTop > (root ? 14 : 6);
+  if (el && !root) el.classList.toggle('dim', !!more);
+  if (!more) { if (b) { b.remove(); if (b.f) b.f.remove(); delete DN[key]; } return; }
+  if (!b) { b = DN[key] = document.createElement('button'); b.className = 'dn'; b.title = '아래 더 보기'; b.setAttribute('aria-label', '아래 더 보기'); b.innerHTML = '<svg viewBox="0 0 12 12"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg>';
+    if (root) { b.f = document.createElement('div'); b.f.className = 'pgfade'; document.body.appendChild(b.f); } document.body.appendChild(b); }
+  b.onclick = () => el.scrollBy({ top: Math.max(80, el.clientHeight * .7), behavior: 'smooth' });
+  const r = root ? { left: 0, width: innerWidth, bottom: innerHeight } : el.getBoundingClientRect(); b.style.left = r.left + r.width / 2 + 'px'; b.style.top = Math.min(innerHeight, r.bottom) - 32 + 'px';
+}
+const cues = () => { if (!VIEW) return; ['.sd', '.pc', '.slist', '.plist'].forEach(below); below(); };
+addEventListener('scroll', cues, true); addEventListener('resize', () => setTimeout(cues, 150));
+function seeOn() { const l = $('#slist'), o = l && l.querySelector('.on'); if (VIEW && o && l.scrollHeight > l.clientHeight) l.scrollTop = Math.max(0, o.offsetTop - l.offsetTop - l.clientHeight / 2); }
+
 function go(i, quiet) {
   cur = Math.max(0, Math.min(W.scenes.length - 1, i));
   if (!quiet) tell({ cur });
-  drawRel(); drawScenes(); drawPeople(); drawWorkshop();
+  const l = $('#slist'), y = l ? l.scrollTop : 0; drawRel(); drawScenes(); if (l) l.scrollTop = y; if (quiet) seeOn(); drawPeople(); drawWorkshop(); cues();
 }
-function pick(id, quiet) { if (sel !== id) showAll = false; sel = id; drawMap(); drawPeople(); drawWorkshop(); if (!quiet) tell({ sel: id }); }
+function pick(id, quiet) { if (sel !== id) showAll = false; sel = id; drawMap(); drawPeople(); $('#pc').scrollTop = 0; drawWorkshop(); cues(); if (!quiet) tell({ sel: id }); }
 
 function showWork(wi) {
   W = DATA.works[wi];
