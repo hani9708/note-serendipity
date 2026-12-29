@@ -29,10 +29,11 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 form{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-top:8px}input{width:100%;height:38px;border:0;border-radius:6px;background:var(--so);color:var(--fg);font:16px/1.2 inherit;font-family:inherit;font-size:14px;padding:0 10px}input::placeholder{color:var(--mu)}form button{color:var(--ac);font-weight:600;min-height:38px;padding:0 4px}
 @media(max-width:759px){input{font-size:16px}.sq q{font-size:12px;line-height:1.35;padding:7px}.mini>*{height:auto;min-height:88px}.mini span{-webkit-line-clamp:6}.mid .sq{padding:7px}.mid b{font-size:12px;-webkit-line-clamp:5}}
 h2{font-size:15px;margin-bottom:6px}h2+.lab{margin-bottom:0}.sec{margin-top:20px}
-/* Dashboard 한 줄 */
-.line{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;align-items:baseline;border-radius:10px;box-shadow:0 0 0 1px var(--bd);padding:11px 16px;font-size:14px}.line b{font-weight:600}.line .y{color:var(--mu);font-size:12.5px}.line .g{color:var(--mu);font-size:12.5px}.line .g.no{color:var(--ac);font-weight:600}
-@media(max-width:559px){.line{grid-template-columns:auto minmax(0,1fr);padding:10px 12px}.line .g{grid-column:2}.line b,.line .g{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
-@media(hover:hover){.line:hover b{text-decoration:underline;text-underline-offset:3px}}
+/* Dashboard 한 줄. 노션 임베드는 100px보다 낮출 수 없어서 98px에 맞춘다 */
+.line{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.2fr);gap:0 28px;align-content:center;height:98px;border-radius:10px;box-shadow:0 0 0 1px var(--bd);padding:0 16px}
+.line small{display:block;font-size:12.5px;color:var(--mu);margin-bottom:2px}.line b{font-size:14px;font-weight:600;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.line .em{color:var(--mu);font-weight:400}.line .no{color:var(--ac)}
+@media(max-width:639px){.line{grid-template-columns:auto minmax(0,1fr);gap:2px 12px;padding:0 12px;align-items:start}.line div{display:contents}.line small{margin:0;line-height:17px}.line b{font-size:13px;line-height:17px}}
+@media(hover:hover){.line:hover div:first-child b{text-decoration:underline;text-underline-offset:3px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><main id="app"><p class="mu" style="padding:14px 4px">불러오는 중</p></main><div class="more"></div>
 <script>
@@ -82,8 +83,8 @@ function draw(){
  const B=all(),Y=year();
  if(LINE){
   const m=D.mon,mo=+D.ym.slice(5),ask=m&&m.id&&!m.text&&new Date().getDate()<=7,up=B.filter(b=>b.eff==='키우기').map(b=>BOX[b.i]);
-  const right=ask?[`${mo}월 초점 고르기 ›`,1]:m&&m.text?[`${mo}월 초점: ${m.text}`,0]:up.length?[`키우는 칸: ${up.join(', ')}`,0]:['',0];
-  app.innerHTML=`<a class="line" href="https://www.notion.so/${HOME}" target="_blank" rel="noopener"><span class="y">${Y.y}년 방향</span><b>${esc(Y.text||'아직 안 정했어요')}</b><span class="g${right[1]?' no':''}">${esc(right[0])}</span></a>`;return}
+  const it=(t,v,e,c)=>`<div><small>${t}</small><b class="${v?'':c||'em'}">${esc(v||e)}</b></div>`;
+  app.innerHTML=`<a class="line" href="https://www.notion.so/${HOME}" target="_blank" rel="noopener">${it(Y.y+'년 방향',Y.text,'아직 안 정했어요')}${it('키우는 칸',up.join(', '),'아직 안 정했어요')}${it(mo+'월 초점',m&&m.text,ask?'고르기 ›':'비어 있어요',ask?'no':'')}</a>`;return}
  if(S===null)S='m';
  const cell=k=>{const on=S===k?' on':'';
   if(k==='m')return`<button class="c mid${on}" data-c="m" aria-pressed="${S===k}"><span class="sq"><small>${Y.y}</small><b>${esc(Y.text||'올해 방향 정하기')}</b></span></button>`;
