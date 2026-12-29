@@ -418,6 +418,7 @@
   .edit textarea.lim { overflow-y: auto; }
   /* 전개 — 공방의 「시기별 이야기」를 시기마다 한 줄로, 누르면 펼침 (12-29) */
   .sw { display: inline-flex; gap: 2px; } .sw button { font-size: 12px; color: var(--muted); padding: 1px 8px; border-radius: 999px; } .sw button:hover { background: var(--hover); } .sw button.on { background: var(--sel); color: var(--text); font-weight: 600; }
+  .v-chars .vtop, .v-plot .vtop, .v-secrets .vtop, .v-threads .vtop { top: 15px; }
   .ers { position: relative; }
   .er { position: relative; padding-left: 20px; }
   .er::before { content: ""; position: absolute; left: 5px; top: 0; bottom: 0; width: 1px; background: var(--line); } .er:first-child::before { top: 18px; } .er:last-child::before { bottom: auto; height: 18px; }
@@ -1221,6 +1222,7 @@ function drawChar() {
     g.className = 'cgrid'; side.className = 'side';
     [...box.children].filter(x => x !== lab).forEach(x => main.appendChild(x));
     side.innerHTML = propsHtml() + (pairBox() || '');
+    const nm = main.querySelector('#nmap'); if (nm && innerWidth > 900) side.appendChild(nm);   // 유저노트가 길 때 세로로 안 넘치게 옆 칸으로
     g.append(main, side); box.appendChild(g); bindProps(side);
   }
   bindCE(box);
