@@ -9,9 +9,9 @@ body{padding:1px;background:var(--bg);color:var(--fg);font:14px/1.5 -apple-syste
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}a{color:inherit;text-decoration:none}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:4px}
 .more{position:fixed;left:0;right:0;bottom:0;height:36px;background:linear-gradient(transparent,var(--bg));pointer-events:none;opacity:0;transition:opacity .15s}.more.on{opacity:1}
-.w{border-radius:10px;box-shadow:0 0 0 1px var(--bd);padding:16px;max-width:1180px}
+.w{border-radius:10px;box-shadow:0 0 0 1px var(--bd);padding:16px}
 .mu,.lab{color:var(--mu)}.lab{font-size:12.5px;margin-bottom:2px}.err{color:var(--rd)}
-.duo{display:grid;gap:18px 28px}@media(min-width:760px){.duo{grid-template-columns:minmax(0,42fr) minmax(0,58fr)}.det{height:548px;overflow-y:auto;scrollbar-width:none}.det::-webkit-scrollbar{display:none}}
+.duo{display:grid;gap:18px 28px}@media(min-width:760px){.duo{grid-template-columns:min(41%,470px) minmax(0,1fr)}.det{height:548px;overflow-y:auto;scrollbar-width:none}.det::-webkit-scrollbar{display:none}}
 .nine{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 9px;align-content:start}
 .c{display:block;align-self:start}.sq{display:block;aspect-ratio:1;border-radius:6px;overflow:hidden;background:var(--so)}
 .sq img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s}@media(hover:hover){.c:not(.on):hover img{transform:scale(1.05)}}
@@ -129,7 +129,9 @@ async function mac(w){if(kept[w])return kept[w];if(!H.get('k'))throw new Error('
 const live=async()=>[...await mac('dir-live')].map(b=>b.toString(16).padStart(2,'0')).join('');
 async function secret(){const d=await(await fetch('direction.enc',{cache:'no-cache'})).json(),k=await crypto.subtle.importKey('raw',await mac('dir-data'),'AES-GCM',false,['decrypt']);
  const z=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(d.iv)},k,b64(d.ct));X=JSON.parse(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}
-async function load(){if(busy)return;try{const d=await call({op:'dir'});if(busy)return;const t=document.activeElement;D=d;err='';if(!(t&&t.tagName==='INPUT'))redraw()}catch(e){if(!D){err='노션을 못 읽었어요. '+e.message;draw()}}}
+async function load(){if(busy)return;try{const d=await call({op:'dir'});if(busy)return;const t=document.activeElement;if(old)err='';D=d;old=0;try{localStorage.setItem(LAST,JSON.stringify(d))}catch(e){}if(!(t&&t.tagName==='INPUT'))redraw()}catch(e){if(!D){err='노션을 못 읽었어요. '+e.message;draw()}else if(old){err='노션을 못 읽어서 지난번 내용이에요.';redraw()}}}
+// 노션을 읽는 데 몇 초 걸려서, 이 기기에 남은 지난번 내용을 먼저 보여 준다(같은 달일 때만)
+const LAST='direction-last';let old=0;try{const d=JSON.parse(localStorage.getItem(LAST)||'null'),n=new Date();if(d&&d.ym===`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}`){D=d;old=1;draw()}}catch(e){}
 const more=()=>document.querySelector('.more').classList.toggle('on',!LINE&&document.documentElement.scrollHeight-innerHeight-scrollY>6);
 addEventListener('scroll',more,{passive:true});addEventListener('resize',more);new ResizeObserver(more).observe(app);
 if(!LINE)secret().then(()=>D&&redraw()).catch(()=>{});
