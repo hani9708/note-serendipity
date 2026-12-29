@@ -405,6 +405,32 @@
     .du-t { width: 100%; padding: 0 8px; } .du-p.a .du-t { text-align: left; padding-left: 0; } .du-p.b .du-t { padding-right: 0; }
     .du-t .v { font-size: 14.5px; line-height: 1.65; } .du-m .v { font-size: 15.5px; } .duo .hd { display: none; }
   }
+
+  /* 세로 바 없이 (12-29 국자) — 아래에 더 있으면 끝이 옅어지고 작은 화살표가 뜬다 */
+  html, .edit textarea, .er-b { scrollbar-width: none; } html::-webkit-scrollbar, .edit textarea::-webkit-scrollbar, .er-b::-webkit-scrollbar { display: none; }
+  .dim { -webkit-mask-image: linear-gradient(#000 calc(100% - 40px), rgba(0,0,0,.12)); mask-image: linear-gradient(#000 calc(100% - 40px), rgba(0,0,0,.12)); }
+  .dn { position: fixed; z-index: 5; width: 26px; height: 26px; margin-left: -13px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); box-shadow: 0 0 0 1px var(--line), 0 2px 8px rgba(0,0,0,.08); color: var(--muted); }
+  .dn:hover { color: var(--text); } .dn svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .pgfade { position: fixed; left: 0; right: 0; bottom: 0; height: 40px; pointer-events: none; background: linear-gradient(transparent, var(--bg)); z-index: 4; }
+
+  .v-chars main, .v-plot main, .v-secrets main, .v-threads main, .v-dash main { padding-bottom: 8px; }
+  @media (min-width: 901px) { .v-chars .fields { grid-template-columns: repeat(3, 1fr); } }
+  .edit textarea.lim { overflow-y: auto; }
+  /* 전개 — 공방의 「시기별 이야기」를 시기마다 한 줄로, 누르면 펼침 (12-29) */
+  .sw { display: inline-flex; gap: 2px; } .sw button { font-size: 12px; color: var(--muted); padding: 1px 8px; border-radius: 999px; } .sw button:hover { background: var(--hover); } .sw button.on { background: var(--sel); color: var(--text); font-weight: 600; }
+  .ers { position: relative; }
+  .er { position: relative; padding-left: 20px; }
+  .er::before { content: ""; position: absolute; left: 5px; top: 0; bottom: 0; width: 1px; background: var(--line); } .er:first-child::before { top: 18px; } .er:last-child::before { bottom: auto; height: 18px; }
+  .er-h { display: grid; grid-template-columns: 104px minmax(0, 1fr) auto; gap: 12px; align-items: baseline; width: 100%; text-align: left; padding: 7px 6px; border-radius: 4px; line-height: 1.55; } .er-h:hover { background: var(--hover); }
+  .er-h::before { content: ""; position: absolute; left: 2px; top: 15px; width: 7px; height: 7px; border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 1.4px var(--faint); } .er.set .er-h::before { background: var(--text); box-shadow: none; } .er.on .er-h::before { box-shadow: 0 0 0 4px var(--hl-now); }
+  .er-h b { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .er-h .g { font-size: 13.5px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .er-h .g.orig { color: var(--muted); } .er-h small { font-size: 11.5px; color: var(--faint); white-space: nowrap; } .er.on .er-h .g { visibility: hidden; }
+  .er-o { padding: 0 6px 12px; }
+  .er-t { display: flex; flex-wrap: wrap; gap: 2px; margin: 0 -8px 8px; } .er-t button { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--muted); padding: 2px 8px; border-radius: 999px; } .er-t button:hover { background: var(--hover); } .er-t button.on { background: var(--sel); color: var(--text); font-weight: 600; } .er-t .av { width: 18px; height: 18px; font-size: 7px; margin-left: -4px; }
+  .er-b { overflow-y: auto; } .er-b .v { font-size: 14.5px; line-height: 1.75; word-break: keep-all; overflow-wrap: anywhere; } .er-b .v.orig { color: var(--muted); } .er-b .v.c2 { columns: 2; column-gap: 34px; } .er-b .k { font-size: 12px; color: var(--muted); margin-bottom: 4px; } .er-b .k a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .er-s { display: flex; flex-wrap: wrap; gap: 1px 4px; align-items: baseline; margin: 9px -6px 0; font-size: 12.5px; } .er-s i { font-style: normal; color: var(--faint); font-size: 12px; margin: 0 4px 0 6px; } .er-s button { color: var(--soft); padding: 1px 6px; text-align: left; } .er-s button:hover { background: var(--hover); } .er-s button.on { color: var(--text); font-weight: 600; background: var(--sel); }
+  .qsw { overflow: hidden; column-fill: auto; column-gap: 24px; } .qsw .q { break-inside: avoid; }
+  .qp[hidden] { display: none; } .qp:not([hidden]) { margin-left: auto; display: inline-flex; gap: 2px; align-items: center; } .qp button { color: var(--muted); width: 20px; height: 20px; font-size: 14px; line-height: 1; } .qp button:hover { background: var(--hover); color: var(--text); } .qp button:disabled { opacity: .3; } .qp em { font-style: normal; font-size: 11.5px; color: var(--muted); min-width: 34px; text-align: center; font-variant-numeric: tabular-nums; }
+  @media (max-width: 560px) { .er-h { grid-template-columns: 92px minmax(0, 1fr); gap: 8px; } .er-h small { display: none; } .er-b .v.c2 { columns: 1; } }
   @media (prefers-reduced-motion: reduce) { .du-p, .du-p .por, .du-w .hf { transition: none; } .duo .fade { animation: none; } }
   /* 원고 페이지 위: 이 회차의 틀 */
   .fr { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; } .fr .lab { margin-bottom: 8px; }
@@ -1222,10 +1248,10 @@ function drawChar() {
     const lk = box.querySelector('[data-copy="look"]'); if (lk && f === '외모') { lk.textContent = `대화 프로필 복사 · ${val.length.toLocaleString()}/500`; lk.classList.toggle('over500', val.length > 500); }
   };
   if (ta) {
-    const grow = () => { ta.style.height = 'auto'; ta.style.height = Math.max(120, ta.scrollHeight) + 'px'; counter(); };
+    const grow = () => { ta.style.height = 'auto'; ta.style.height = Math.max(120, ta.scrollHeight) + 'px'; counter(); fitView(); };
     ta.addEventListener('input', () => { changed(sel, field, ta.value); grow(); });
     requestAnimationFrame(grow);
-  } else requestAnimationFrame(counter);
+  } else requestAnimationFrame(() => { counter(); fitView(); });
   box.querySelectorAll('[data-smp]').forEach(el => el.addEventListener('input', () => {
     const vals = [...box.querySelectorAll('[data-smp]')].map(readCE); changed(sel, '견본', samplesText(vals)); counter();
   }));
@@ -1382,27 +1408,98 @@ function manuHtml() {
     <div class="ms">${ms.map(m => `<a href="${esc(m.url)}" target="_blank" rel="noopener"><span class="no">${m.no ?? '·'}화</span><span class="t serif">${esc(m.t || '제목 없음')}</span><span class="s">${esc((m.st || '').replace(/^\S+\s/, ''))}</span><span class="n">${(m.n || 0).toLocaleString()}자</span></a>`).join('')}</div>`;
 }
 
+
+/* 세로 바 대신: 아래에 더 있는 칸마다 화살표 하나 */
+const DN = {};
+function below(sel) {
+  const root = !sel, el = root ? document.scrollingElement : document.querySelector(sel), key = sel || 'page'; let b = DN[key];
+  const more = el && (root || el.offsetParent) && el.scrollHeight - el.clientHeight - el.scrollTop > (root ? 14 : 6);
+  if (el && !root) el.classList.toggle('dim', !!more);
+  if (!more) { if (b) { b.remove(); if (b.f) b.f.remove(); delete DN[key]; } return; }
+  if (!b) { b = DN[key] = document.createElement('button'); b.className = 'dn'; b.title = '아래 더 보기'; b.setAttribute('aria-label', '아래 더 보기'); b.innerHTML = '<svg viewBox="0 0 12 12"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg>';
+    if (root) { b.f = document.createElement('div'); b.f.className = 'pgfade'; document.body.appendChild(b.f); } document.body.appendChild(b); }
+  b.onclick = () => el.scrollBy({ top: Math.max(80, el.clientHeight * .7), behavior: 'smooth' });
+  const r = root ? { left: 0, width: innerWidth, bottom: innerHeight } : el.getBoundingClientRect(); b.style.left = r.left + r.width / 2 + 'px'; b.style.top = Math.min(innerHeight, r.bottom) - 32 + 'px';
+}
+
+/* 칸 높이에 맞추기 — 글이 길면 그 칸만 안에서 넘긴다 (바는 안 보임) */
+function fitView() {
+  if (!VIEW || VIEW === 'story' || VIEW === 'ep') return below();
+  const doc = document.scrollingElement, wide = innerWidth > 900, over = () => doc.scrollHeight - innerHeight;
+  const ta = VIEW === 'chars' && $('#ta'), eb = VIEW === 'plot' && $('.er-b');
+  if (ta) { ta.classList.remove('lim'); if (wide && over() > 0) { ta.style.height = Math.max(110, ta.offsetHeight - over()) + 'px'; ta.classList.add('lim'); } }
+  if (eb) { eb.style.maxHeight = ''; if (wide && over() > 0) eb.style.maxHeight = Math.max(110, eb.offsetHeight - over()) + 'px'; }
+  if (ta) below('#ta'); below('.er-b'); below();
+}
+addEventListener('scroll', () => fitCue(), true); addEventListener('resize', () => { clearTimeout(fitView.t); fitView.t = setTimeout(() => { if (VIEW === 'plot') pageQs(); fitView(); }, 120); });
+const fitCue = () => { if (VIEW === 'chars') below('#ta'); below('.er-b'); if (VIEW) below(); };
+
+/* 전개: 공방의 「시기별 이야기」 (12-29) */
+let plMode = null, plEra, plTab = '둘 사이', qPage = 0;
+const plKey = () => 'plot-' + W.id;
+const gist = t => { const m = String(t || '').trim().match(/^.*?[.!?](?=\s|$)/); return m ? m[0] : String(t || '').trim(); };
+const eraKeys = e => { const ks = Object.keys(e.c).filter(k => e.c[k].v), r = k => k === '둘 사이' ? 0 : / 사이$/.test(k) ? 2 : 1; return ks.map((k, i) => [k, i]).sort((a, b) => r(a[0]) - r(b[0]) || a[1] - b[1]).map(x => x[0]); };
+function sceneEras() {   // 노션 장면에는 시기 칸이 없어서, 장면 글과 시기 글에 겹치는 말로 자리를 찾는다 (차례도 함께 본다)
+  const E = W.story.eras, S = W.scenes || []; if (!E.length || !S.length) return E.map(() => []);
+  const gr = t => { const s = new Set(); String(t || '').replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).forEach(x => { for (let i = 0; i + 1 < x.length; i++) { s.add(x.slice(i, i + 2)); if (i + 2 < x.length) s.add(x.slice(i, i + 3)); } }); return s; };
+  const eg = E.map(e => gr(e.n + ' ' + Object.values(e.c).map(x => x.v).join(' '))), idf = g => { const n = eg.filter(s => s.has(g)).length; return n ? Math.log((E.length + 1) / n) : 0; };
+  const D = [], B = []; S.forEach((x, i) => { const T = gr(x.t), g = [...gr([x.t, x.when, x.s].join(' '))].map(k => [k, idf(k) * (T.has(k) ? 2 : 1)]), r = eg.map(s => g.reduce((a, [k, v]) => a + (s.has(k) ? v : 0), 0) / Math.pow(s.size || 1, .3)), top = Math.max(...r);
+    D[i] = []; B[i] = []; r.forEach((v, j) => { let best = 0, bj = 0; if (i) { best = -1e9; r.forEach((_, k) => { const q = D[i - 1][k] - (k > j ? (k - j) * .1 * top : 0); if (q > best) { best = q; bj = k; } }); } D[i][j] = v + best; B[i][j] = bj; }); });
+  const out = E.map(() => []); let j = D[S.length - 1].indexOf(Math.max(...D[S.length - 1])); for (let i = S.length - 1; i >= 0; i--) { out[j].unshift(S[i]); j = B[i][j]; } return out;
+}
+function erasHtml() {
+  const E = W.story.eras, sc = sceneEras();
+  return `<div class="ers">${E.map((e, i) => { const ks = eraKeys(e), k0 = ks[0], c0 = e.c[k0] || {}, on = plEra === e.n, set = ks.length && ks.every(k => e.c[k].set);
+    let body = '';
+    if (on) { const s = plTab.startsWith('#') ? sc[i][+plTab.slice(1)] : null, k = s ? null : ks.includes(plTab) ? plTab : k0, x = k ? e.c[k] : null, t = s ? s.s : (x || {}).v || '';
+      body = `<div class="er-o"><div class="er-t">${ks.map(n => { const id = / 사이$/.test(n) || n === '둘 사이' ? null : nameHit(n); return `<button data-et="${esc(n)}" class="${n === k ? 'on' : ''}">${id ? avatar(id) : ''}${esc(n)}</button>`; }).join('')}</div>
+        <div class="er-b">${s ? `<div class="k"><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc([s.t, s.when].filter(Boolean).join(' · '))} ↗</a></div>` : x && !x.set ? '<div class="k">아직 안 정함</div>' : ''}<div class="v serif${x && !x.set ? ' orig' : ''}${t.length > 130 ? ' c2' : ''}">${esc(t || '아직 비어 있어요')}</div></div>
+        ${sc[i].length ? `<div class="er-s"><i>장면</i>${sc[i].map((y, j) => `<button data-et="#${j}" class="${y === s ? 'on' : ''}">${esc(y.t)}</button>`).join('')}</div>` : ''}</div>`; }
+    return `<div class="er${on ? ' on' : ''}${set ? ' set' : ''}"><button class="er-h" data-er="${esc(e.n)}" aria-expanded="${on}"><b title="${esc(e.n)}">${esc(e.n)}</b><span class="g serif${c0.set ? '' : ' orig'}">${esc(gist(c0.v) || '아직 비어 있어요')}</span><small>${sc[i].length ? `장면 ${sc[i].length}` : ''}</small></button>${body}</div>`; }).join('')}</div>`;
+}
+function bindEras(box) {
+  const keep = () => { try { localStorage.setItem(plKey(), JSON.stringify({ m: plMode, e: plEra })); } catch (e) {} };
+  box.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { plMode = b.dataset.pm; keep(); drawPlot(); });
+  box.querySelectorAll('[data-er]').forEach(b => b.onclick = () => { plEra = plEra === b.dataset.er ? '' : b.dataset.er; plTab = '둘 사이'; keep(); drawPlot(); });
+  box.querySelectorAll('[data-et]').forEach(b => b.onclick = () => { plTab = b.dataset.et; drawPlot(); });
+}
+/* 열린 질문은 칸 높이만큼만, ‹ 1/6 › 로 넘긴다 */
+function pageQs(to) {
+  const q = $('#qs'); if (!q || VIEW !== 'plot') return; const side = q.closest('.side'), wide = innerWidth > 900, bar = $('.qp');
+  q.style.cssText = ''; q.className = ''; const full = q.offsetHeight, H = wide ? innerHeight - side.getBoundingClientRect().top - scrollY - (side.offsetHeight - full) - 14 : 360;
+  if (full <= H) { bar.hidden = true; return; }
+  q.className = 'qsw'; q.style.height = Math.max(120, H) + 'px'; q.style.columnWidth = q.clientWidth + 'px'; const st = q.clientWidth + 24, n = Math.round((q.scrollWidth + 24) / st);
+  if (to) qPage = Math.floor((to.getBoundingClientRect().left - q.getBoundingClientRect().left + q.scrollLeft + 5) / st);
+  qPage = Math.max(0, Math.min(n - 1, qPage)); const go = () => { q.scrollLeft = qPage * st; bar.querySelector('em').textContent = `${qPage + 1} / ${n}`; const [a, b] = bar.querySelectorAll('button'); a.disabled = !qPage; b.disabled = qPage === n - 1; };
+  bar.hidden = false; const [a, b] = bar.querySelectorAll('button'); a.onclick = () => { qPage--; go(); }; b.onclick = () => { qPage++; go(); }; go();
+  q.onscroll = () => { const p = Math.round(q.scrollLeft / st); if (p !== qPage) { qPage = p; go(); } };
+}
+
 /* 전개 칸 */
 function drawPlot() {
   const box = $('#plot'); if (!box) return;
-  if (VIEW === 'secrets') { box.innerHTML = propsHtml() + secretsHtml(); bindCE(box); bindSecrets(box); bindProps(box); return; }
-  if (VIEW === 'threads') { box.innerHTML = propsHtml() + threadsHtml(); bindCE(box); bindThreads(box); bindProps(box); return; }
+  if (VIEW === 'secrets') { box.innerHTML = propsHtml() + secretsHtml(); bindCE(box); bindSecrets(box); bindProps(box); fitView(); return; }
+  if (VIEW === 'threads') { box.innerHTML = propsHtml() + threadsHtml(); bindCE(box); bindThreads(box); bindProps(box); fitView(); return; }
   const filled = STAGES.filter(st => W.beats.some(b => b.st === st && b.t.trim()));
   const nowSt = filled[filled.length - 1];
-  box.innerHTML = `<div class="lab"><b>전개</b><span class="h">카드를 끌어 옮기기 · 글자를 다 지우면 카드도 지워져요</span></div>
-    ${propsHtml()}${VIEW === 'plot' ? '<div class="pgrid"><div>' : ''}
-    <div class="beats">${STAGES.map(st => `<div class="col" data-st="${st}"><div class="bh"><span class="n">${['Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ'][STAGES.indexOf(st)]}</span><span>${st}</span>${st === nowSt ? '<span class="now">지금</span>' : ''}</div><div class="lane">
+  const st = VIEW === 'plot' && W.story.eras.length > 0;
+  if (st && plMode == null) { let m = {}; try { m = JSON.parse(localStorage.getItem(plKey())) || {}; } catch (e) {} plMode = m.m || 'era'; plEra = m.e ?? W.story.eras[0].n; }
+  const era = st && plMode === 'era', beatsHtml = () => `<div class="beats">${STAGES.map(st => `<div class="col" data-st="${st}"><div class="bh"><span class="n">${['Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ'][STAGES.indexOf(st)]}</span><span>${st}</span>${st === nowSt ? '<span class="now">지금</span>' : ''}</div><div class="lane">
       ${W.beats.map((b, i) => [b, i]).filter(([b]) => b.st === st).map(([b, i]) => `<div class="card${STAGES.indexOf(st) < STAGES.indexOf(nowSt) ? ' past' : ''}" draggable="true" data-i="${i}">
         ${whoIn(b.t)}${ce(`class="serif" data-beat="${i}"`, b.t, '무슨 일이 일어나나')}
         <span class="mv"><button data-ms title="이 카드로 원고 회차 만들기">✎ 회차</button><button data-mv="-1" title="앞 단계로">↑</button><button data-mv="1" title="다음 단계로">↓</button></span></div>`).join('')}
-      <button class="ghost" data-add="${st}">+ ${st}</button></div></div>`).join('')}</div>
+      <button class="ghost" data-add="${st}">+ ${st}</button></div></div>`).join('')}</div>`;
+  const nQ = W.qs.filter(q => !q.done).length;
+  box.innerHTML = `<div class="lab"><b>전개</b>${st ? `<span class="sw"><button data-pm="era" class="${era ? 'on' : ''}">시기별 이야기</button><button data-pm="card" class="${era ? '' : 'on'}">내 카드${W.beats.length ? ' ' + W.beats.length : ''}</button></span>` : ''}${era ? `<span class="sp"></span><a class="h" style="margin-right:84px" href="${studioW()}" target="_blank" rel="noopener">공방에서 얘기하기 ↗</a>` : '<span class="h">카드를 끌어 옮기기 · 글자를 다 지우면 카드도 지워져요</span>'}</div>
+    ${propsHtml()}${VIEW === 'plot' ? '<div class="pgrid"><div>' : ''}
+    ${era ? erasHtml() : beatsHtml()}
     ${VIEW === 'plot' ? '</div><aside class="side">' : manuHtml()}
-    <div class="mini">열린 질문<span>· 거두면 체크</span></div>
-    <div id="qs">${W.qs.map((q, i) => `<div class="q${q.done ? ' done' : ''}"><input type="checkbox" data-qc="${i}" ${q.done ? 'checked' : ''}>${ce(`data-q="${i}"`, q.t, '')}</div>`).join('')}</div>
+    <div class="mini">열린 질문<span>${VIEW === 'plot' && nQ ? nQ + ' ' : ''}· 거두면 체크</span><span class="qp" hidden><button aria-label="앞 질문">‹</button><em></em><button aria-label="다음 질문">›</button></span></div>
+    <div id="qs">${W.qs.map((q, i) => [q, i]).sort((a, b) => a[0].done - b[0].done).map(([q, i]) => `<div class="q${q.done ? ' done' : ''}"><input type="checkbox" data-qc="${i}" ${q.done ? 'checked' : ''}>${ce(`data-q="${i}"`, q.t, '')}</div>`).join('')}</div>
     ${ce('class="qadd" id="qadd"', '', '+ 질문 더하기')}
     ${VIEW === 'plot' ? '' : secretsHtml()}
     <div class="next"><small>다음 장면을 부르는 한 줄</small>${ce('class="serif" data-wk="next" data-prop="다음 장면"', W.next, '다음에 무엇이 궁금해지나')}</div>${VIEW === 'plot' ? '</aside></div>' : ''}`;
-  bindCE(box); bindSecrets(box); bindProps(box);
+  bindCE(box); bindSecrets(box); bindProps(box); bindEras(box); pageQs(); fitView();
   const saveBeats = () => { saveWorkProp('전개', beatsText()); drawMeter(); };
   const saveQs = () => saveWorkProp('열린 질문', qsText());
   box.querySelectorAll('[data-beat]').forEach(el => {
@@ -1454,7 +1551,7 @@ function drawPlot() {
   });
   const qa = $('#qadd'); if (!qa) return;
   qa.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); qa.blur(); } });
-  qa.addEventListener('blur', () => { const t = readCE(qa); if (t) { const at = W.qs.findIndex(q => q.done); at < 0 ? W.qs.push({ t, done: false }) : W.qs.splice(at, 0, { t, done: false }); saveQs(); drawPlot(); } });
+  qa.addEventListener('blur', () => { const t = readCE(qa); if (t) { const at = W.qs.findIndex(q => q.done); at < 0 ? W.qs.push({ t, done: false }) : W.qs.splice(at, 0, { t, done: false }); saveQs(); drawPlot(); pageQs(box.querySelector(`[data-q="${W.qs.map(q => q.t).lastIndexOf(t)}"]`)); } });
 }
 
 function drawerSkeleton() {
@@ -1500,14 +1597,14 @@ function drawNow() {
     ${cell('제안', ps.length ? `${ps.length}개 기다리는 중` : '<span class="ph">없음</span>', ps.length ? Object.entries(byV).map(([k, n]) => `${esc(k)} ${n}`).join(' · ') + ' · 각 토글에서 반영' : '')}
   </div>${manuHtml()}`;
 }
-function drawAll() { if (DRAWER) { drawerSkeleton(); drawChar(); drawMuses(); return; } skeleton(); if (VIEW === 'story') return drawDuo(); if (VIEW === 'ep') return drawFrame(); drawHero(); drawChar(); drawPlot(); drawNow(); }
+function drawAll() { if (DRAWER) { drawerSkeleton(); drawChar(); drawMuses(); return; } skeleton(); if (VIEW === 'story') return drawDuo(); if (VIEW === 'ep') return drawFrame(); drawHero(); drawChar(); drawPlot(); drawNow(); fitView(); }
 function refresh() {
   // 쓰는 중인 칸은 건드리지 않는다
   const a = document.activeElement; if (a && (a.isContentEditable || a.tagName === 'TEXTAREA' || a.tagName === 'INPUT')) return setTimeout(refresh, 1500);
   if (DRAWER) { drawChar(); drawMuses(); return; }
   if (VIEW === 'story') { if ($('.du-st.drag') || duT) return setTimeout(refresh, 1500); return drawDuo(); }
   if (VIEW === 'ep') return drawFrame();
-  drawHero(); drawChar(); drawPlot(); drawNow();
+  drawHero(); drawChar(); drawPlot(); drawNow(); fitView();
 }
 
 function bindTheme() {
