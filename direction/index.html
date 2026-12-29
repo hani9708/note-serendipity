@@ -1,0 +1,137 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>방향</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--fg:#2c2c2b;--mu:rgba(55,53,47,.68);--li:rgba(55,53,47,.12);--bd:rgba(42,28,0,.1);--ac:#4f6e9c;--on:#fff;--so:#f6f5f4;--rd:#c4554d}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#191919;--fg:rgba(255,255,255,.88);--mu:rgba(255,255,255,.62);--li:rgba(255,255,255,.12);--bd:rgba(255,255,255,.13);--ac:#8fabd6;--on:#191919;--so:#242424;--rd:#e0766e}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#191919;--fg:rgba(255,255,255,.88);--mu:rgba(255,255,255,.62);--li:rgba(255,255,255,.12);--bd:rgba(255,255,255,.13);--ac:#8fabd6;--on:#191919;--so:#242424;--rd:#e0766e}
+*{box-sizing:border-box;min-width:0;margin:0}
+html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
+body{padding:1px;background:var(--bg);color:var(--fg);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}a{color:inherit;text-decoration:none}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:4px}
+.more{position:fixed;left:0;right:0;bottom:0;height:36px;background:linear-gradient(transparent,var(--bg));pointer-events:none;opacity:0;transition:opacity .15s}.more.on{opacity:1}
+.w{border-radius:10px;box-shadow:0 0 0 1px var(--bd);padding:16px;max-width:1180px}
+.mu,.lab{color:var(--mu)}.lab{font-size:12.5px;margin-bottom:2px}.err{color:var(--rd)}
+.duo{display:grid;gap:18px 28px}@media(min-width:760px){.duo{grid-template-columns:minmax(0,42fr) minmax(0,58fr)}.det{height:548px;overflow-y:auto;scrollbar-width:none}.det::-webkit-scrollbar{display:none}}
+.nine{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 9px;align-content:start}
+.c{display:block;align-self:start}.sq{display:block;aspect-ratio:1;border-radius:6px;overflow:hidden;background:var(--so)}
+.sq img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s}@media(hover:hover){.c:not(.on):hover img{transform:scale(1.05)}}
+.sq q{quotes:none;padding:9px;font-size:13px;line-height:1.42;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.nm{display:block;font-size:13px;line-height:1.35;margin-top:5px;font-weight:600;white-space:nowrap}.st{display:block;font-size:12px;line-height:1.35;color:var(--mu);white-space:nowrap}.st.no{color:var(--ac);font-weight:600}
+.c.on .sq{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ac)}.c.rest .sq>*{opacity:.35}
+.mid .sq{background:var(--ac);color:var(--on);padding:9px;display:flex;flex-direction:column;justify-content:space-between}.mid small{font-size:12px}.mid b{font-size:13px;line-height:1.38;font-weight:600;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--li);border:1px solid var(--li);border-radius:7px;overflow:hidden}
+.mini>*{background:var(--bg);padding:8px 9px;height:88px;display:flex;flex-direction:column;gap:2px}.mini small{font-size:12px;color:var(--mu)}.mini span{font-size:13px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.mini .em{color:var(--mu)}
+.mini .me{background:var(--so)}.mini .ct{background:var(--ac);color:var(--on);justify-content:center;text-align:center;font-size:14px}
+.say{margin:10px 0;min-height:21px}.say.no{color:var(--ac);font-weight:600}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-radius:7px;box-shadow:inset 0 0 0 1px var(--bd);overflow:hidden}.seg button{text-align:center;min-height:38px;font-size:13.5px}.seg button.on{background:var(--ac);color:var(--on);font-weight:600}.seg button+button{border-left:1px solid var(--li)}
+.two{display:grid;gap:14px 22px;margin-top:14px}@media(min-width:560px){.two{grid-template-columns:1fr 1fr}}
+.says button,.old div{width:100%;min-height:42px;padding:6px 0;border-bottom:1px solid var(--li);display:grid;line-height:1.4}.says small,.old small{font-size:12px;color:var(--mu)}.says .on span{color:var(--ac);font-weight:600}
+form{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-top:8px}input{width:100%;height:38px;border:0;border-radius:6px;background:var(--so);color:var(--fg);font:16px/1.2 inherit;font-family:inherit;font-size:14px;padding:0 10px}input::placeholder{color:var(--mu)}form button{color:var(--ac);font-weight:600;min-height:38px;padding:0 4px}
+@media(max-width:759px){input{font-size:16px}.sq q{font-size:12px;line-height:1.35;padding:7px}.mini>*{height:auto;min-height:88px}.mini span{-webkit-line-clamp:6}.mid .sq{padding:7px}.mid b{font-size:12px;-webkit-line-clamp:5}}
+h2{font-size:15px;margin-bottom:6px}h2+.lab{margin-bottom:0}.sec{margin-top:20px}
+/* Dashboard 한 줄 */
+.line{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;align-items:baseline;border-radius:10px;box-shadow:0 0 0 1px var(--bd);padding:11px 16px;font-size:14px}.line b{font-weight:600}.line .y{color:var(--mu);font-size:12.5px}.line .g{color:var(--mu);font-size:12.5px}.line .g.no{color:var(--ac);font-weight:600}
+@media(max-width:559px){.line{grid-template-columns:auto minmax(0,1fr);padding:10px 12px}.line .g{grid-column:2}.line b,.line .g{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@media(hover:hover){.line:hover b{text-decoration:underline;text-underline-offset:3px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main id="app"><p class="mu" style="padding:14px 4px">불러오는 중</p></main><div class="more"></div>
+<script>
+const THEME_KEY='widget-theme';
+function applyTheme(t){const r=document.documentElement;if(t==='light'||t==='dark')r.dataset.theme=t;else delete r.dataset.theme}
+try{applyTheme(localStorage.getItem(THEME_KEY)||'auto')}catch(e){}
+addEventListener('storage',e=>{if(e.key===THEME_KEY)applyTheme(e.newValue||'auto')});
+
+// 여덟 칸 = 영역 DB 「여덟 칸」. 예전에 적은 말과 사진은 direction.enc에 잠가 둔다(공개 저장소). 칸의 순서만 여기 있다.
+const BOX=['의학','영어 · 배움','몸 · 외모','마음','신앙','가족 · 관계','집 · 재정','글 · 그림 · 여행'],LV=['키우기','지키기','쉬게 두기'],HOME='445c8494352681ccaac0e9b78bd7a726';
+const H=new URLSearchParams(location.hash.slice(1)),LINE=H.get('v')==='line',app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let D=null,X={photo:{},said:{},mid:[]},S=null,note='',err='',busy=0;
+const p2=n=>String(n).padStart(2,'0'),today=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+const md=s=>s?+s.slice(5,7)+'월 '+ +s.slice(8,10)+'일':'',gap=s=>Math.round((Date.parse(today())-Date.parse(s.slice(0,10)))/864e5);
+// 12월에는 다음 해 방향을 정한다. 연도를 화면에 못 박지 않아서 해가 바뀌어도 같은 페이지를 쓴다.
+const yr=()=>{const d=new Date();return String(d.getFullYear()+(d.getMonth()===11?1:0))};
+const year=()=>(D.years||[]).find(y=>y.y===yr())||{y:yr(),text:'',areas:[]};
+const inFocus=()=>D.focus&&today()>=D.focus.start.slice(0,10)&&today()<=D.focus.end.slice(0,10)&&D.focusAreas.length>0;
+
+function box(i){ // 한 칸에 든 영역들을 하나로
+ const A=D.areas.filter(a=>a.box===BOX[i]),ids=A.map(a=>a.id),has=l=>l.some(x=>ids.includes(x)),main=A.find(a=>a.kind==='책임 영역')||A[0];
+ const P=D.projects.filter(p=>has(p.areas)),pid=P.map(p=>p.id),T=D.tasks.filter(t=>has(t.areas)||t.projects.some(x=>pid.includes(x))),G=D.goals.filter(g=>has(g.areas)),R=D.routines.filter(r=>has(r.areas));
+ const set=A.map(a=>a.push).filter(Boolean),push=LV.slice(0,2).find(x=>set.includes(x))||set[0]||'';
+ const join=k=>A.map(a=>a[k]).filter(Boolean).join(' / '),last=A.flatMap(a=>[a.last,a.habit]).filter(Boolean).map(s=>s.slice(0,10)).sort().pop()||'',habit=A.map(a=>a.habit).filter(Boolean).sort().pop()||'';
+ const dated=T.filter(t=>t.start&&t.start.slice(0,10)>=today()).sort((a,b)=>a.start<b.start?-1:1);
+ const foc=inFocus(),mine=foc&&has(D.focusAreas);
+ const eff=foc?(mine?'키우기':push&&push!=='키우기'?push:'지키기'):push;
+ return{i,A,ids,main,P,T,G,R,push,eff,foc,mine,want:join('want'),line:join('line'),last,habit,next:dated[0]||T[0]}}
+function chk(b){ // [상태, 문장]  1 이어짐 · 0 끊김 · -1 아직 안 정함
+ if(b.foc&&!b.mine)return[-1,'집중 기간이라 이 칸은 확인하지 않아요.'];
+ if(!b.eff)return[-1,'힘을 정하면 무엇이 더 필요한지 알려 드려요.'];
+ if(b.eff==='쉬게 두기')return[1,'다음 학기까지 쉬어요.'];
+ if(b.eff==='지키기')return b.line?[1,'지킬 선이 있어요.']:[0,'지킬 선을 정해야 해요.'];
+ if(!b.G.length)return[0,'키우려면 목표가 하나 있어야 해요.'];
+ const e=b.P.find(p=>p.end&&gap(p.end)>-60&&!b.T.some(t=>t.projects.includes(p.id)));
+ if(e)return[0,`「${e.name}」에 남은 할 일이 없어요.`];
+ if(!b.T.length&&!(b.habit&&gap(b.habit)<=14))return[0,'목표를 움직이는 할 일이나 루틴이 없어요.'];
+ return[1,'목표에서 할 일까지 이어져 있어요.']}
+const all=()=>BOX.map((_,i)=>box(i)),broken=B=>B.filter(b=>chk(b)[0]===0),names=l=>l.map(x=>x.name).join(', ');
+const pick=(l,cur,at)=>l.map((s,j)=>`<button data-${at}="${j}" aria-pressed="${cur===s[0]}" class="${cur===s[0]?'on':''}"><span>${esc(s[0])}</span>${s[1]?`<small>${esc(s[1])}</small>`:''}</button>`).join('');
+const own=(f,cur,l,ph)=>`<form data-f="${f}"><input aria-label="${ph}" placeholder="${ph}" maxlength="200" value="${l.some(s=>s[0]===cur)?'':esc(cur)}"><button>저장</button></form>`;
+const cand=B=>broken(B).map(b=>[`${chk(b)[1][0]==='「'?'':BOX[b.i]+', '}${chk(b)[1].replace(/ 정해야 해요\.$/,' 정하기').replace(/키우려면 목표가 하나 있어야 해요\./,'목표 하나 정하기').replace(/에 남은 할 일이 없어요\.$/,' 할 일 정하기').replace(/목표를 움직이는 할 일이나 루틴이 없어요\./,'목표를 움직일 할 일이나 루틴 정하기')}`]);
+
+function draw(){
+ if(!D){app.innerHTML=`<p class="${err?'err':'mu'}" style="padding:14px 4px">${esc(err||'불러오는 중')}</p>`;return}
+ const B=all(),Y=year();
+ if(LINE){
+  const m=D.mon,mo=+D.ym.slice(5),ask=m&&m.id&&!m.text&&new Date().getDate()<=7,up=B.filter(b=>b.eff==='키우기').map(b=>BOX[b.i]);
+  const right=ask?[`${mo}월 초점 고르기 ›`,1]:m&&m.text?[`${mo}월 초점: ${m.text}`,0]:up.length?[`키우는 칸: ${up.join(', ')}`,0]:['',0];
+  app.innerHTML=`<a class="line" href="https://www.notion.so/${HOME}" target="_blank" rel="noopener"><span class="y">${Y.y}년 방향</span><b>${esc(Y.text||'아직 안 정했어요')}</b><span class="g${right[1]?' no':''}">${esc(right[0])}</span></a>`;return}
+ if(S===null)S='m';
+ const cell=k=>{const on=S===k?' on':'';
+  if(k==='m')return`<button class="c mid${on}" data-c="m" aria-pressed="${S===k}"><span class="sq"><small>${Y.y}</small><b>${esc(Y.text||'올해 방향 정하기')}</b></span></button>`;
+  const b=B[k],c=chk(b),im=X.photo[BOX[k]],t=b.want||((X.said[BOX[k]]||{}).w||[['']])[0][0];
+  return`<button class="c${on}${b.eff==='쉬게 두기'?' rest':''}" data-c="${k}" aria-pressed="${S===k}"><span class="sq">${im?`<img src="${im}" alt="">`:`<q>${esc(t)}</q>`}</span><span class="nm">${BOX[k]}</span><span class="st${c[0]===0?' no':''}">${b.eff||'정하기 전'}${c[0]===0?', 끊김':''}</span></button>`};
+ let R;const msg=(c,t)=>`<p class="say${c?' no':''}" role="status">${err?`<span class="err">${esc(err)}</span>`:esc(note||t)}</p>`;
+ if(S==='m'){
+  const past=(D.years||[]).filter(y=>y.y!==Y.y&&y.text).sort((a,b)=>b.y-a.y),bn=nm=>BOX.filter((_,i)=>B[i].ids.some(x=>nm.includes(x))).join(', '),F=cand(B),mo=+D.ym.slice(5);
+  R=`<h2>${Y.y}년 방향</h2>${D.years?`<p class="lab">예전에 적은 말에서 고르거나 새로 적어요.</p><div class="says">${pick(X.mid,Y.text,'m')}</div>${own('year',Y.text,X.mid,'새로 적기')}`:'<p class="mu">「올해 방향」 표가 아직 연결되지 않았어요.</p>'}${err||note?msg(0,''):''}`
+   +(D.mon&&D.mon.id?`<div class="sec"><h2>${mo}월 초점</h2>${F.length?`<p class="lab">끊긴 곳에서 하나만 고르거나 새로 적어요.</p><div class="says">${pick(F.slice(0,4),D.mon.text,'o')}</div>`:''}${own('focus',D.mon.text,F.slice(0,4),'이번 달에 할 것 하나')}</div>`:'')
+   +(past.length?`<div class="sec old"><h2>지난 방향</h2>${past.map(y=>`<div><span>${esc(y.y)} · ${esc(y.text)}</span>${y.areas.length?`<small>키운 칸: ${esc(bn(y.areas))}</small>`:''}</div>`).join('')}</div>`:'');
+ }else{
+  const b=B[S],c=chk(b),sd=X.said[BOX[S]]||{w:[],k:[]},sl=(t,v,m,href)=>`<${href?`a href="https://www.notion.so/${esc(href)}" target="_blank" rel="noopener"`:'div'} class="${m||''}"><small>${t}</small><span class="${v?'':'em'}">${esc(v||'비어 있어요')}</span></${href?'a':'div'}>`;
+  R=`<div class="mini">${sl('바라는 모습',b.want,'me')}${sl('지킬 선',b.line,'me')}${sl('힘',b.push,'me')}${sl('목표',b.G.length>2?`진행 중 ${b.G.length}개`:names(b.G),'',b.G[0]&&b.G.length===1&&b.G[0].id)}<div class="ct"><b>${BOX[S]}</b></div>${sl('프로젝트',names(b.P),'',b.P.length===1&&b.P[0].id)}${sl('루틴',[names(b.R),b.habit&&`마이루틴 ${md(b.habit)}`].filter(Boolean).join(', '))}${sl('다음 할 일',b.next&&b.next.name+(b.next.start?`, ${md(b.next.start)}`:', 날짜 없음'),'',b.next&&b.next.id)}${sl('마지막 활동',md(b.last))}</div>
+  ${msg(c[0]===0,c[1])}<div class="seg">${LV.map(x=>`<button data-l="${x}" aria-pressed="${b.push===x}" class="${b.push===x?'on':''}">${x}</button>`).join('')}</div>
+  <div class="two"><div><p class="lab">바라는 모습, 내가 적었던 말</p><div class="says">${pick(sd.w,b.main.want,'w')}</div>${own('want',b.main.want,sd.w,'새로 적기')}</div><div><p class="lab">지킬 선, 해 오던 것</p><div class="says">${pick(sd.k,b.main.line,'k')}</div>${own('line',b.main.line,sd.k,'새로 적기')}</div></div>`}
+ app.innerHTML=`<div class="w"><div class="duo"><div class="nine">${[0,1,2,3,'m',4,5,6,7].map(cell).join('')}</div><div class="det">${R}</div></div></div>`}
+
+/* ── 저장: 화면을 먼저 바꾸고 노션에 보낸다. 못 보내면 되돌린다 ── */
+async function call(body){
+ const u='https://script.google.com/macros/s/'+encodeURIComponent(H.get('s')||'')+'/exec',r=await(await fetch(u,{method:'POST',body:JSON.stringify({...body,key:await live()}),signal:AbortSignal.timeout(4e4)})).json();if(!r.ok)throw new Error(r.error);return r.data}
+let chain=Promise.resolve();
+function save(change,...reqs){const old=JSON.stringify(D);change();err='';busy++;redraw();
+ chain=chain.then(async()=>{try{for(const q of reqs)await call({op:'dirSet',...(typeof q==='function'?q():q)})}catch(e){D=JSON.parse(old);err='저장하지 못했어요. '+e.message}busy--;redraw()})}
+function redraw(){const a=document.activeElement,q=a&&a.closest&&a.closest('button')?[...a.attributes].filter(x=>x.name.startsWith('data-')).map(x=>`[${x.name}="${x.value}"]`).join(''):'',y=document.querySelector('.det')?.scrollTop;draw();const d=document.querySelector('.det');if(d&&y)d.scrollTop=y;if(q)app.querySelector('button'+q)?.focus({preventScroll:true})}
+const setYear=v=>save(()=>{let y=D.years.find(x=>x.y===yr());if(!y)D.years.push(y={y:yr(),text:'',areas:[]});y.text=v},{what:'year',y:yr(),v});
+const setFocus=v=>save(()=>{D.mon.text=v},{what:'focus',v});
+const setText=(k,v)=>{const id=box(S).main.id;save(()=>{D.areas.find(a=>a.id===id)[k]=v},{what:k,id,v})};
+app.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.f,v=e.target.querySelector('input').value.trim();note='';if(f==='year')setYear(v);else if(f==='focus')setFocus(v);else setText(f,v)});
+app.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.closest('form'))return;const d=t.dataset;note='';err='';
+ if(d.c){S=d.c==='m'?'m':+d.c;const x=document.querySelector('.det');redraw();if(x&&innerWidth<760)document.querySelector('.det').scrollIntoView({block:'nearest'});return}
+ if(d.m){const v=X.mid[d.m][0];setYear(year().text===v?'':v)}
+ if(d.o){const v=t.querySelector('span').textContent;setFocus(D.mon.text===v?'':v)}
+ if(d.w||d.k){const k=d.w?'want':'line',v=X.said[BOX[S]][d.w?'w':'k'][d.w||d.k][0];setText(k,box(S).main[k]===v?'':v)}
+ if(d.l){const b=box(S),v=b.push===d.l?'':d.l;
+  if(v==='키우기'&&all().filter(x=>x.push==='키우기').length>=3){note='키우기는 세 칸까지예요. 하나를 지키기로 내리면 돼요.';redraw();return}
+  const grow=()=>all().filter(x=>x.push==='키우기').flatMap(x=>x.ids),q=[{what:'push',ids:b.ids,v}];if(D.years)q.push(()=>({what:'year',y:yr(),areas:grow()})); // 그해에 키운 칸이 남도록
+  save(()=>{D.areas.forEach(a=>{if(b.ids.includes(a.id))a.push=v})},...q)}});
+
+/* ── 읽기 ── */
+const bytes=s=>new TextEncoder().encode(s),b64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),kept={};
+async function mac(w){if(kept[w])return kept[w];if(!H.get('k'))throw new Error('열쇠가 없는 주소예요');const k=await crypto.subtle.importKey('raw',bytes(H.get('k')),{name:'HMAC',hash:'SHA-256'},false,['sign']);return kept[w]=new Uint8Array(await crypto.subtle.sign('HMAC',k,bytes(w)))}
+const live=async()=>[...await mac('dir-live')].map(b=>b.toString(16).padStart(2,'0')).join('');
+async function secret(){const d=await(await fetch('direction.enc',{cache:'no-cache'})).json(),k=await crypto.subtle.importKey('raw',await mac('dir-data'),'AES-GCM',false,['decrypt']);
+ const z=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(d.iv)},k,b64(d.ct));X=JSON.parse(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}
+async function load(){if(busy)return;try{const d=await call({op:'dir'});if(busy)return;const t=document.activeElement;D=d;err='';if(!(t&&t.tagName==='INPUT'))redraw()}catch(e){if(!D){err='노션을 못 읽었어요. '+e.message;draw()}}}
+const more=()=>document.querySelector('.more').classList.toggle('on',!LINE&&document.documentElement.scrollHeight-innerHeight-scrollY>6);
+addEventListener('scroll',more,{passive:true});addEventListener('resize',more);new ResizeObserver(more).observe(app);
+if(!LINE)secret().then(()=>D&&redraw()).catch(()=>{});
+load();setInterval(()=>{if(!document.hidden)load()},LINE?3e5:6e4);addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+</script></body></html>
