@@ -1,33 +1,35 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>방향</title>
 <style>
-:root{color-scheme:light;--bg:#fff;--fg:#2c2c2b;--mu:rgba(55,53,47,.68);--li:rgba(55,53,47,.12);--bd:rgba(42,28,0,.1);--ac:#4f6e9c;--on:#fff;--so:#f6f5f4;--rd:#c4554d}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#191919;--fg:rgba(255,255,255,.88);--mu:rgba(255,255,255,.62);--li:rgba(255,255,255,.12);--bd:rgba(255,255,255,.13);--ac:#8fabd6;--on:#191919;--so:#242424;--rd:#e0766e}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#191919;--fg:rgba(255,255,255,.88);--mu:rgba(255,255,255,.62);--li:rgba(255,255,255,.12);--bd:rgba(255,255,255,.13);--ac:#8fabd6;--on:#191919;--so:#242424;--rd:#e0766e}
+:root{color-scheme:light;--bg:#fff;--fg:#2c2c2b;--mu:rgba(55,53,47,.68);--li:rgba(55,53,47,.12);--bd:rgba(42,28,0,.1);--ac:#4f6e9c;--on:#fff;--so:#f6f5f4;--hv:rgba(55,53,47,.05);--hl:rgba(108,176,238,.27);--rd:#c4554d}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#191919;--fg:rgba(255,255,255,.88);--mu:rgba(255,255,255,.62);--li:rgba(255,255,255,.12);--bd:rgba(255,255,255,.13);--ac:#8fabd6;--on:#191919;--so:#242424;--hv:rgba(255,255,255,.06);--hl:rgba(96,160,232,.32);--rd:#e0766e}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#191919;--fg:rgba(255,255,255,.88);--mu:rgba(255,255,255,.62);--li:rgba(255,255,255,.12);--bd:rgba(255,255,255,.13);--ac:#8fabd6;--on:#191919;--so:#242424;--hv:rgba(255,255,255,.06);--hl:rgba(96,160,232,.32);--rd:#e0766e}
 *{box-sizing:border-box;min-width:0;margin:0}
 html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
 body{padding:1px;background:var(--bg);color:var(--fg);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}a{color:inherit;text-decoration:none}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:4px}
 .more{position:fixed;left:0;right:0;bottom:0;height:36px;background:linear-gradient(transparent,var(--bg));pointer-events:none;opacity:0;transition:opacity .15s}.more.on{opacity:1}
-.w{border-radius:10px;box-shadow:0 0 0 1px var(--bd);padding:16px}
+.w{padding:4px 3px}
 .mu,.lab{color:var(--mu)}.lab{font-size:12.5px;margin-bottom:2px}.err{color:var(--rd)}
-.duo{display:grid;gap:18px 28px}@media(min-width:760px){.duo{grid-template-columns:min(41%,470px) minmax(0,1fr)}.det{height:548px;overflow-y:auto;scrollbar-width:none}.det::-webkit-scrollbar{display:none}}
-.nine{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 9px;align-content:start}
-.c{display:block;align-self:start}.sq{display:block;aspect-ratio:1;border-radius:6px;overflow:hidden;background:var(--so)}
-.sq img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s}@media(hover:hover){.c:not(.on):hover img{transform:scale(1.05)}}
-.sq q{quotes:none;padding:9px;font-size:13px;line-height:1.42;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
-.nm{display:block;font-size:13px;line-height:1.35;margin-top:5px;font-weight:600;white-space:nowrap}.st{display:block;font-size:12px;line-height:1.35;color:var(--mu);white-space:nowrap}.st.no{color:var(--ac);font-weight:600}
-.c.on .sq{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ac)}.c.rest .sq>*{opacity:.35}
-.mid .sq{background:var(--ac);color:var(--on);padding:9px;display:flex;flex-direction:column;justify-content:space-between}.mid small{font-size:12px}.mid b{font-size:13px;line-height:1.38;font-weight:600;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--li);border:1px solid var(--li);border-radius:7px;overflow:hidden}
-.mini>*{background:var(--bg);padding:8px 9px;height:88px;display:flex;flex-direction:column;gap:2px}.mini small{font-size:12px;color:var(--mu)}.mini span{font-size:13px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.mini .em{color:var(--mu)}
-.mini .me{background:var(--so)}.mini .ct{background:var(--ac);color:var(--on);justify-content:center;text-align:center;font-size:14px}
+.duo{display:grid;gap:20px 0}@media(min-width:760px){.duo{grid-template-columns:min(46%,560px) minmax(0,1fr)}.det{height:612px;padding-left:28px;border-left:1px solid var(--li);overflow-y:auto;scrollbar-width:none}.det::-webkit-scrollbar{display:none}}
+/* 여덟 칸: 배경판 없이 가는 줄로만 나눈 표(「하루 기록」과 같은 줄), 그림은 이모지 (국자 12-29 「사진 넣지 말고 이모지」) */
+.nine{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start}
+.c{display:flex;flex-direction:column;height:204px;padding:16px 14px 12px;border-radius:0;position:relative;border-right:1px solid var(--li);border-bottom:1px solid var(--li)}.c:nth-child(3n){border-right:0}.c:nth-child(n+7){border-bottom:0}
+.c::before{content:"";position:absolute;inset:5px;border-radius:7px;background:var(--hv);opacity:0;transition:opacity .15s}.c.on::before{opacity:1}@media(hover:hover){.c:hover::before{opacity:1}.c:hover .e{transform:scale(1.1)}}
+.c>*{position:relative}.e{font-size:42px;line-height:1;transition:transform .18s;transform-origin:0 60%;align-self:flex-start}
+.nm{font-size:14px;line-height:1.35;margin-top:12px;font-weight:600}.st{font-size:12px;line-height:1.4;color:var(--mu)}.st.no{color:var(--ac);font-weight:600}
+.c q{quotes:none;font-size:12.5px;line-height:1.45;margin-top:6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.c .fx{margin-top:auto;font-size:12px;line-height:1.4;color:var(--mu);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.c.rest>*{opacity:.42}
+.mid{justify-content:center}.mid .st{margin-bottom:5px}.mid b{font-size:16px;line-height:1.6;font-weight:600;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}.mid mark{color:inherit;background:linear-gradient(transparent 56%,var(--hl) 56%);padding:0 1px}.mid .em{color:var(--mu)}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--li)}
+.mini>*{background:var(--bg);padding:9px 12px;height:92px;display:flex;flex-direction:column;gap:2px}.mini small{font-size:12px;color:var(--mu)}.mini span{font-size:13px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.mini .em{color:var(--mu)}
+.mini>:nth-child(3n+1){padding-left:0}.mini>:nth-child(3n){padding-right:0}.mini .me span{font-weight:600}.mini .me .em{font-weight:400}.mini .ct{align-items:center;justify-content:center;gap:6px;font-size:13.5px}.mini .ct .e{font-size:30px;align-self:center}
 .say{margin:10px 0;min-height:21px}.say.no{color:var(--ac);font-weight:600}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-radius:7px;box-shadow:inset 0 0 0 1px var(--bd);overflow:hidden}.seg button{text-align:center;min-height:38px;font-size:13.5px}.seg button.on{background:var(--ac);color:var(--on);font-weight:600}.seg button+button{border-left:1px solid var(--li)}
 .two{display:grid;gap:14px 22px;margin-top:14px}@media(min-width:560px){.two{grid-template-columns:1fr 1fr}}
 .says button,.old div{width:100%;min-height:42px;padding:6px 0;border-bottom:1px solid var(--li);display:grid;line-height:1.4}.says small,.old small{font-size:12px;color:var(--mu)}.says .on span{color:var(--ac);font-weight:600}
 form{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-top:8px}input{width:100%;height:38px;border:0;border-radius:6px;background:var(--so);color:var(--fg);font:16px/1.2 inherit;font-family:inherit;font-size:14px;padding:0 10px}input::placeholder{color:var(--mu)}form button{color:var(--ac);font-weight:600;min-height:38px;padding:0 4px}
-@media(max-width:759px){input{font-size:16px}.sq q{font-size:12px;line-height:1.35;padding:7px}.mini>*{height:auto;min-height:88px}.mini span{-webkit-line-clamp:6}.mid .sq{padding:7px}.mid b{font-size:12px;-webkit-line-clamp:5}}
+@media(max-width:759px){input{font-size:16px}.c .fx{display:none}.c{height:150px;padding:12px 9px 8px}.c::before{inset:3px}.e{font-size:32px}.nm{font-size:13px;margin-top:9px}.st{font-size:11.5px}.c q{font-size:11.5px;-webkit-line-clamp:3;margin-top:3px;line-height:1.4}.det{border-top:1px solid var(--li);padding-top:18px}.mini>*{height:auto;min-height:88px}.mini span{-webkit-line-clamp:6}.mid b{font-size:13px;line-height:1.5}}
 h2{font-size:15px;margin-bottom:6px}h2+.lab{margin-bottom:0}.sec{margin-top:20px}
 /* Dashboard 한 줄. 노션 임베드는 100px보다 낮출 수 없어서 98px에 맞춘다 */
 .line{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.2fr);gap:0 28px;align-content:center;height:98px;border-radius:10px;box-shadow:0 0 0 1px var(--bd);padding:0 16px}
@@ -42,11 +44,11 @@ function applyTheme(t){const r=document.documentElement;if(t==='light'||t==='dar
 try{applyTheme(localStorage.getItem(THEME_KEY)||'auto')}catch(e){}
 addEventListener('storage',e=>{if(e.key===THEME_KEY)applyTheme(e.newValue||'auto')});
 
-// 여덟 칸 = 영역 DB 「여덟 칸」. 예전에 적은 말과 사진은 direction.enc에 잠가 둔다(공개 저장소). 칸의 순서만 여기 있다.
-const BOX=['의학','영어 · 배움','몸 · 외모','마음','신앙','가족 · 관계','집 · 재정','글 · 그림 · 여행'],LV=['키우기','지키기','쉬게 두기'],HOME='445c8494352681ccaac0e9b78bd7a726';
+// 여덟 칸 = 영역 DB 「여덟 칸」. 예전에 적은 말과 사진은 넣지 않는다(국자 12-29). direction.enc에 잠가 둔다(공개 저장소). 칸의 순서만 여기 있다.
+const BOX=['의학','영어 · 배움','몸 · 외모','마음','신앙','가족 · 관계','집 · 재정','글 · 그림 · 여행'],EM=['🩺','📚','💪','🌿','🕊️','🧡','🏠','🎨'],LV=['키우기','지키기','쉬게 두기'],HOME='445c8494352681ccaac0e9b78bd7a726';
 const H=new URLSearchParams(location.hash.slice(1)),LINE=H.get('v')==='line',app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let D=null,X={photo:{},said:{},mid:[]},S=null,note='',err='',busy=0;
+let D=null,X={said:{},mid:[]},S=null,note='',err='',busy=0;
 const p2=n=>String(n).padStart(2,'0'),today=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
 const md=s=>s?+s.slice(5,7)+'월 '+ +s.slice(8,10)+'일':'',gap=s=>Math.round((Date.parse(today())-Date.parse(s.slice(0,10)))/864e5);
 // 12월에는 다음 해 방향을 정한다. 연도를 화면에 못 박지 않아서 해가 바뀌어도 같은 페이지를 쓴다.
@@ -87,9 +89,9 @@ function draw(){
   app.innerHTML=`<a class="line" href="https://www.notion.so/${HOME}" target="_blank" rel="noopener">${it(Y.y+'년 방향',Y.text,'아직 안 정했어요')}${it('키우는 칸',up.join(', '),'아직 안 정했어요')}${it(mo+'월 초점',m&&m.text,ask?'고르기 ›':'비어 있어요',ask?'no':'')}</a>`;return}
  if(S===null)S='m';
  const cell=k=>{const on=S===k?' on':'';
-  if(k==='m')return`<button class="c mid${on}" data-c="m" aria-pressed="${S===k}"><span class="sq"><small>${Y.y}</small><b>${esc(Y.text||'올해 방향 정하기')}</b></span></button>`;
-  const b=B[k],c=chk(b),im=X.photo[BOX[k]],t=b.want||((X.said[BOX[k]]||{}).w||[['']])[0][0];
-  return`<button class="c${on}${b.eff==='쉬게 두기'?' rest':''}" data-c="${k}" aria-pressed="${S===k}"><span class="sq">${im?`<img src="${im}" alt="">`:`<q>${esc(t)}</q>`}</span><span class="nm">${BOX[k]}</span><span class="st${c[0]===0?' no':''}">${b.eff||'정하기 전'}${c[0]===0?', 끊김':''}</span></button>`};
+  if(k==='m')return`<button class="c mid${on}" data-c="m" aria-pressed="${S===k}"><span class="st">${Y.y}년 방향</span><b>${Y.text?`<mark>${esc(Y.text)}</mark>`:'<span class="em">한 문장 정하기</span>'}</b></button>`;
+  const b=B[k],c=chk(b);
+  return`<button class="c${on}${b.eff==='쉬게 두기'?' rest':''}" data-c="${k}" aria-pressed="${S===k}"><span class="e" aria-hidden="true">${EM[k]}</span><span class="nm">${BOX[k]}</span>${b.eff?`<span class="st${c[0]===0?' no':''}">${b.eff}${c[0]===0?', 끊김':''}</span>`:''}${b.want?`<q>${esc(b.want)}</q>`:''}<span class="fx">${b.next?esc(b.next.name)+(b.next.start?', '+md(b.next.start):''):b.last?'마지막 활동 '+md(b.last):''}</span></button>`};
  let R;const msg=(c,t)=>`<p class="say${c?' no':''}" role="status">${err?`<span class="err">${esc(err)}</span>`:esc(note||t)}</p>`;
  if(S==='m'){
   const past=(D.years||[]).filter(y=>y.y!==Y.y&&y.text).sort((a,b)=>b.y-a.y),bn=nm=>BOX.filter((_,i)=>B[i].ids.some(x=>nm.includes(x))).join(', '),F=cand(B),mo=+D.ym.slice(5);
@@ -98,7 +100,7 @@ function draw(){
    +(past.length?`<div class="sec old"><h2>지난 방향</h2>${past.map(y=>`<div><span>${esc(y.y)} · ${esc(y.text)}</span>${y.areas.length?`<small>키운 칸: ${esc(bn(y.areas))}</small>`:''}</div>`).join('')}</div>`:'');
  }else{
   const b=B[S],c=chk(b),sd=X.said[BOX[S]]||{w:[],k:[]},sl=(t,v,m,href)=>`<${href?`a href="https://www.notion.so/${esc(href)}" target="_blank" rel="noopener"`:'div'} class="${m||''}"><small>${t}</small><span class="${v?'':'em'}">${esc(v||'비어 있어요')}</span></${href?'a':'div'}>`;
-  R=`<div class="mini">${sl('바라는 모습',b.want,'me')}${sl('지킬 선',b.line,'me')}${sl('힘',b.push,'me')}${sl('목표',b.G.length>2?`진행 중 ${b.G.length}개`:names(b.G),'',b.G[0]&&b.G.length===1&&b.G[0].id)}<div class="ct"><b>${BOX[S]}</b></div>${sl('프로젝트',names(b.P),'',b.P.length===1&&b.P[0].id)}${sl('루틴',[names(b.R),b.habit&&`마이루틴 ${md(b.habit)}`].filter(Boolean).join(', '))}${sl('다음 할 일',b.next&&b.next.name+(b.next.start?`, ${md(b.next.start)}`:', 날짜 없음'),'',b.next&&b.next.id)}${sl('마지막 활동',md(b.last))}</div>
+  R=`<div class="mini">${sl('바라는 모습',b.want,'me')}${sl('지킬 선',b.line,'me')}${sl('힘',b.push,'me')}${sl('목표',b.G.length>2?`진행 중 ${b.G.length}개`:names(b.G),'',b.G[0]&&b.G.length===1&&b.G[0].id)}<div class="ct"><i class="e" aria-hidden="true" style="font-style:normal">${EM[S]}</i><b>${BOX[S]}</b></div>${sl('프로젝트',names(b.P),'',b.P.length===1&&b.P[0].id)}${sl('루틴',[names(b.R),b.habit&&`마이루틴 ${md(b.habit)}`].filter(Boolean).join(', '))}${sl('다음 할 일',b.next&&b.next.name+(b.next.start?`, ${md(b.next.start)}`:', 날짜 없음'),'',b.next&&b.next.id)}${sl('마지막 활동',md(b.last))}</div>
   ${msg(c[0]===0,c[1])}<div class="seg">${LV.map(x=>`<button data-l="${x}" aria-pressed="${b.push===x}" class="${b.push===x?'on':''}">${x}</button>`).join('')}</div>
   <div class="two"><div><p class="lab">바라는 모습, 내가 적었던 말</p><div class="says">${pick(sd.w,b.main.want,'w')}</div>${own('want',b.main.want,sd.w,'새로 적기')}</div><div><p class="lab">지킬 선, 해 오던 것</p><div class="says">${pick(sd.k,b.main.line,'k')}</div>${own('line',b.main.line,sd.k,'새로 적기')}</div></div>`}
  app.innerHTML=`<div class="w"><div class="duo"><div class="nine">${[0,1,2,3,'m',4,5,6,7].map(cell).join('')}</div><div class="det">${R}</div></div></div>`}
