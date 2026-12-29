@@ -372,7 +372,12 @@
   .du-t { width: 236px; min-width: 0; min-height: 60px; } .du-p.a .du-t { text-align: right; }
   .du-t .n { font-size: 12px; color: var(--muted); margin-bottom: 4px; } .du-t .n b { color: var(--text); font-size: 13px; font-weight: 600; }
   .du-t .v { font-size: 15px; line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
-  .du-t .v.open { -webkit-line-clamp: unset; }
+  .du-t .v { -webkit-line-clamp: var(--ln, 6); } .du-t .v.open { -webkit-line-clamp: unset; }
+  /* 칸 높이에 글을 맞춘다 (12-29): 시기 줄은 늘 바닥에, 남는 자리만큼 글을 더 보이고 넘치면 「더 보기」 */
+  @media (min-width: 761px) { .v-story #app { min-height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; } .v-story .duo { flex: 1; display: flex; flex-direction: column; } .v-story .du-w { margin-top: auto; padding-top: 8px; } .v-story .du-m { width: 100%; } .v-story.fit #app { min-height: 0; } .v-story.fit .duo { flex: none; } }
+  .du-st.tall .du-p { align-items: flex-start; }
+  .du-m .v.cut { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--ml); overflow: hidden; }
+  .duo .mo { font-size: 12px; color: var(--muted); padding: 2px 0; line-height: 1.4; } .duo .mo:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; } .duo .mo[hidden] { display: none; }
   .duo .orig { color: var(--muted); } .duo .none { color: var(--faint); }
   .du-m { text-align: center; max-width: 620px; margin: 14px auto 0; min-height: 54px; }
   .du-m .v { font-size: 16.5px; line-height: 1.65; font-weight: 600; word-break: keep-all; } .du-m .v.orig { font-weight: 400; }
@@ -1054,7 +1059,7 @@ function duoScenes(c) {   // 시기를 안 나눈 작품 = 관계 변화 기록�
 const duoEras = c => W.story.eras.length ? W.story.eras : (duoScenes(c) || [duoBare(c)]);
 const GAPMAX = () => { const w = ($('.du-st') || {}).clientWidth || 900; return innerWidth <= 760 ? w - 2 * Math.min(132, innerWidth * .36) : Math.max(90, Math.min(420, w - 2 * (148 + 18 + 200))); };
 const tag = x => x && x.v && !x.set && !x.old ? '<span>아직 안 정함</span>' : '';
-const txt = (x, who) => x && x.v ? `<div class="v serif${x.set ? '' : ' orig'}" title="${esc(x.v)}">${esc(x.v)}</div>` : `<div class="v serif none">아직 비어 있어요</div>`;
+const txt = (x, who) => x && x.v ? `<div class="v serif${x.set ? '' : ' orig'}" title="${esc(x.v)}">${esc(x.v)}</div><button class="mo" hidden>더 보기</button>` : `<div class="v serif none">아직 비어 있어요</div>`;
 function drawDuo() {
   const box = $('#duo'); if (!box) return;
   const c = duoCast(), st = W.story, eras = c.B ? duoEras(c) : [], bare = !st.eras.length, sc = !!(eras[0] || {}).sc;
@@ -1084,11 +1089,31 @@ function showEra(n, first) {
   const put = (sel, h) => { const el = box.querySelector(sel); el.innerHTML = first ? h : `<div class="fade">${h}</div>`; };
   put('.du-p.a .du-t', `<div class="n">${tag(e.c[c.A.n])}<b>${esc(c.A.n)}</b></div>${txt(e.c[c.A.n])}`); put('.du-p.b .du-t', `<div class="n"><b>${esc(c.B.n)}</b>${tag(e.c[c.B.n])}</div>${txt(e.c[c.B.n])}`);
   put('.du-m', txt(duoMid(e, c)) + (c.main && e.w.length ? `<div class="k">어긋난 곳 · ${e.w.map(esc).join(' · ')} · <a href="${studioW()}" target="_blank" rel="noopener">공방에서 고르기 ↗</a></div>` : ''));
-  box.querySelectorAll('.du-t .v').forEach(v => v.onclick = () => v.classList.toggle('open'));
+  box.querySelectorAll('.du-t, .du-m').forEach((t, i) => { const v = t.querySelector('.v'), b = t.querySelector('.mo'), k = `${c.B.n}|${e.n}|${i}`; if (!b) return;
+    v.dataset.k = k; b.onclick = () => { duOpen.has(k) ? duOpen.delete(k) : duOpen.add(k); fitDuo(); }; if (t.matches('.du-t')) v.onclick = () => { if (!b.hidden && !String(getSelection())) b.onclick(); }; });
   box.querySelectorAll('[data-era]').forEach(b => b.classList.toggle('on', b.dataset.era === e.n));
   const sl = $('.du-s'); if (sl) sl.textContent = e.lab || '';
-  drawWave(eras, c);
+  drawWave(eras, c); fitDuo();
 }
+/* 글 줄 수를 칸 높이에 맞춘다. 시기 줄이 칸 밖으로 밀려나지 않게, 가운데 글을 먼저 다 보이고 남는 만큼 양옆 글을 늘린다 */
+const duOpen = new Set();
+function fitDuo() {
+  const box = $('#duo'), st = $('.du-st'); if (!box || !st) return;
+  const side = [...box.querySelectorAll('.du-t .v[data-k]')], mid = box.querySelector('.du-m .v[data-k]'), all = mid ? [...side, mid] : side, wide = innerWidth > 760;
+  const btn = v => v.nextElementSibling, isO = v => duOpen.has(v.dataset.k), over = v => v.scrollHeight > v.clientHeight + 3;
+  const lay = (ln, ml, o) => { const full = v => o && isO(v); box.style.setProperty('--ln', ln); st.classList.toggle('tall', wide && (ln > 6 || side.some(full)));
+    if (mid) { mid.classList.toggle('cut', !!ml && !full(mid)); mid.style.setProperty('--ml', ml || 99); }
+    side.forEach(v => v.classList.toggle('open', !!full(v))); all.forEach(v => { btn(v).hidden = !full(v) && !over(v); btn(v).textContent = full(v) ? '접기' : '더 보기'; }); };
+  if (!wide) return lay(6, 0, true);
+  document.body.classList.add('fit'); lay(6, 0);
+  const fits = () => $('#app').getBoundingClientRect().height <= innerHeight + .5, lines = v => Math.ceil(v.scrollHeight / parseFloat(getComputedStyle(v).lineHeight));
+  let n = 6, m = 0;
+  if (fits()) { const max = Math.min(40, Math.max(6, ...side.map(lines))); while (n < max) { lay(n + 1, 0); if (!fits()) break; n++; } }
+  else if (mid) { m = lines(mid); do lay(6, --m); while (m > 2 && !fits()); }
+  lay(n, m, true);   // 펼친 글은 맨 나중에: 펼쳐도 나머지 글 줄 수는 그대로
+  document.body.classList.remove('fit');
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitDuo());
 /* 다섯 시기의 거리를 두 줄로: 가까우면 반달 둘이 한 점으로 붙고, 멀면 벌어진다 */
 function drawWave(eras, c) {
   const el = $('.du-w'); if (!el || eras.length < 2) return;
