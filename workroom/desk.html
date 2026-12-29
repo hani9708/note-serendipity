@@ -358,52 +358,33 @@
     .sx td { font-size: 12.5px; }
   }
 
-  /* 두 사람 — 시기를 누르면 거리와 속마음이 바뀐다 (12-23) */
-  .duo .lab { margin-bottom: 6px; }
-  .v-story #app { padding-top: 24px; padding-bottom: 8px; } .du-st.still .du-p, .du-st.still .por { transition: none !important; } .v-story .vtop { top: 0; } .v-ep .vtop .theme, .v-ep .vtop .save:not(.bad) { display: none; } .v-ep .vtop { top: 6px; right: 12px; }
+  /* 두 사람 — 마주 보고 말하기 (12-29 국자): 시기 줄 아래로 두 얼굴이 마주 보고, 그 시기에 실제로 한 말과 둘 사이 이야기가 바뀐다 */
+  .duo .lab { margin-bottom: 4px; } .v-story #app { padding-top: 24px; padding-bottom: 8px; } .v-story .vtop { top: 0; } .v-ep .vtop .theme, .v-ep .vtop .save:not(.bad) { display: none; } .v-ep .vtop { top: 6px; right: 12px; }
   .duo .lab a { color: var(--muted); } .duo .lab a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
   .duo .oth { display: inline-flex; gap: 5px; align-items: center; } .duo .oth button { opacity: .55; border-radius: 50%; } .duo .oth button:hover, .duo .oth button.on { opacity: 1; }
-  .du-st { position: relative; display: flex; justify-content: center; align-items: flex-start; padding-top: 6px; --gap: 0px; touch-action: pan-y; }
-  .du-p { flex: 1 1 0; min-width: 0; display: flex; gap: 18px; align-items: center; transition: padding .75s cubic-bezier(.3,.8,.3,1); }
-  .du-p.a { justify-content: flex-end; padding-right: calc(var(--gap) / 2); } .du-p.b { padding-left: calc(var(--gap) / 2); }
-  .drag .du-p { transition: none; }
-  .du-p .por { width: 148px; flex: none; user-select: none; -webkit-user-select: none; touch-action: none; } .por[title] { cursor: grab; } .drag .por[title] { cursor: grabbing; }
-  .du-p.a .por { border-radius: 10px 4px 4px 10px; } .du-p.b .por { border-radius: 4px 10px 10px 4px; }
-  .du-t { width: 236px; min-width: 0; min-height: 60px; } .du-p.a .du-t { text-align: right; }
-  .du-t .n { font-size: 12px; color: var(--muted); margin-bottom: 4px; } .du-t .n b { color: var(--text); font-size: 13px; font-weight: 600; }
-  .du-t .v { font-size: 15px; line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
-  .du-t .v { -webkit-line-clamp: var(--ln, 6); } .du-t .v.open { -webkit-line-clamp: unset; }
-  /* 칸 높이에 글을 맞춘다 (12-29): 시기 줄은 늘 바닥에, 남는 자리만큼 글을 더 보이고 넘치면 「더 보기」 */
-  @media (min-width: 761px) { .v-story #app { min-height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; } .v-story .duo { flex: 1; display: flex; flex-direction: column; } .v-story .du-w { margin-top: auto; padding-top: 8px; } .v-story .du-m { width: 100%; } .v-story.fit #app { min-height: 0; } .v-story.fit .duo { flex: none; } }
-  .du-st.tall .du-p { align-items: flex-start; }
-  .du-m .v.cut { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--ml); overflow: hidden; }
-  .duo .mo { font-size: 12px; color: var(--muted); padding: 2px 0; line-height: 1.4; } .duo .mo:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; } .duo .mo[hidden] { display: none; }
-  .duo .orig { color: var(--muted); } .duo .none { color: var(--faint); }
-  .du-m { text-align: center; max-width: 620px; margin: 14px auto 0; min-height: 54px; }
-  .du-m .v { font-size: 16.5px; line-height: 1.65; font-weight: 600; word-break: keep-all; } .du-m .v.orig { font-weight: 400; }
-  .du-m .k { font-size: 12px; color: var(--warn); margin-top: 3px; } .du-m .k a:hover { text-decoration: underline; text-underline-offset: 3px; }
-  .duo .fade { animation: duf .5s ease both; } @keyframes duf { from { opacity: 0; transform: translateY(4px); } }
-  .du-w { position: relative; margin-top: 8px; }
-  .du-w svg { display: block; width: 100%; overflow: visible; }
-  .du-w path.ln { fill: none; stroke: var(--rule); stroke-width: 1.4; }
-  .du-w path.fill { fill: var(--hover); }
-  .du-w .hf { stroke: var(--rule); stroke-width: 1.4; fill: var(--bg); transition: transform .5s cubic-bezier(.3,.8,.3,1); } .du-w .hf.on { fill: var(--text); stroke: var(--text); }
-  .du-w .hf.w { stroke: var(--warn); } .du-w .hf.w.on { fill: var(--warn); }
-  .du-w .now { fill: var(--hl-now); }
-  .du-w text { font-size: 11.5px; fill: var(--muted); }
-  .du-e { display: flex; } .du-e button { flex: 1 1 0; min-width: 0; text-align: center; padding: 3px 2px 5px; font-size: 13px; color: var(--muted); line-height: 1.4; }
-  .du-e button small { display: block; font-size: 11px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .du-e button:hover { background: var(--hover); } .du-e button.on { color: var(--text); font-weight: 600; } .du-e button.on small { color: var(--muted); font-weight: 400; }
-  .du-s { text-align: center; font-size: 12px; color: var(--muted); margin-top: 2px; min-height: 18px; } .du-t .n span { color: var(--faint); margin: 0 5px; }
   .du-pl { width: 22px; height: 22px; display: inline-grid; place-items: center; color: var(--muted); } .du-pl:hover { background: var(--hover); color: var(--text); } .du-pl svg { width: 11px; height: 11px; fill: currentColor; }
-  .du-d { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 12px; color: var(--muted); opacity: 0; pointer-events: none; transition: opacity .15s; background: var(--bg); padding: 2px 8px; border-radius: 99px; white-space: nowrap; box-shadow: 0 0 0 1px var(--line); z-index: 2; } .drag .du-d { opacity: 1; }
-  @media (max-width: 760px) {
-    .du-st { flex-wrap: wrap; } .du-p { flex: 1 1 50%; max-width: 50%; flex-direction: column; gap: 10px; align-items: flex-end; justify-content: flex-start; padding: 0 !important; } .du-p.b { align-items: flex-start; }
-    .du-p.a .por { order: -1; }
-    .du-p .por { width: min(132px, 36vw); transition: transform .75s cubic-bezier(.3,.8,.3,1); } .drag .du-p .por { transition: none; }
-    .du-p.a .por { transform: translateX(calc(var(--gap) / -2)); } .du-p.b .por { transform: translateX(calc(var(--gap) / 2)); }
-    .du-t { width: 100%; padding: 0 8px; } .du-p.a .du-t { text-align: left; padding-left: 0; } .du-p.b .du-t { padding-right: 0; }
-    .du-t .v { font-size: 14.5px; line-height: 1.65; } .du-m .v { font-size: 15.5px; } .duo .hd { display: none; }
+  .duo .orig { color: var(--muted); } .duo .none { color: var(--faint); } .duo .fade { animation: duf .45s ease both; } @keyframes duf { from { opacity: 0; transform: translateY(4px); } }
+  .tk-t { display: flex; align-items: stretch; border-bottom: 1px solid var(--line); margin-bottom: 18px; } .tk-t .rail { flex: 1; min-width: 0; display: flex; gap: 24px; overflow-x: auto; scrollbar-width: none; } .tk-t .rail::-webkit-scrollbar { display: none; }
+  .tk-t .rail button { flex: none; font-size: 13px; color: var(--muted); padding: 6px 0 8px; white-space: nowrap; border-radius: 0; } .tk-t .rail button:hover { color: var(--text); } .tk-t .rail button.on { color: var(--text); font-weight: 600; box-shadow: inset 0 -1.5px 0 var(--text); }
+  .tk-t .ar { flex: none; width: 24px; color: var(--muted); font-size: 15px; } .tk-t .ar:hover { color: var(--text); } .tk-t .ar[hidden] { display: none; }
+  .tk { display: grid; grid-template-columns: 220px minmax(0, 1fr) 220px; gap: 40px; } .tk.pa { grid-template-columns: 220px minmax(0, 660px); justify-content: center; } .tk.pb { grid-template-columns: minmax(0, 660px) 220px; justify-content: center; } .tk.nop { grid-template-columns: minmax(0, 820px); justify-content: center; }
+  .tk-p { display: block; width: 100%; aspect-ratio: 5 / 7; border-radius: 4px; background-color: var(--sel); background-repeat: no-repeat; padding: 0; transition: filter .2s; } button.tk-p:hover { filter: brightness(1.04); }
+  .tk-c { display: flex; flex-direction: column; min-width: 0; } .tk.nop .tk-c { min-height: 250px; }
+  .tk-q { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px; padding-bottom: 14px; }
+  .tk-l { max-width: 88%; } .tk-l.b { align-self: flex-end; text-align: right; } .tk-l > small { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); margin-bottom: 3px; } .tk-l.b > small { justify-content: flex-end; }
+  .tk-l i { font-style: normal; font-size: 11px; color: var(--faint); }
+  .tk-l .v { font-size: 18px; line-height: 1.65; font-weight: 600; word-break: keep-all; overflow-wrap: anywhere; } .tk-l.own .v { font-size: 15.5px; font-weight: 400; color: var(--soft); } .tk-l.own .v.orig { color: var(--muted); }
+  .tk-l mark { background: linear-gradient(transparent 56%, var(--hl) 56%); color: inherit; }
+  .tk-s { border-top: 1px solid var(--line); padding-top: 11px; font-size: 14px; line-height: 1.7; color: var(--soft); word-break: keep-all; overflow-wrap: anywhere; } .tk-s.orig { color: var(--muted); } .tk-s p { margin: 0; } .tk-s p small { font-size: 12px; color: var(--muted); margin-right: 8px; font-family: inherit; }
+  .tk-w { font-size: 12px; color: var(--warn); margin-top: 3px; } .tk-w a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .tk-f { display: flex; align-items: baseline; gap: 4px 18px; margin-top: 9px; font-size: 12px; color: var(--muted); } .tk-f .sc { flex: 1; min-width: 0; } .tk-f .sc i { font-style: normal; color: var(--faint); margin-right: 10px; } .tk-f .sc a { display: inline-block; margin-right: 12px; } .tk-f a:hover, .tk-f button:hover, .tk-h .x:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; } .tk-f button { flex: none; font-size: 12px; color: var(--muted); }
+  .tk-h { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin: -6px -8px 10px; } .tk-h button { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--muted); padding: 3px 9px; border-radius: 999px; } .tk-h button:hover { background: var(--hover); } .tk-h button.on { background: var(--sel); color: var(--text); font-weight: 600; } .tk-h .av { width: 18px; height: 18px; font-size: 7px; margin-left: -4px; } .tk-h .x { margin-left: auto; } .tk-h .x:hover { background: none; }
+  .tk-b { overflow-y: auto; scrollbar-width: none; padding: 2px 6px; margin: 0 -6px; } .tk-b [contenteditable] { margin: 0; padding: 0; } .tk-b [contenteditable]:hover, .tk-b [contenteditable]:focus { background: none; box-shadow: none; } .tk-b [contenteditable]:hover { color: var(--text); } .tk-b:focus-within { box-shadow: inset 0 0 0 1px var(--line), 0 0 0 3px var(--sel); border-radius: 4px; } .tk-b::-webkit-scrollbar { display: none; } .tk-b .v { font-size: 14.5px; line-height: 1.75; word-break: keep-all; overflow-wrap: anywhere; column-width: 330px; column-gap: 38px; min-height: 60px; } .tk-b .v.sh { column-width: auto; max-width: 720px; }
+  .tk-n { font-size: 12px; color: var(--faint); margin-top: 10px; } .tk-n a { color: var(--muted); } .tk-n a:hover { text-decoration: underline; text-underline-offset: 3px; } .tk-n.bad { color: var(--warn); } .tk-n button { color: var(--text); font-size: 12px; text-decoration: underline; text-underline-offset: 3px; margin-left: 10px; }
+  @media (max-width: 960px) and (min-width: 621px) { .tk { grid-template-columns: 160px minmax(0, 1fr) 160px; gap: 24px; } .tk.pa { grid-template-columns: 160px minmax(0, 1fr); } .tk.pb { grid-template-columns: minmax(0, 1fr) 160px; } .tk-l .v { font-size: 16.5px; } }
+  @media (max-width: 620px) {
+    .tk { grid-template-columns: 1fr 1fr; gap: 16px 10px; } .tk.nop { grid-template-columns: minmax(0, 1fr); } .tk.pa, .tk.pb { grid-template-columns: 1fr 1fr; } .tk.pb .tk-p { grid-column: 2; } .tk-c { grid-column: 1 / -1; order: 3; } .tk-p { aspect-ratio: 1; }
+    .tk-l .v { font-size: 16.5px; } .tk-l { max-width: 94%; } .tk-l [contenteditable] { margin: 0 -4px; padding: 1px 4px; } .tk-h { margin: -4px 0 10px; } .tk-b { margin: 0; padding: 2px 0; } .tk-t .rail { gap: 18px; } .tk-t { margin-bottom: 14px; } .tk-f { flex-wrap: wrap; } .tk-b .v { column-width: auto; }
   }
 
   /* 세로 바 없이 (12-29 국자) — 아래에 더 있으면 끝이 옅어지고 작은 화살표가 뜬다 */
@@ -432,7 +413,7 @@
   .qsw { overflow: hidden; column-fill: auto; column-gap: 24px; } .qsw .q { break-inside: avoid; }
   .qp[hidden] { display: none; } .qp:not([hidden]) { margin-left: auto; display: inline-flex; gap: 2px; align-items: center; } .qp button { color: var(--muted); width: 20px; height: 20px; font-size: 14px; line-height: 1; } .qp button:hover { background: var(--hover); color: var(--text); } .qp button:disabled { opacity: .3; } .qp em { font-style: normal; font-size: 11.5px; color: var(--muted); min-width: 34px; text-align: center; font-variant-numeric: tabular-nums; }
   @media (max-width: 560px) { .er-h { grid-template-columns: 92px minmax(0, 1fr); gap: 8px; } .er-h small { display: none; } .er-b .v.c2 { columns: 1; } }
-  @media (prefers-reduced-motion: reduce) { .du-p, .du-p .por, .du-w .hf { transition: none; } .duo .fade { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .duo .fade { animation: none; } }
   /* 원고 페이지 위: 이 회차의 틀 */
   .fr { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; } .fr .lab { margin-bottom: 8px; }
   .fr .chips2 { display: flex; gap: 4px; flex-wrap: wrap; } .fr .chips2 button { font-size: 12px; color: var(--muted); padding: 1px 9px; border-radius: 99px; } .fr .chips2 button:hover { background: var(--hover); } .fr .chips2 button.on { background: var(--sel); color: var(--text); font-weight: 600; }
@@ -737,7 +718,7 @@ function fromData() {
   W = DRAWER ? { id: 'drawer', name: '캐릭터 서랍', people: [], tags: [], plan: [], questions: [] } : (SOLO ? { id: 'solo', name: '', people: [PERSON], tags: [], plan: [], questions: [] } : (DATA.works.find(w => w.id === WID) || DATA.works[0]));
   P = {};
   Object.entries(DATA.people || {}).forEach(([id, p]) => { P[id] = { ...p, card: parseCard(p.card || ''), loaded: false }; });
-  Object.assign(W, { beats: parseBeats(W.beats_txt ?? W.plan_txt ?? ''), qs: parseQs(W.qs_txt ?? ''), conflict: W.conflict || '', stake: W.stake || '', ending: W.ending || '', next: W.next || '', secrets: parseSecrets(W.secrets_txt || ''), pairs: parsePairs(W.pairs_txt || ''), threads: parseThreads(W.threads_txt || ''), story: parseStory(W.story_txt || ''), xcols: [], manu: W.manu || [] });
+  Object.assign(W, { beats: parseBeats(W.beats_txt ?? W.plan_txt ?? ''), qs: parseQs(W.qs_txt ?? ''), conflict: W.conflict || '', stake: W.stake || '', ending: W.ending || '', next: W.next || '', secrets: parseSecrets(W.secrets_txt || ''), pairs: parsePairs(W.pairs_txt || ''), threads: parseThreads(W.threads_txt || ''), story: parseStory(W.story_txt || ''), lines: parseLines(W.lines_txt || ''), xcols: [], manu: W.manu || [] });
   if (W.beats_txt == null && (W.plan || []).length) W.beats = W.plan.map(t => ({ st: '위기', t }));
   if (W.qs_txt == null && (W.questions || []).length) W.qs = W.questions.map(t => ({ t, done: false }));
   sel = W.people.find(id => P[id] && P[id].mine) || W.people[0];
@@ -784,6 +765,7 @@ async function loadWork() {
   if (pr['관계 설계']) W.pairs = parsePairs(prop(pr, '관계 설계'));
   if (pr['복선']) W.threads = parseThreads(prop(pr, '복선'));
   if (pr['시기별 이야기']) { W.story_txt = prop(pr, '시기별 이야기'); W.story = parseStory(W.story_txt); }
+  if (pr['시기별 대사']) { W.lines_txt = prop(pr, '시기별 대사'); W.lines = parseLines(W.lines_txt); }
   const ppl = await relay('query', { db: PEOPLE_DB, body: { filter: { property: '작품', relation: { contains: dash(W.id) } }, page_size: 100 } });
   (ppl.results || []).forEach(mergePerson);
   try {
@@ -1041,7 +1023,7 @@ function syncOne(id, src) { document.querySelectorAll(`[data-p1="${id}"]`).forEa
 
 /* ── 두 사람 (view=story) · 이 회차의 틀 (view=ep&m=원고) — 12-23 ─────────────────
    작품 DB 「시기별 이야기」: 줄마다 「시기 · 회차 · 1~19화」 「시기 · 거리 · 0~10」 「시기 · 이름 · 내용」 「시기 · 둘 사이 · 내용」 「시기 · 어긋남 · 제목」 「주변 사람 · 이름 · 설명」
-   이름을 괄호로 싸면 아직 안 정한 뼈대. 글은 캐릭터 공방이 쓰고, 이 위젯은 거리만 고친다. */
+   이름을 괄호로 싸면 아직 안 정한 뼈대. 글은 캐릭터 공방이 쓰고, 이 위젯에서도 고친다. 거리 줄은 읽지 않고 그대로 둔다 (12-29). */
 function parseStory(s) {
   const out = { eras: [], ppl: [] };
   String(s || '').split('\n').map(l => l.trim()).filter(Boolean).forEach(l => {
@@ -1055,9 +1037,12 @@ function parseStory(s) {
 }
 const setLine = (txt, e, k, v) => { const ls = String(txt || '').split('\n').filter(l => l.trim()), pre = `${e} · ${k} · `, i = ls.findIndex(l => l.trim().startsWith(pre)), nl = pre + v;
   if (i >= 0) ls[i] = nl; else { let j = -1; ls.forEach((l, n) => { if (l.trim().startsWith(e + ' · ')) { if (j < 0 || /^.*? · 회차 · /.test(l)) j = n; } }); ls.splice(j + 1, 0, nl); } return ls.join('\n'); };
+const parseLines = s => { const out = {}; String(s || '').split('\n').map(l => l.trim()).filter(Boolean).forEach(l => {   // 작품 DB 「시기별 대사」: 「시기 · 이름 #번호 · 말」, 시기가 없는 작품은 「#장면 · 이름 #번호 · 말」. ==이 말==은 형광펜
+  const a = l.split(' · '); if (a.length < 3) return; const m = a[1].match(/^(.*?)(?:\s+(#\d+|p\.\d+))?$/); (out[a[0]] = out[a[0]] || []).push({ n: m[1], no: m[2] || '', t: a.slice(2).join(' · ').trim(), raw: l }); }); return out; };
 const nameHit = n => W.people.find(id => (P[id] || {}).name === n) || W.people.find(id => { const x = (P[id] || {}).name || ''; return x && (x.includes(n) || n.includes(x)); });
+const sameN = (a, b) => !!a && !!b && (a === b || a.includes(b) || b.includes(a));
 const studioW = () => `${STUDIO_URL}#w-${W.id}`;
-let duB = null, duE = null, duT = null;
+let duB = null, duE = null, duT = null, duP = null, duClash = null;
 function duoCast() {   // 공방 표의 순서(왼쪽 · 오른쪽)를 따르고, 없으면 상대 · 내 인물
   const st = W.story, cols = [...new Set(st.eras.flatMap(e => Object.keys(e.c)))].filter(n => n !== '둘 사이' && !/ 사이$/.test(n)), named = cols.map(n => ({ n, id: nameHit(n) }));
   let list = named;
@@ -1066,104 +1051,108 @@ function duoCast() {   // 공방 표의 순서(왼쪽 · 오른쪽)를 따르고
   const B = list.slice(1).find(x => x.n === duB) || list[1];
   return { list, A: list[0], B, main: !B || B === list[1] };
 }
-const midKey = c => c.main ? '둘 사이' : null;
-function duoMid(e, c) { if (c.main || e.sc || e.n === '지금') return e.c['둘 사이']; const k = Object.keys(e.c).find(n => / 사이$/.test(n) && n.includes(c.A.n) && n.includes(c.B.n)); return k ? e.c[k] : null; }
-const distKey = c => c.main ? '거리' : '거리 ' + c.B.n;
-const distOf = (e, c) => e.sc ? 3 : e.d[distKey(c)] ?? 5;
-const por = (x, side) => { const p = P[x.id] || {}; return p.img ? `<div class="por" data-drag="${side}" style="background-image:url('${p.img}')" ${W.story.eras.length ? 'title="끌어서 거리 바꾸기"' : ''}></div>` : `<div class="por none" data-drag="${side}" ${W.story.eras.length ? 'title="끌어서 거리 바꾸기"' : ''}><div><b>${esc(x.id ? ini(x.id) : x.n.slice(0, 2))}</b><small>사진 없음</small></div></div>`; };
+const midKey = (e, c) => c.main || e.sc || e.n === '지금' ? '둘 사이' : Object.keys(e.c).find(n => / 사이$/.test(n) && n.includes(c.A.n) && n.includes(c.B.n));
+function duoMid(e, c) { const k = midKey(e, c); return k ? e.c[k] : null; }
 const lastRel = (a, b) => { const r = (W.rels || []).filter(r => r.a === a && r.b === b); return r.length ? r[r.length - 1].txt : ''; };
 function duoBare(c) {   // 아직 시기를 안 나눈 작품: 관계 설계 · 관계 변화에 있는 것으로 지금 두 사람만
   const pr = k => Object.entries(W.pairs || {}).find(([x]) => { const [h, t] = x.split('|'); return t === k[0] && k[1](h); }), hs = (a, b) => h => h.startsWith(a.n + ' → ') && h.endsWith(b.n), bo = h => h.includes('↔') && h.includes(c.A.n) && h.includes(c.B.n);
   const g = (a, b) => (pr(['속마음', hs(a, b)]) || [])[1] || lastRel(a.id, b.id) || (P[a.id] || {}).one || '';
-  return { n: '지금', d: {}, w: [], c: { [c.A.n]: { v: g(c.A, c.B), set: true }, [c.B.n]: { v: g(c.B, c.A), set: true }, '둘 사이': { v: (pr(['끌림', bo]) || [])[1] || W.conflict || '', set: true } } };
+  return { n: '지금', bare: true, d: {}, w: [], c: { [c.A.n]: { v: g(c.A, c.B), set: true }, [c.B.n]: { v: g(c.B, c.A), set: true }, '둘 사이': { v: (pr(['끌림', bo]) || [])[1] || W.conflict || '', set: true } } };
 }
-function duoScenes(c) {   // 시기를 안 나눈 작품 = 관계 변화 기록을 장면 차례로. 그 장면에서 바뀐 사람만 검게
+function duoScenes(c) {   // 시기를 안 나눈 작품 = 관계 변화 기록을 장면 차례로. 그 장면에서 바뀐 사람만 적는다
   const rs = (W.rels || []).filter(r => (r.a === c.A.id && r.b === c.B.id) || (r.a === c.B.id && r.b === c.A.id)), at = [...new Set(rs.map(r => r.at))].sort((a, b) => a - b); if (at.length < 2) return null;
-  const last = {}; return at.map(i => { const s = (W.scenes || [])[i] || {}, now = {}; rs.filter(r => r.at === i).forEach(r => { const n = r.a === c.A.id ? c.A.n : c.B.n; now[n] = (now[n] ? now[n] + '. ' : '') + r.txt; });
-    Object.assign(last, now); const cc = {}; [c.A.n, c.B.n].forEach(n => { if (last[n]) cc[n] = { v: last[n], set: !!now[n], old: !now[n] }; });
-    return { n: String(i), sc: true, lab: [s.no != null ? s.no + '번째 장면' : '', s.when].filter(Boolean).join(' · '), ep: '', d: {}, w: [], c: { ...cc, '둘 사이': { v: s.t || '', set: true } } }; });
+  return at.map(i => { const s = (W.scenes || [])[i] || {}, cc = {}; rs.filter(r => r.at === i).forEach(r => { const n = r.a === c.A.id ? c.A.n : c.B.n, x = cc[n] = cc[n] || { v: '', set: true, urls: [] }; x.v += (x.v ? '. ' : '') + r.txt; if (r.url) x.urls.push(r.url); });
+    return { n: String(i), sc: true, lk: '#' + s.no, url: s.url, tab: s.t || s.no + '번째 장면', lab: [s.no != null ? s.no + '번째 장면' : '', s.when].filter(Boolean).join(' · '), ep: '', d: {}, w: [], c: { '둘 사이': { v: s.s || '', set: true }, ...cc } }; });
 }
 const duoEras = c => W.story.eras.length ? W.story.eras : (duoScenes(c) || [duoBare(c)]);
-const GAPMAX = () => { const w = ($('.du-st') || {}).clientWidth || 900; return innerWidth <= 760 ? w - 2 * Math.min(132, innerWidth * .36) : Math.max(90, Math.min(420, w - 2 * (148 + 18 + 200))); };
-const tag = x => x && x.v && !x.set && !x.old ? '<span>아직 안 정함</span>' : '';
-const txt = (x, who) => x && x.v ? `<div class="v serif${x.set ? '' : ' orig'}" title="${esc(x.v)}">${esc(x.v)}</div><button class="mo" hidden>더 보기</button>` : `<div class="v serif none">아직 비어 있어요</div>`;
+/* 눈높이 맞추기 (12-29 국자): 사진마다 눈 자리(eye = 가로·세로 비율)를 알고, 칸의 같은 높이에 오게 키우고 옮긴다. 원래 그림은 그대로 */
+const EYE = .42, PW = 5 / 7;
+function eyeAt(p, w = PW) { const [x, y] = p.eye || [.5, .4], S = Math.max(1, w, y < EYE ? EYE / y : (1 - EYE) / (1 - y)), pc = (o, r) => r < -1e-6 ? Math.max(0, Math.min(100, o / r * 100)) : 0; return `background-size:auto ${(S * 100).toFixed(2)}%;background-position:${pc(w / 2 - x * S, w - S).toFixed(2)}% ${pc(EYE - y * S, 1 - S).toFixed(2)}%`; }
+const face2 = x => { const p = P[x.id] || {}; return `<button class="tk-p" data-op="${esc(x.n)}" title="${esc(x.n)} 글 보기" aria-label="${esc(x.n)} 글 보기" style="background-image:url('${p.img}');${eyeAt(p, innerWidth <= 620 ? 1 : PW)}"></button>`; };
+const PLAY = '<svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg>', PAUSE = '<svg viewBox="0 0 10 10"><path d="M1.5 1h2.6v8H1.5zM6 1h2.6v8H6z"/></svg>';
 function drawDuo() {
   const box = $('#duo'); if (!box) return;
-  const c = duoCast(), st = W.story, eras = c.B ? duoEras(c) : [], bare = !st.eras.length, sc = !!(eras[0] || {}).sc;
+  const c = duoCast(), st = W.story, eras = c.B ? duoEras(c) : [], sc = !!(eras[0] || {}).sc;
   if (!c.B) { box.innerHTML = `<div class="lab"><b>두 사람</b></div><p class="notice">인물이 두 명 있으면 여기에 떠요 · <a href="${studioW()}" target="_blank" rel="noopener">캐릭터 공방 ↗</a></p>`; return; }
   let mem = null; try { mem = localStorage.getItem('duo-' + W.id); } catch (e) {}
-  if (!eras.some(e => e.n === duE)) duE = (eras.find(e => !bare && e.n === mem) || (sc ? eras[eras.length - 1] : eras[0])).n;
-  const cells = bare ? 0 : eras.length * 3, done = bare ? 0 : eras.reduce((n, e) => n + [e.c[c.A.n], duoMid(e, c), e.c[c.B.n]].filter(x => x && x.v && x.set).length, 0);
+  if (!eras.some(e => e.n === duE)) duE = (eras.find(e => e.n === mem) || (sc ? eras[eras.length - 1] : eras[0])).n;
   const others = c.list.slice(1);
   box.innerHTML = `<div class="lab"><b>두 사람</b>${others.length > 1 ? `<span class="oth">${others.slice(0, 5).map(x => `<button data-du="${esc(x.n)}" class="${x === c.B ? 'on' : ''}" title="${esc(x.n)}">${x.id ? avatar(x.id) : `<span class="av" style="background:var(--sel)">${esc(x.n.slice(0, 2))}</span>`}</button>`).join('')}</span>` : ''}
-      ${eras.length < 2 ? '' : `<button class="du-pl" id="duPlay" title="처음부터 넘겨 보기" aria-label="처음부터 넘겨 보기"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg></button><span class="h hd">${sc ? `마음이 바뀐 장면 ${eras.length}` : `정한 칸 ${done} / ${cells}`}</span>`}
+      ${eras.length < 2 ? '' : `<button class="du-pl" id="duPlay" title="처음부터 넘겨 보기" aria-label="처음부터 넘겨 보기">${PLAY}</button>`}
       <span class="sp"></span><a href="${studioW()}" target="_blank" rel="noopener">공방에서 얘기하기 ↗</a></div>
-    <div class="du-st"><div class="du-p a"><div class="du-t"></div>${por(c.A, 'a')}</div><div class="du-p b">${por(c.B, 'b')}<div class="du-t"></div></div><span class="du-d"></span></div>
-    <div class="du-m"></div>
-    ${eras.length < 2 ? '' : sc ? '<div class="du-w"></div><div class="du-s"></div>' : `<div class="du-w"></div><div class="du-e">${eras.map(e => `<button data-era="${esc(e.n)}">${esc(e.n)}<small>${esc(e.ep)}</small></button>`).join('')}</div>`}`;
-  box.querySelectorAll('[data-du]').forEach(b => b.onclick = () => { duB = b.dataset.du; drawDuo(); });
+    ${eras.length < 2 ? '' : `<div class="tk-t"><button class="ar" data-ar="-1" aria-label="앞으로" hidden>‹</button><div class="rail">${eras.map(e => `<button data-era="${esc(e.n)}">${esc(e.tab || e.n)}</button>`).join('')}</div><button class="ar" data-ar="1" aria-label="뒤로" hidden>›</button></div>`}
+    <div id="tk"></div>`;
+  box.querySelectorAll('[data-du]').forEach(b => b.onclick = () => { stopDuo(); duB = b.dataset.du; duP = null; drawDuo(); });
   box.querySelectorAll('[data-era]').forEach(b => b.onclick = () => { stopDuo(); showEra(b.dataset.era); });
-  const pl = $('#duPlay'); if (pl) pl.onclick = () => { if (duT) return stopDuo(); let i = 0; showEra(eras[0].n); duT = setInterval(() => { if (++i >= eras.length) return stopDuo(); showEra(eras[i].n); }, sc ? 1500 : 2600); pl.innerHTML = '<svg viewBox="0 0 10 10"><path d="M1.5 1h2.6v8H1.5zM6 1h2.6v8H6z"/></svg>'; };
-  if (!bare) bindDist(box, eras, c);
+  box.querySelectorAll('[data-ar]').forEach(b => b.onclick = () => { const i = eras.findIndex(e => e.n === duE) + +b.dataset.ar; if (eras[i]) { stopDuo(); showEra(eras[i].n); } });
+  const pl = $('#duPlay'); if (pl) pl.onclick = () => { if (duT) return stopDuo(); let i = 0; duP = null; showEra(eras[0].n); duT = setInterval(() => { if (++i >= eras.length) return stopDuo(); showEra(eras[i].n); }, 4200); pl.innerHTML = PAUSE; };
   showEra(duE, true);
 }
-function stopDuo() { clearInterval(duT); duT = null; const p = $('#duPlay'); if (p) p.innerHTML = '<svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg>'; }
+function stopDuo() { clearInterval(duT); duT = null; const p = $('#duPlay'); if (p) p.innerHTML = PLAY; }
+const lineHtml = t => esc(t).replace(/==(.+?)==/g, '<mark>$1</mark>'), lineText = t => t.replace(/==(.+?)==/g, '$1');
 function showEra(n, first) {
-  const box = $('#duo'), c = duoCast(), eras = duoEras(c), e = eras.find(x => x.n === n) || eras[0]; if (!box || !e) return;
-  duE = e.n; try { if (W.story.eras.length) localStorage.setItem('duo-' + W.id, e.n); } catch (x) {}
-  $('.du-st').classList.toggle('still', !!first);
-  $('.du-st').style.setProperty('--gap', GAPMAX() * distOf(e, c) / 10 + 'px');
-  const put = (sel, h) => { const el = box.querySelector(sel); el.innerHTML = first ? h : `<div class="fade">${h}</div>`; };
-  put('.du-p.a .du-t', `<div class="n">${tag(e.c[c.A.n])}<b>${esc(c.A.n)}</b></div>${txt(e.c[c.A.n])}`); put('.du-p.b .du-t', `<div class="n"><b>${esc(c.B.n)}</b>${tag(e.c[c.B.n])}</div>${txt(e.c[c.B.n])}`);
-  put('.du-m', txt(duoMid(e, c)) + (c.main && e.w.length ? `<div class="k">어긋난 곳 · ${e.w.map(esc).join(' · ')} · <a href="${studioW()}" target="_blank" rel="noopener">공방에서 고르기 ↗</a></div>` : ''));
-  box.querySelectorAll('.du-t, .du-m').forEach((t, i) => { const v = t.querySelector('.v'), b = t.querySelector('.mo'), k = `${c.B.n}|${e.n}|${i}`; if (!b) return;
-    v.dataset.k = k; b.onclick = () => { duOpen.has(k) ? duOpen.delete(k) : duOpen.add(k); fitDuo(); }; if (t.matches('.du-t')) v.onclick = () => { if (!b.hidden && !String(getSelection())) b.onclick(); }; });
-  box.querySelectorAll('[data-era]').forEach(b => b.classList.toggle('on', b.dataset.era === e.n));
-  const sl = $('.du-s'); if (sl) sl.textContent = e.lab || '';
-  drawWave(eras, c); fitDuo();
+  const box = $('#duo'), c = duoCast(); if (!box || !c.B) return; const eras = duoEras(c), e = eras.find(x => x.n === n) || eras[0], tk = $('#tk'); if (!e || !tk) return;
+  duE = e.n; try { localStorage.setItem('duo-' + W.id, e.n); } catch (x) {}
+  const rail = box.querySelector('.rail');
+  if (rail) { let on; rail.querySelectorAll('button').forEach(b => { const y = b.dataset.era === e.n; b.classList.toggle('on', y); b.setAttribute('aria-pressed', y); if (y) on = b; });
+    const wide = rail.scrollWidth > rail.clientWidth + 2 || !box.querySelector('.ar').hidden; box.querySelectorAll('.ar').forEach(b => { b.hidden = !wide; b.style.opacity = eras[eras.indexOf(e) + +b.dataset.ar] ? 1 : .25; });
+    if (on) rail.scrollTo({ left: on.offsetLeft - rail.offsetLeft - (rail.clientWidth - on.offsetWidth) / 2, behavior: first ? 'auto' : 'smooth' }); }
+  tk.innerHTML = duP ? eraPanel(e, c) : eraStage(e, c); if (!first) (tk.querySelector('.tk-c') || tk.firstElementChild).classList.add('fade');
+  tk.querySelectorAll('[data-op]').forEach(b => b.onclick = () => { stopDuo(); duP = b.dataset.op; showEra(duE); });
+  const x = tk.querySelector('.x'); if (x) x.onclick = () => { duP = null; showEra(duE); };
+  bindDuo(tk, e, c);
 }
-/* 글 줄 수를 칸 높이에 맞춘다. 시기 줄이 칸 밖으로 밀려나지 않게, 가운데 글을 먼저 다 보이고 남는 만큼 양옆 글을 늘린다 */
-const duOpen = new Set();
-function fitDuo() {
-  const box = $('#duo'), st = $('.du-st'); if (!box || !st) return;
-  const side = [...box.querySelectorAll('.du-t .v[data-k]')], mid = box.querySelector('.du-m .v[data-k]'), all = mid ? [...side, mid] : side, wide = innerWidth > 760;
-  const btn = v => v.nextElementSibling, isO = v => duOpen.has(v.dataset.k), over = v => v.scrollHeight > v.clientHeight + 3;
-  const lay = (ln, ml, o) => { const full = v => o && isO(v); box.style.setProperty('--ln', ln); st.classList.toggle('tall', wide && (ln > 6 || side.some(full)));
-    if (mid) { mid.classList.toggle('cut', !!ml && !full(mid)); mid.style.setProperty('--ml', ml || 99); }
-    side.forEach(v => v.classList.toggle('open', !!full(v))); all.forEach(v => { btn(v).hidden = !full(v) && !over(v); btn(v).textContent = full(v) ? '접기' : '더 보기'; }); };
-  if (!wide) return lay(6, 0, true);
-  document.body.classList.add('fit'); lay(6, 0);
-  const fits = () => $('#app').getBoundingClientRect().height <= innerHeight + .5, lines = v => Math.ceil(v.scrollHeight / parseFloat(getComputedStyle(v).lineHeight));
-  let n = 6, m = 0;
-  if (fits()) { const max = Math.min(40, Math.max(6, ...side.map(lines))); while (n < max) { lay(n + 1, 0); if (!fits()) break; n++; } }
-  else if (mid) { m = lines(mid); do lay(6, --m); while (m > 2 && !fits()); }
-  lay(n, m, true);   // 펼친 글은 맨 나중에: 펼쳐도 나머지 글 줄 수는 그대로
-  document.body.classList.remove('fit');
+const brief = t => String(t || '').length <= 80 ? String(t || '') : gist(t);   // 짧은 글은 그대로, 긴 글은 첫 문장만
+function eraStage(e, c) {
+  const all = (W.lines || {})[e.lk || e.n] || [], both = all.filter(x => sameN(x.n, c.A.n) || sameN(x.n, c.B.n)), L = c.main || both.some(x => sameN(x.n, c.B.n)) ? both : [];
+  const pic = [c.A, c.B].map(x => !!(P[x.id] || {}).img), side = n => sameN(n, c.A.n) ? 'a' : 'b', cast = n => sameN(n, c.A.n) ? c.A : c.B;
+  const own = [c.A, c.B].map(x => [x, e.c[x.n]]).filter(([, t]) => t && t.v), mid = duoMid(e, c) || {}, sum = brief(mid.v), said = L.map(x => lineText(x.t)), dup = said.some(t => sum.includes(t.replace(/^[….\s]+/, '')));
+  const q = L.length ? L.map(x => `<div class="tk-l ${side(x.n)}"><small>${esc(cast(x.n).n)}${x.no ? `<i>${esc(x.no)}</i>` : ''}</small><div class="v serif" contenteditable="plaintext-only" spellcheck="false" data-raw="${esc(x.raw)}">${lineHtml(x.t)}</div></div>`).join('')
+    : own.length ? own.map(([x, t]) => `<div class="tk-l own ${side(x.n)}"><small>${esc(x.n)}</small><div class="v serif${t.set ? '' : ' orig'}">${esc(brief(t.v))}</div></div>`).join('') : '<div class="tk-l own"><div class="v serif none">아직 비어 있어요</div></div>';
+  const chg = e.sc && L.length ? own.map(([x, t]) => `<p><small>${esc(x.n)}</small>${esc(t.v)}</p>`).join('') : '';
+  const s = chg || (sum && !dup ? esc(sum) : ''), scs = e.sc || e.bare ? [] : sceneEras()[W.story.eras.indexOf(e)] || [];
+  const foot = e.sc ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.lab)} ↗</a>` : `${e.ep ? `<i>${esc(e.ep)}</i>` : ''}${scs.map(y => `<a href="${esc(y.url)}" target="_blank" rel="noopener" title="장면 열기">${esc(y.t)}</a>`).join('')}`;
+  const mdl = `<div class="tk-c"><div class="tk-q">${q}</div>${s ? `<div class="tk-s serif${mid.set || chg ? '' : ' orig'}">${s}</div>` : '<div class="tk-s" style="padding:0"></div>'}
+    ${c.main && e.w.length ? `<div class="tk-w">어긋난 곳 · ${e.w.map(esc).join(' · ')} · <a href="${studioW()}" target="_blank" rel="noopener">공방에서 고르기 ↗</a></div>` : ''}
+    <div class="tk-f"><span class="sc">${foot}</span>${e.bare ? '' : `<button data-op="*">글 모두 보기${e.sc ? '' : ' · 고치기'}</button>`}</div></div>`;
+  return `<div class="tk${pic[0] && pic[1] ? '' : pic[0] ? ' pa' : pic[1] ? ' pb' : ' nop'}">${pic[0] ? face2(c.A) : ''}${mdl}${pic[1] ? face2(c.B) : ''}</div>`;
 }
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitDuo());
-/* 다섯 시기의 거리를 두 줄로: 가까우면 반달 둘이 한 점으로 붙고, 멀면 벌어진다 */
-function drawWave(eras, c) {
-  const el = $('.du-w'); if (!el || eras.length < 2) return;
-  const w = el.clientWidth || 900, H = 92, m = H / 2, n = eras.length, L = n > 8 && w > 560 ? Math.min(110, Math.max(c.A.n.length, c.B.n.length) * 12 + 12) : 0, X = i => L + (w - L) * (i + .5) / n, Y = e => distOf(e, c) / 10 * 32, R = Math.min(7.5, (w - L) / n / 2 - 1);
-  const pt = s => { const p = eras.map((e, i) => [X(i), m + s * Y(e)]); const all = [[L, p[0][1]], ...p, [w, p[n - 1][1]]]; let d = `M${all[0]}`; for (let i = 1; i < all.length; i++) { const [a, b] = [all[i - 1], all[i]], h = (a[0] + b[0]) / 2; d += `C${h},${a[1]} ${h},${b[1]} ${b[0]},${b[1]}`; } return { d, all }; };
-  const up = pt(-1), dn = pt(1), rev = [...dn.all].reverse(); let back = ''; for (let i = 1; i < rev.length; i++) { const [a, b] = [rev[i - 1], rev[i]], h = (a[0] + b[0]) / 2; back += `C${h},${a[1]} ${h},${b[1]} ${b[0]},${b[1]}`; }
-  const half = (i, s, x, warn) => { const y = m + s * Y(eras[i]) + s * 1.2; return `<path class="hf${x && x.v && x.set ? ' on' : ''}${warn ? ' w' : ''}" d="M${X(i) - R},${y}A${R},${R} 0 0 ${s < 0 ? 1 : 0} ${X(i) + R},${y}Z"/>`; };
-  el.innerHTML = `<svg height="${H}" viewBox="0 0 ${w} ${H}" role="img" aria-label="시기마다 두 사람의 거리"><path class="fill" d="${up.d}L${dn.all[dn.all.length - 1]}${back}Z"/><path class="ln" d="${up.d}"/><path class="ln" d="${dn.d}"/>
-    ${eras.map((e, i) => `${e.n === duE ? `<rect class="now" x="${X(i) - 15}" y="${m - Y(e) - 15}" width="30" height="${2 * Y(e) + 30}" rx="15"/>` : ''}${half(i, -1, e.c[c.A.n], c.main && e.w.length)}${half(i, 1, e.c[c.B.n], c.main && e.w.length)}<rect data-e2="${esc(e.n)}" x="${L + (w - L) * i / n}" y="0" width="${(w - L) / n}" height="${H}" fill="transparent" style="cursor:pointer"/>`).join('')}
-    ${w > 560 ? `<text x="0" y="${L ? up.all[0][1] + 2 : Math.max(11, up.all[0][1] - 7)}">${esc(c.A.id ? ini(c.A.id) : c.A.n)}</text><text x="0" y="${L ? dn.all[0][1] + 7 : Math.min(H - 1, dn.all[0][1] + 16)}">${esc(c.B.id ? ini(c.B.id) : c.B.n)}</text>` : ''}</svg>`;
-  el.querySelectorAll('[data-e2]').forEach(r => r.onclick = () => { stopDuo(); showEra(r.dataset.e2); });
+/* 글 모두 보기 · 고치기: 한 사람 글씩 넓게. 시기가 있는 작품은 여기서 고치면 「시기별 이야기」에 저장된다 */
+function eraPanel(e, c) {
+  const mk = midKey(e, c), ks = e.bare ? Object.keys(e.c) : [...new Set([mk || '둘 사이', c.A.n, c.B.n, ...(e.sc ? [] : eraKeys(e))])].filter(k => !e.sc || e.c[k]);
+  const k = ks.includes(duP) ? duP : ks[0], x = e.c[k] || { v: '', set: true }, ro = e.sc || e.bare, nm = n => e.sc && n === '둘 사이' ? '장면' : n; duP = k;
+  const ur = e.sc ? (k === '둘 사이' ? [e.url] : x.urls || []) : [];
+  return `<div class="tk-o"><div class="tk-h">${ks.map(n => { const id = / 사이$/.test(n) ? null : nameHit(n); return `<button data-op="${esc(n)}" class="${n === k ? 'on' : ''}">${id ? avatar(id) : ''}${esc(nm(n))}</button>`; }).join('')}<button class="x">닫기</button></div>
+    <div class="tk-b"><div class="v serif${x.v && !x.set ? ' orig' : ''}${x.v.length < 170 ? ' sh' : ''}" ${ro ? '' : `contenteditable="plaintext-only" spellcheck="false" data-cell="${esc(k)}" data-ph="아직 비어 있어요"`}>${esc(x.v)}</div></div>
+    <div class="tk-n">${ro ? ur.filter(Boolean).map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">노션에서 고치기${ur.length > 1 ? ' ' + (i + 1) : ''} ↗</a>`).join(' · ') : `${x.v && !x.set ? '아직 안 정한 글 · ' : ''}글을 눌러 고치면 노션에 저장돼요`}</div></div>`;
 }
-function bindDist(box, eras, c) {
-  box.querySelectorAll('[data-drag]').forEach(p => p.onpointerdown = ev => {
-    const e = eras.find(x => x.n === duE), st = $('.du-st'), g = GAPMAX(), k = distKey(c), from = distOf(e, c), x0 = ev.clientX, s = p.dataset.drag === 'a' ? -1 : 1; let v = from, moved = false;
-    stopDuo(); try { p.setPointerCapture(ev.pointerId); } catch (x) {}
-    p.onpointermove = m => { const dx = m.clientX - x0; if (!moved && Math.abs(dx) < 4) return; moved = true; st.classList.add('drag'); const px = Math.max(0, Math.min(g, g * from / 10 + s * dx * 2)); v = Math.round(px / g * 10); st.style.setProperty('--gap', px + 'px'); e.d[k] = px / g * 10; $('.du-d').textContent = `${e.n} · 거리 ${v}`; drawWave(eras, c); };
-    p.onpointerup = p.onpointercancel = () => { p.onpointermove = p.onpointerup = p.onpointercancel = null; st.classList.remove('drag'); if (!moved) return; e.d[k] = v; st.style.setProperty('--gap', g * v / 10 + 'px'); drawWave(eras, c); if (v !== from) saveDist(e.n, k, v); };
-  });
+/* 저장: 공방이 그사이 고쳤을 수 있으니, 쓰기 직전에 노션을 다시 읽고 그 줄만 바꾼다. 처음 본 글과 다르면 덮지 않고 묻는다 */
+const flat = s => String(s || '').replace(/\s+/g, ' ').trim();
+async function editWork(name, fn) {
+  const r = await relay('query', { db: WORKS_DB, body: { filter: { property: '이름', title: { equals: W.name } }, page_size: 10 } }), pg = (r.results || []).find(x => plain(x.id) === W.id); if (!pg) throw new Error('작품을 못 찾았어요');
+  if (!pg.properties[name]) throw new Error('노션에 저장할 칸이 없어요'); const out = fn(prop(pg.properties, name)); if (out == null) return null;
+  await relay('update', { id: W.id, properties: { [name]: { rich_text: toRt(out) } } }); return out;
 }
-function saveDist(era, k, v) {   // 공방이 그사이 저장했을 수 있으니, 쓰기 직전에 지금 줄을 다시 읽고 거리 줄만 바꾼다
-  queue('duo:' + era + k, async () => { const r = await relay('query', { db: WORKS_DB, body: { filter: { property: '이름', title: { equals: W.name } }, page_size: 10 } }), pg = (r.results || []).find(x => plain(x.id) === W.id); if (!pg) throw new Error('작품을 못 찾았어요');
-    W.story_txt = setLine(prop(pg.properties, '시기별 이야기'), era, k, v); await relay('update', { id: W.id, properties: { '시기별 이야기': { rich_text: toRt(W.story_txt) } } }); }, 600);
+const cellAt = (ls, e, k) => { for (let i = ls.length - 1; i >= 0; i--) for (const p of [`${e} · ${k} · `, `${e} · (${k}) · `]) if (ls[i].trim().startsWith(p)) return [i, ls[i].trim().slice(p.length).trim()]; return [-1, '']; };
+function putCell(txt, e, k, v) {
+  const ls = String(txt || '').split('\n').filter(l => l.trim()), [i] = cellAt(ls, e, k);
+  if (i < 0) return v ? setLine(txt, e, k, v) : txt; if (v) ls[i] = `${e} · ${k} · ${v}`; else ls.splice(i, 1); return ls.join('\n');
+}
+function bindDuo(tk, e, c) {
+  tk.querySelectorAll('[data-cell]').forEach(el => { const k = el.dataset.cell, id = `cell:${e.n}|${k}`; let base = flat((e.c[k] || {}).v), force = false;
+    const save = () => { const v = flat(el.innerText); if (v === base && !force) { clearTimeout(timers[id]); delete jobs[id]; if (!busy) status(''); return; }
+      queue(id, async () => { let clash = null;
+        const out = await editWork('시기별 이야기', cur => { const now = flat(cellAt(cur.split('\n'), e.n, k)[1]); if (!force && now !== base && now !== v) { clash = now; return null; } return putCell(cur, e.n, k, v); });
+        if (clash != null) { duClash = id; const n = el.closest('.tk-o').querySelector('.tk-n'); n.className = 'tk-n bad'; n.innerHTML = '그사이 다른 곳에서 고친 글이 있어서 저장을 멈췄어요<button data-k="mine">지금 이 글로 저장</button><button data-k="theirs">고쳐진 글 보기</button>';
+          n.querySelector('[data-k=mine]').onclick = () => { duClash = null; force = true; save(); run(id); }; n.querySelector('[data-k=theirs]').onclick = () => { duClash = null; delete jobs[id]; status(''); e.c[k] = { v: clash, set: true }; W.story_txt = putCell(W.story_txt, e.n, k, clash); W.story = parseStory(W.story_txt); showEra(duE, true); };
+          throw new Error('다른 글이 있어요'); }
+        base = v; force = false; W.story_txt = out; W.story = parseStory(out); const n = el.isConnected && el.closest('.tk-o').querySelector('.tk-n'); if (n) { n.className = 'tk-n'; n.textContent = '글을 눌러 고치면 노션에 저장돼요'; el.classList.remove('orig'); } }, 900); };
+    el.addEventListener('input', () => { if (duClash !== id) save(); }); el.addEventListener('blur', () => { if (jobs[id] && duClash !== id) run(id); }); });
+  tk.querySelectorAll('[data-raw]').forEach(el => { let raw = el.dataset.raw; const id = 'line:' + raw, head = raw.split(' · ').slice(0, 2).join(' · ') + ' · ', hl = (raw.match(/==(.+?)==/) || [])[1], was = flat(lineText(raw.slice(head.length)));
+    let last = was; const save = () => { const v = flat(el.innerText); if (v === last) return; const nw = v ? head + (hl && v.includes(hl) ? v.replace(hl, () => `==${hl}==`) : v) : '';
+      queue(id, async () => { const out = await editWork('시기별 대사', cur => { const ls = cur.split('\n').filter(l => l.trim()), i = ls.findIndex(l => l.trim() === raw); if (i < 0) throw new Error('그사이 바뀐 대사예요 · 새로 고쳐 주세요'); if (nw) ls[i] = nw; else ls.splice(i, 1); return ls.join('\n'); });
+        raw = nw; last = v; W.lines_txt = out; W.lines = parseLines(out); if (!nw && el.isConnected) showEra(duE, true); }, 900); };
+    el.addEventListener('input', save); el.addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.isComposing) { ev.preventDefault(); el.blur(); } }); el.addEventListener('blur', () => { if (jobs[id]) run(id); }); });
 }
 /* 원고 페이지: 회차가 든 시기를 골라 틀만 보여 준다 */
 const inEp = (ep, no) => { const m = String(ep || '').match(/(\d+)\s*~\s*(\d+)/); return m && no >= +m[1] && no <= +m[2]; };
@@ -1178,7 +1167,7 @@ function drawFrame() {
     <div class="ft"><a href="${studioW()}" target="_blank" rel="noopener">공방에서 더 얘기하기 ↗</a></div></div>`;
   box.querySelectorAll('[data-fe]').forEach(b => b.onclick = () => { duE = b.dataset.fe; drawFrame(); });
 }
-addEventListener('resize', () => { if ($('#duo') && W) showEra(duE, true); });
+addEventListener('resize', () => { const a = document.activeElement; if ($('#duo') && W && !(a && a.isContentEditable) && !duClash) showEra(duE, true); });
 
 /* 캐릭터 칸 */
 const STUDIO_URL = 'https://claude.ai/artifact/X4rWJT5m6Cs68rHPiKcHoR';
@@ -1207,8 +1196,8 @@ function drawChar() {
     <div class="pick">${W.people.slice().sort((a, b) => DRAWER ? 0 : rank(a) - rank(b)).map(id => `<button class="${id === sel ? 'on' : ''}" data-p="${id}">${avatar(id)}${esc(P[id].name)}</button>`).join('')}<button class="add" id="addp">+ 새 인물</button></div>
     ${profHtml(p)}
     <div class="fields">${FIELDS.map(f => { const l = level(getF(p, f), f); return `<button class="${f === field ? 'on' : ''}" data-f="${f}"><span>${f}</span><span class="lv">${[0, 1, 2].map(i => `<i class="${i < l ? '' : 'o'}"></i>`).join('')}</span></button>`; }).join('')}${p.mine || p.note ? `<button class="${field === '유저노트' ? 'on' : ''} nt" data-f="유저노트"><span>유저노트</span><span class="lv nl">${(p.note || '').length.toLocaleString()}</span></button>` : ''}</div>
-    <div class="edit"><div class="eh"><span><b>${field === '유저노트' ? '크랙 유저노트 · 크랙에 넣는 원문 그대로' : field === '뿌리' ? '뿌리 · 선택의 이유' : '## ' + SEC(field)}</b></span><span id="cnt"></span></div>
-      ${field === '유저노트' ? `<textarea id="ta" rows="12" class="notearea" placeholder="크랙 채팅방 메뉴 「유저 노트」 내용을 그대로 붙여 넣어요 · 2,000자" ${p.loaded ? '' : 'disabled'}>${esc(p.note || '')}</textarea><div class="guide">카드 · 뿌리 · 연출 · 속마음은 이 원문을 <b>요약</b>해 나눠 담은 것 · 크랙에는 이 원문을 넣어요</div><div id="nmap" class="nmap"></div>`
+    <div class="edit"><div class="eh"><span><b>${field === '유저노트' ? '유저노트 · 넣는 원문 그대로' : field === '뿌리' ? '뿌리 · 선택의 이유' : '## ' + SEC(field)}</b></span><span id="cnt"></span></div>
+      ${field === '유저노트' ? `<textarea id="ta" rows="12" class="notearea" placeholder="유저노트 내용을 그대로 붙여 넣어요 · 2,000자" ${p.loaded ? '' : 'disabled'}>${esc(p.note || '')}</textarea><div class="guide">카드 · 뿌리 · 연출 · 속마음은 이 원문을 <b>요약</b>해 나눠 담은 것 · 넣을 때는 이 원문을 써요</div><div id="nmap" class="nmap"></div>`
       : field === '견본' ? `<div class="samples">${parseSamples(v).map((x, i) => `<div class="r"><span class="k">${SAMPLE_K[i]}</span>${p.loaded ? ce(`class="serif" data-smp="${i}"`, x, i === 0 ? '아무에게나 하는 말 한 줄' : i === 1 ? '감정이 새어 나올 때' : '거절하거나 밀어낼 때') : '<span class="k">불러오는 중…</span>'}</div>`).join('')}</div>`
         : `<textarea id="ta" rows="4" placeholder="${esc(HINT[field])}" ${p.loaded ? '' : 'disabled'}>${esc(v)}</textarea>`}
       ${field === '뿌리' ? '<div class="guide"><b>막히면</b> · 왜 가까운 사람을 밀어내나 · 무엇을 가진 순간 무너지나 · 누구 앞에서만 다른 선택을 하나</div>' : ''}
@@ -1216,7 +1205,7 @@ function drawChar() {
     ${field === '관계' && !DRAWER && VIEW !== 'chars' ? pairBox() : ''}
     <div class="cmd">${(field === '유저노트' ? [] : [CMD[field], field === '외모' ? '그림' : '', '평가', '변화', '근거']).filter(Boolean).map(c => `<button data-c="${c}">/${c}</button>`).join('')}
       ${field === '외모' ? '<a href="https://pixai.art" target="_blank" rel="noopener">PixAI 열기 ↗</a>' : ''}
-      <span class="gap"></span>${DRAWER ? `<select id="tow" class="tow"><option value="">작품에 넣기…</option>${DATA.works.map(w => `<option value="${w.id}">${esc(w.name)}</option>`).join('')}</select>` : ''}${field === '외모' && !DRAWER ? (() => { const n = getF(p, '외모').length; return `<button data-copy="look" class="${n > 500 ? 'over500' : ''}" title="크랙 대화 프로필 칸 · 500자">대화 프로필 복사 · ${n.toLocaleString()}/500</button>`; })() : ''}${p.note || field === '유저노트' ? `<button data-copy="note" class="${(p.note || '').length > 2000 ? 'over500' : ''}" title="크랙 유저노트 칸 · 2,000자">유저노트 복사 · ${(p.note || '').length.toLocaleString()}/2,000</button>` : ''}<a href="${esc(p.url || ('https://app.notion.com/p/' + sel))}" target="_blank" rel="noopener">노션에서 열기 ↗</a></div>`;
+      <span class="gap"></span>${DRAWER ? `<select id="tow" class="tow"><option value="">작품에 넣기…</option>${DATA.works.map(w => `<option value="${w.id}">${esc(w.name)}</option>`).join('')}</select>` : ''}${field === '외모' && !DRAWER ? (() => { const n = getF(p, '외모').length; return `<button data-copy="look" class="${n > 500 ? 'over500' : ''}" title="대화 프로필 칸 · 500자">대화 프로필 복사 · ${n.toLocaleString()}/500</button>`; })() : ''}${p.note || field === '유저노트' ? `<button data-copy="note" class="${(p.note || '').length > 2000 ? 'over500' : ''}" title="유저노트 칸 · 2,000자">유저노트 복사 · ${(p.note || '').length.toLocaleString()}/2,000</button>` : ''}<a href="${esc(p.url || ('https://app.notion.com/p/' + sel))}" target="_blank" rel="noopener">노션에서 열기 ↗</a></div>`;
   if (VIEW === 'chars') {
     const lab = box.querySelector('.lab'), main = document.createElement('div'), side = document.createElement('aside'), g = document.createElement('div');
     g.className = 'cgrid'; side.className = 'side';
@@ -1366,7 +1355,7 @@ function counter() {
   const p = P[sel], c = $('#cnt'); if (!c || !p) return;
   if (field === '유저노트') { const n = (p.note || '').length; c.innerHTML = p.loaded ? `<span class="${n > 2000 ? 'over' : ''}">${n.toLocaleString()} / 2,000</span>` : '노션에서 불러오는 중…'; return; }
   const card = cardText(p.card || []).length;
-  c.textContent = p.loaded ? `카드 ${card.toLocaleString()}자${p.note ? ` · 크랙 유저노트 ${p.note.length.toLocaleString()} / 2,000` : ''}` : '노션에서 불러오는 중…';
+  c.textContent = p.loaded ? `카드 ${card.toLocaleString()}자${p.note ? ` · 유저노트 ${p.note.length.toLocaleString()} / 2,000` : ''}` : '노션에서 불러오는 중…';
 }
 function wsPrompt(cmd) { return `/${cmd} ${P[sel].name}\n\n작품: ${W.name}\n인물 페이지: https://app.notion.com/p/${sel}`; }
 // 12-20 노션 맥 앱 임베드는 클립보드 권한이 없어 navigator.clipboard가 막힘 → 예전 방식(execCommand)을 먼저, 그래도 안 되면 글을 골라 둔 칸을 띄워 ⌘C
@@ -1604,7 +1593,7 @@ function refresh() {
   // 쓰는 중인 칸은 건드리지 않는다
   const a = document.activeElement; if (a && (a.isContentEditable || a.tagName === 'TEXTAREA' || a.tagName === 'INPUT')) return setTimeout(refresh, 1500);
   if (DRAWER) { drawChar(); drawMuses(); return; }
-  if (VIEW === 'story') { if ($('.du-st.drag') || duT) return setTimeout(refresh, 1500); return drawDuo(); }
+  if (VIEW === 'story') { if (duT || duClash || busy || Object.keys(jobs).length) return setTimeout(refresh, 1500); return drawDuo(); }
   if (VIEW === 'ep') return drawFrame();
   drawHero(); drawChar(); drawPlot(); drawNow(); fitView();
 }
