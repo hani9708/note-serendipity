@@ -12,7 +12,8 @@ html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
 .mu,small{color:var(--mu)}small{font-size:12px}
 .e{font-style:normal;line-height:1;display:inline-block;transition:transform .18s}
 /* 단계 */
-.rz{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--li);padding:0 2px}.rz button{min-height:42px;font-weight:600;font-size:15px;color:var(--ac)}.rz .on{box-shadow:inset 0 -2px var(--ac)}
+/* 노션이 오른쪽 위에 「…」을 띄워서 단추는 왼쪽에 둔다 */
+.rz{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--li);padding:0 2px}.rz button{min-height:42px;font-weight:600;font-size:15px;color:var(--ac)}.rz .on{box-shadow:inset 0 -2px var(--ac)}
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--li)}
 .steps button{padding:10px 14px 11px;border-right:1px solid var(--li);display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:baseline}.steps button:last-child{border-right:0}.steps button:first-child{padding-left:2px}
 .steps b{font-size:15px}.steps span{color:var(--mu);font-size:13px;font-variant-numeric:tabular-nums}.steps small{grid-column:1/-1}.steps .on{box-shadow:inset 0 -2px var(--ac)}.steps .on b,.steps .on span{color:var(--ac)}
@@ -134,7 +135,7 @@ function draw(){
   app.innerHTML=`<a class="line" href="https://www.notion.so/${HOME}" target="_blank" rel="noopener">${it('지금 방향',say(),n?`고를 것 ${n}개 ›`:'아직 안 정했어요',n?'no':'')}${it('키우는 칸',g,'아직 없어요')}${it(mo()+'월 초점',mon(),ask?'고르기 ›':'비어 있어요',ask?'no':'')}</a>`;return}
  if(!S.v)S.v=first();
  const c=[of('모음').length+'개 모임',of('모음').length+'개 남음',un().length+'개 남음',of('지금').length-un().length+'개'],y=$('.pan')?.scrollTop||0,on=S.v==='mon'?'see':S.v,re=/^re/.test(S.v);
- app.innerHTML=`<div class="rz"><small>${D.says[0]&&D.says[0].day?`지금 방향을 정한 날 ${ymd(D.says[0].day)}`:'하고 싶은 게 달라졌으면 언제든'}</small><button data-r class="${re?'on':''}">방향 다시 잡기</button></div><div class="steps">${ST.map((s,i)=>`<button data-v="${s[0]}" class="${on===s[0]?'on':''}" aria-pressed="${on===s[0]}"><b>${s[1]}</b><span>${c[i]}</span><small>${s[2]}</small></button>`).join('')}</div><div class="duo"><div class="nine">${[0,1,2,3,'m',4,5,6,7].map(cell).join('')}</div><div class="pan">${panel()}</div></div>`;
+ app.innerHTML=`<div class="rz"><button data-r class="${re?'on':''}">방향 다시 잡기</button><small>${D.says[0]&&D.says[0].day?`지금 방향을 정한 날 ${ymd(D.says[0].day)}`:'하고 싶은 게 달라졌으면 언제든'}</small></div><div class="steps">${ST.map((s,i)=>`<button data-v="${s[0]}" class="${on===s[0]?'on':''}" aria-pressed="${on===s[0]}"><b>${s[1]}</b><span>${c[i]}</span><small>${s[2]}</small></button>`).join('')}</div><div class="duo"><div class="nine">${[0,1,2,3,'m',4,5,6,7].map(cell).join('')}</div><div class="pan">${panel()}</div></div>`;
  const pn=$('.pan'),vk=S.v+S.b,fd=()=>pn.classList.toggle('mo',pn.scrollHeight-pn.clientHeight-pn.scrollTop>4);if(seen===vk)pn.scrollTop=y;seen=vk;pn.addEventListener('scroll',fd);fd()}
 function redraw(){const a=document.activeElement,q=a&&a.closest&&a.closest('button')?[...a.attributes].filter(x=>x.name.startsWith('data-')).map(x=>`[${x.name}="${CSS.escape(x.value)}"]`).join(''):'';draw();if(q)app.querySelector('button'+q)?.focus({preventScroll:true})}
 
