@@ -1,36 +1,47 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>방향</title>
-<style>
-:root{color-scheme:light;--bg:#fff;--fg:#2c2c2b;--mu:rgba(55,53,47,.68);--li:rgba(55,53,47,.12);--bd:rgba(42,28,0,.1);--ac:#4f6e9c;--on:#fff;--so:#f6f5f4;--hv:rgba(55,53,47,.05);--hl:rgba(108,176,238,.27);--rd:#c4554d}
+<style>:root{color-scheme:light;--bg:#fff;--fg:#2c2c2b;--mu:rgba(55,53,47,.68);--li:rgba(55,53,47,.12);--bd:rgba(42,28,0,.1);--ac:#4f6e9c;--on:#fff;--so:#f6f5f4;--hv:rgba(55,53,47,.05);--hl:rgba(108,176,238,.27);--rd:#c4554d}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#191919;--fg:rgba(255,255,255,.88);--mu:rgba(255,255,255,.62);--li:rgba(255,255,255,.12);--bd:rgba(255,255,255,.13);--ac:#8fabd6;--on:#191919;--so:#242424;--hv:rgba(255,255,255,.06);--hl:rgba(96,160,232,.32);--rd:#e0766e}}
 :root[data-theme=dark]{color-scheme:dark;--bg:#191919;--fg:rgba(255,255,255,.88);--mu:rgba(255,255,255,.62);--li:rgba(255,255,255,.12);--bd:rgba(255,255,255,.13);--ac:#8fabd6;--on:#191919;--so:#242424;--hv:rgba(255,255,255,.06);--hl:rgba(96,160,232,.32);--rd:#e0766e}
+
+
 *{box-sizing:border-box;min-width:0;margin:0}
+body{padding:1px 2px;background:var(--bg);color:var(--fg);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",Pretendard,"Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%;}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}a{color:var(--ac)}
+:is(button,input,a,summary):focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:4px}
 html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
-body{padding:1px;background:var(--bg);color:var(--fg);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
-button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}a{color:inherit;text-decoration:none}
-button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:4px}
-.more{position:fixed;left:0;right:0;bottom:0;height:36px;background:linear-gradient(transparent,var(--bg));pointer-events:none;opacity:0;transition:opacity .15s}.more.on{opacity:1}
-.w{padding:4px 3px}
-.mu,.lab{color:var(--mu)}.lab{font-size:12.5px;margin-bottom:2px}.err{color:var(--rd)}
-.duo{display:grid;gap:20px 0}@media(min-width:760px){.duo{grid-template-columns:min(46%,560px) minmax(0,1fr)}.det{height:612px;padding-left:28px;border-left:1px solid var(--li);overflow-y:auto;scrollbar-width:none}.det::-webkit-scrollbar{display:none}}
-/* 여덟 칸: 배경판 없이 가는 줄로만 나눈 표(「하루 기록」과 같은 줄), 그림은 이모지 (국자 12-29 「사진 넣지 말고 이모지」) */
+.mu,small{color:var(--mu)}small{font-size:12px}
+.e{font-style:normal;line-height:1;display:inline-block;transition:transform .18s}
+/* 단계 */
+.rz{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--li);padding:0 2px}.rz button{min-height:42px;font-weight:600;font-size:15px;color:var(--ac)}.rz .on{box-shadow:inset 0 -2px var(--ac)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--li)}
+.steps button{padding:10px 14px 11px;border-right:1px solid var(--li);display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:baseline}.steps button:last-child{border-right:0}.steps button:first-child{padding-left:2px}
+.steps b{font-size:15px}.steps span{color:var(--mu);font-size:13px;font-variant-numeric:tabular-nums}.steps small{grid-column:1/-1}.steps .on{box-shadow:inset 0 -2px var(--ac)}.steps .on b,.steps .on span{color:var(--ac)}
+@media(hover:hover){.steps button:hover b{color:var(--ac)}}
+.duo{display:flex;flex-direction:column-reverse}
+.pan{padding:16px 0 18px}
+@media(min-width:800px){.duo{display:grid;grid-template-columns:min(50%,620px) minmax(0,1fr)}.pan{height:609px;padding:18px 0 10px 28px;overflow-y:auto;scrollbar-width:none}.pan::-webkit-scrollbar{display:none}}
 .nine{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start}
-.c{display:flex;flex-direction:column;height:204px;padding:16px 14px 12px;border-radius:0;position:relative;border-right:1px solid var(--li);border-bottom:1px solid var(--li)}.c:nth-child(3n){border-right:0}.c:nth-child(n+7){border-bottom:0}
-.c::before{content:"";position:absolute;inset:5px;border-radius:7px;background:var(--hv);opacity:0;transition:opacity .15s}.c.on::before{opacity:1}@media(hover:hover){.c:hover::before{opacity:1}.c:hover .e{transform:scale(1.1)}}
-.c>*{position:relative}.e{font-size:42px;line-height:1;transition:transform .18s;transform-origin:0 60%;align-self:flex-start}
-.nm{font-size:14px;line-height:1.35;margin-top:12px;font-weight:600}.st{font-size:12px;line-height:1.4;color:var(--mu)}.st.no{color:var(--ac);font-weight:600}
-.c q{quotes:none;font-size:12.5px;line-height:1.45;margin-top:6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.c .fx{margin-top:auto;font-size:12px;line-height:1.4;color:var(--mu);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.c.rest>*{opacity:.42}
-.mid{justify-content:center}.mid .st{margin-bottom:5px}.mid b{font-size:16px;line-height:1.6;font-weight:600;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}.mid mark{color:inherit;background:linear-gradient(transparent 56%,var(--hl) 56%);padding:0 1px}.mid .em{color:var(--mu)}
-.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--li)}
-.mini>*{background:var(--bg);padding:9px 12px;height:92px;display:flex;flex-direction:column;gap:2px}.mini small{font-size:12px;color:var(--mu)}.mini span{font-size:13px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.mini .em{color:var(--mu)}
-.mini>:nth-child(3n+1){padding-left:0}.mini>:nth-child(3n){padding-right:0}.mini .me span{font-weight:600}.mini .me .em{font-weight:400}.mini .ct{align-items:center;justify-content:center;gap:6px;font-size:13.5px}.mini .ct .e{font-size:30px;align-self:center}
-.say{margin:10px 0;min-height:21px}.say.no{color:var(--ac);font-weight:600}
-.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-radius:7px;box-shadow:inset 0 0 0 1px var(--bd);overflow:hidden}.seg button{text-align:center;min-height:38px;font-size:13.5px}.seg button.on{background:var(--ac);color:var(--on);font-weight:600}.seg button+button{border-left:1px solid var(--li)}
-.two{display:grid;gap:14px 22px;margin-top:14px}@media(min-width:560px){.two{grid-template-columns:1fr 1fr}}
-.says button,.old div{width:100%;min-height:42px;padding:6px 0;border-bottom:1px solid var(--li);display:grid;line-height:1.4}.says small,.old small{font-size:12px;color:var(--mu)}.says .on span{color:var(--ac);font-weight:600}
-form{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-top:8px}input{width:100%;height:38px;border:0;border-radius:6px;background:var(--so);color:var(--fg);font:16px/1.2 inherit;font-family:inherit;font-size:14px;padding:0 10px}input::placeholder{color:var(--mu)}form button{color:var(--ac);font-weight:600;min-height:38px;padding:0 4px}
-@media(max-width:759px){input{font-size:16px}.c .fx{display:none}.c{height:150px;padding:12px 9px 8px}.c::before{inset:3px}.e{font-size:32px}.nm{font-size:13px;margin-top:9px}.st{font-size:11.5px}.c q{font-size:11.5px;-webkit-line-clamp:3;margin-top:3px;line-height:1.4}.det{border-top:1px solid var(--li);padding-top:18px}.mini>*{height:auto;min-height:88px}.mini span{-webkit-line-clamp:6}.mid b{font-size:13px;line-height:1.5}}
-h2{font-size:15px;margin-bottom:6px}h2+.lab{margin-bottom:0}.sec{margin-top:20px}
+.c{height:203px;padding:15px 12px 10px 14px;position:relative;border-right:1px solid var(--li);border-bottom:1px solid var(--li);display:flex;flex-direction:column}.c:nth-child(3n){border-right:0}.c:nth-child(n+7){border-bottom:0}
+.c::before{content:"";position:absolute;inset:5px;border-radius:7px;background:var(--hv);opacity:0;transition:opacity .15s}.c.on::before{opacity:1}@media(hover:hover){.c:hover::before{opacity:1}.c:hover .e{transform:scale(1.12)}}
+.c>*{position:relative}.c .tt{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;line-height:1.3}.c .e{font-size:28px;flex:none}
+.c ul{list-style:none;padding:0;margin-top:10px;display:grid;gap:4px}.c li{font-size:12.5px;line-height:1.4;padding-left:9px;position:relative}.c li::before{content:"";position:absolute;left:0;top:.58em;width:3px;height:3px;border-radius:50%;background:var(--mu)}.c li.un{color:var(--ac);font-weight:600}.c li.un::before{background:var(--ac)}.c .no{font-size:12.5px;color:var(--mu);margin-top:10px}
+@media(min-width:800px){.c:nth-child(3n){border-right:1px solid var(--li)}}.c li.new span{background:linear-gradient(transparent 52%,var(--hl) 52%)}
+.mid{justify-content:center}.mid small{margin-bottom:5px}.mid b{font-size:15.5px;line-height:1.6}.mid .has{background:linear-gradient(transparent 52%,var(--hl) 52%);-webkit-box-decoration-break:clone;box-decoration-break:clone}.mid .em{color:var(--mu);font-weight:400;font-size:13.5px}
+/* 오른쪽 */
+.hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:2px}.hd b{font-size:16px}.hd button{color:var(--mu);font-size:13px;min-height:28px}.sub{color:var(--mu);font-size:13px;margin-bottom:10px}
+.lab{font-size:12.5px;color:var(--mu);margin:18px 0 2px}
+.r{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:9px 0;border-bottom:1px solid var(--li);line-height:1.45;align-items:baseline}.r>small{text-align:right;white-space:nowrap}.r .s{grid-column:1/-1;color:var(--mu);font-size:12px}.r .t{justify-self:start}.pan.mo{-webkit-mask-image:linear-gradient(#000 calc(100% - 46px),transparent);mask-image:linear-gradient(#000 calc(100% - 46px),transparent)}.r em{font-style:normal;color:var(--ac);font-size:13px;font-weight:600;white-space:nowrap}
+@media(hover:hover){button.r:hover .t{background:linear-gradient(transparent 52%,var(--hl) 52%)}}
+.say{font-size:18px;line-height:1.55;font-weight:600;margin:26px 0 5px}.say+small{display:block}
+.eight{display:grid;grid-template-columns:repeat(8,1fr);margin:20px 0 4px}.eight button{text-align:center;padding:7px 0 6px;border-radius:7px}.eight .e{font-size:24px;opacity:.42;transition:.15s}.eight .on .e{opacity:1;transform:scale(1.15)}@media(hover:hover){.eight button:hover .e{opacity:1}}
+.ch{display:grid;gap:0;margin-top:14px;border-top:1px solid var(--li)}.ch button{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;padding:12px 6px;border-bottom:1px solid var(--li);align-items:baseline}.ch b{font-size:14.5px}.ch span{font-size:13px;color:var(--mu)}
+@media(hover:hover){.ch button:hover{background:var(--hv)}.ch button:hover b{color:var(--ac)}}
+form{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;margin:4px 0 8px}input{width:100%;height:38px;border:0;border-radius:6px;background:var(--so);color:var(--fg);font:inherit;font-size:14px;padding:0 11px}::placeholder{color:var(--mu);opacity:1}form button,.go{color:var(--ac);font-weight:600;min-height:38px}
+.seg{display:inline-grid;grid-auto-flow:column;gap:18px;margin:6px 0 2px}.seg button{min-height:34px;color:var(--ac);font-weight:600;font-size:13.5px}
+.note{font-size:13px;color:var(--ac);min-height:20px;margin-top:8px}
+@media(max-width:799px){input{font-size:16px}.steps button{padding:9px 6px;display:block}.steps b{font-size:14px;display:block}.steps small{display:none}.steps span{font-size:12px}.nine{border-top:1px solid var(--li)}.c{height:auto;min-height:134px;padding:11px 7px 9px 8px}.c::before{inset:3px}.c .tt{display:block;font-size:12.5px}.c .e{font-size:24px;display:block;margin-bottom:5px}.c li,.c .no{font-size:11.5px;line-height:1.35}.c ul,.c .no{margin-top:6px}.mid b{font-size:12.5px}.mid .em{font-size:12px}.say{font-size:17px;margin-top:18px}.eight .e{font-size:23px}.ch button{grid-template-columns:84px minmax(0,1fr)}}
+.more{position:fixed;left:0;right:0;bottom:0;height:36px;background:linear-gradient(transparent,var(--bg));pointer-events:none;opacity:0;transition:opacity .15s}.more.on{opacity:1}
+.err{color:var(--rd)}.emp{font-size:13px;color:var(--mu);margin-top:16px;line-height:1.9}.emp button{color:var(--ac);font-weight:600;margin-right:12px}.val span{font-weight:600}.rz .msg{min-height:0}
 /* Dashboard 한 줄. 노션 임베드는 100px보다 낮출 수 없어서 98px에 맞춘다 */
 .line{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.2fr);gap:0 28px;align-content:center;height:98px;border-radius:10px;box-shadow:0 0 0 1px var(--bd);padding:0 16px}
 .line small{display:block;font-size:12.5px;color:var(--mu);margin-bottom:2px}.line b{font-size:14px;font-weight:600;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.line .em{color:var(--mu);font-weight:400}.line .no{color:var(--ac)}
@@ -44,98 +55,154 @@ function applyTheme(t){const r=document.documentElement;if(t==='light'||t==='dar
 try{applyTheme(localStorage.getItem(THEME_KEY)||'auto')}catch(e){}
 addEventListener('storage',e=>{if(e.key===THEME_KEY)applyTheme(e.newValue||'auto')});
 
-// 여덟 칸 = 영역 DB 「여덟 칸」. 예전에 적은 말과 사진은 넣지 않는다(국자 12-29). direction.enc에 잠가 둔다(공개 저장소). 칸의 순서만 여기 있다.
-const BOX=['의학','영어 · 배움','몸 · 외모','마음','신앙','가족 · 관계','집 · 재정','글 · 그림 · 여행'],EM=['🩺','📚','💪','🌿','🕊️','🧡','🏠','🎨'],LV=['키우기','지키기','쉬게 두기'],HOME='445c8494352681ccaac0e9b78bd7a726';
-const H=new URLSearchParams(location.hash.slice(1)),LINE=H.get('v')==='line',app=document.getElementById('app');
+// 여덟 칸 = 영역 DB와 관심목록의 「여덟 칸」. 그림은 이모지(국자 12-29). 일기 말·핵심가치는 direction.enc에 잠가 둔다(공개 저장소)
+const BOX=['의학','영어 · 배움','몸 · 외모','마음','신앙','가족 · 관계','집 · 재정','글 · 그림 · 여행'],EM=['🩺','📚','💪','🌿','🕊️','🧡','🏠','🎨'],HOME='445c8494352681ccaac0e9b78bd7a726';
+const H=new URLSearchParams(location.hash.slice(1)),LINE=H.get('v')==='line',app=document.getElementById('app'),$=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let D=null,X={said:{},mid:[]},S=null,note='',err='',busy=0;
 const p2=n=>String(n).padStart(2,'0'),today=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
-const md=s=>s?+s.slice(5,7)+'월 '+ +s.slice(8,10)+'일':'',gap=s=>Math.round((Date.parse(today())-Date.parse(s.slice(0,10)))/864e5);
-// 12월에는 다음 해 방향을 정한다. 연도를 화면에 못 박지 않아서 해가 바뀌어도 같은 페이지를 쓴다.
-const yr=()=>{const d=new Date();return String(d.getFullYear()+(d.getMonth()===11?1:0))};
-const year=()=>(D.years||[]).find(y=>y.y===yr())||{y:yr(),text:'',areas:[]};
-const inFocus=()=>D.focus&&today()>=D.focus.start.slice(0,10)&&today()<=D.focus.end.slice(0,10)&&D.focusAreas.length>0;
+const md=s=>s?+s.slice(5,7)+'월 '+ +s.slice(8,10)+'일':'',ymd=s=>s.slice(0,4)===today().slice(0,4)||Math.abs(gap(s))<180?md(s):s.slice(0,4)+'년 '+md(s),gap=s=>Math.round((Date.parse(today())-Date.parse(s.slice(0,10)))/864e5);
+// D = 노션에서 읽은 것, X = 잠가 둔 말, S = 지금 보는 자리
+let D=null,X={vals:[],moments:[],old:[]},S={v:'',b:0,o:'',q:[],cnt:{}},hit='',msg='',err='',sure='',past=[],busy=0,wrote=0;
+const real={},rid=i=>real[i]||i,same=(a,b)=>rid(a)===rid(b),find=i=>L().find(x=>same(x.id,i));
+const e=i=>`<i class="e" aria-hidden="true">${EM[i]}</i>`,boxes=a=>[...new Set(a)].sort((x,y)=>x-y);
 
-function box(i){ // 한 칸에 든 영역들을 하나로
- const A=D.areas.filter(a=>a.box===BOX[i]),ids=A.map(a=>a.id),has=l=>l.some(x=>ids.includes(x)),main=A.find(a=>a.kind==='책임 영역')||A[0];
- const P=D.projects.filter(p=>has(p.areas)),pid=P.map(p=>p.id),T=D.tasks.filter(t=>has(t.areas)||t.projects.some(x=>pid.includes(x))),G=D.goals.filter(g=>has(g.areas)),R=D.routines.filter(r=>has(r.areas));
- const set=A.map(a=>a.push).filter(Boolean),push=LV.slice(0,2).find(x=>set.includes(x))||set[0]||'';
- const join=k=>A.map(a=>a[k]).filter(Boolean).join(' / '),last=A.flatMap(a=>[a.last,a.habit]).filter(Boolean).map(s=>s.slice(0,10)).sort().pop()||'',habit=A.map(a=>a.habit).filter(Boolean).sort().pop()||'';
- const dated=T.filter(t=>t.start&&t.start.slice(0,10)>=today()).sort((a,b)=>a.start<b.start?-1:1);
- const foc=inFocus(),mine=foc&&has(D.focusAreas);
- const eff=foc?(mine?'키우기':push&&push!=='키우기'?push:'지키기'):push;
- return{i,A,ids,main,P,T,G,R,push,eff,foc,mine,want:join('want'),line:join('line'),last,habit,next:dated[0]||T[0]}}
-function chk(b){ // [상태, 문장]  1 이어짐 · 0 끊김 · -1 아직 안 정함
- if(b.foc&&!b.mine)return[-1,'집중 기간이라 이 칸은 확인하지 않아요.'];
- if(!b.eff)return[-1,'힘을 정하면 무엇이 더 필요한지 알려 드려요.'];
- if(b.eff==='쉬게 두기')return[1,'다음 학기까지 쉬어요.'];
- if(b.eff==='지키기')return b.line?[1,'지킬 선이 있어요.']:[0,'지킬 선을 정해야 해요.'];
- if(!b.G.length)return[0,'키우려면 목표가 하나 있어야 해요.'];
- const e=b.P.find(p=>p.end&&gap(p.end)>-60&&!b.T.some(t=>t.projects.includes(p.id)));
- if(e)return[0,`「${e.name}」에 남은 할 일이 없어요.`];
- if(!b.T.length&&!(b.habit&&gap(b.habit)<=14))return[0,'목표를 움직이는 할 일이나 루틴이 없어요.'];
- return[1,'목표에서 할 일까지 이어져 있어요.']}
-const all=()=>BOX.map((_,i)=>box(i)),broken=B=>B.filter(b=>chk(b)[0]===0),names=l=>l.map(x=>x.name).join(', ');
-const pick=(l,cur,at)=>l.map((s,j)=>`<button data-${at}="${j}" aria-pressed="${cur===s[0]}" class="${cur===s[0]?'on':''}"><span>${esc(s[0])}</span>${s[1]?`<small>${esc(s[1])}</small>`:''}</button>`).join('');
-const own=(f,cur,l,ph)=>`<form data-f="${f}"><input aria-label="${ph}" placeholder="${ph}" maxlength="200" value="${l.some(s=>s[0]===cur)?'':esc(cur)}"><button>저장</button></form>`;
-const cand=B=>broken(B).map(b=>[`${chk(b)[1][0]==='「'?'':BOX[b.i]+', '}${chk(b)[1].replace(/ 정해야 해요\.$/,' 정하기').replace(/키우려면 목표가 하나 있어야 해요\./,'목표 하나 정하기').replace(/에 남은 할 일이 없어요\.$/,' 할 일 정하기').replace(/목표를 움직이는 할 일이나 루틴이 없어요\./,'목표를 움직일 할 일이나 루틴 정하기')}`]);
+/* 관심목록 줄 + 아직 줄이 없는 목표. 목표 표에 새로 만든 목표도 여기에 저절로 보인다 */
+function L(){
+ const have=new Set(D.list.map(x=>x.goal)),box=g=>(D.areas.find(a=>g.areas.includes(a.id))||{}).box||'';
+ return D.list.concat(D.goals.filter(g=>!have.has(g.id)&&/^(진행 중|시작 안 함)$/.test(g.st)).map(g=>({id:'g:'+g.id,t:g.t,st:g.st==='진행 중'?'지금':'나중에',box:box(g),goal:g.id,task:'',rout:'',src:'목표',day:'',end:''})))}
+const of=st=>L().filter(x=>x.st===st);
+/* 무엇에 이어졌나: null이면 이을 것 */
+function tie(x){
+ if(x.goal){const g=D.goals.find(y=>y.id===x.goal);return!g?x.goal==='new'?{k:'목표'}:null:{k:'목표',n:g.t,id:g.id,sub:g.end?ymd(g.end)+'까지':'',mv:g.last?md(g.last)+(gap(g.last)>30?`, ${gap(g.last)}일 전`:''):'끝낸 할 일이 아직 없어요',d:g.last?gap(g.last):-1,end:g.end}}
+ if(x.rout){const r=D.routines.find(y=>y.id===x.rout);return!r?x.rout==='new'?{k:'루틴'}:null:{k:'루틴',n:r.t,id:r.id,sub:r.cyc,mv:r.cyc||'루틴 기록에서 봐요',d:-2}}
+ if(x.task){const t=D.tasks.find(y=>y.id===x.task);return t&&t.off?null:!t?{k:'할 일',mv:'',d:-2}:{k:'할 일',n:t.t,id:t.id,sub:'',mv:t.done?'끝냈어요':t.start?ymd(t.start.slice(0,10)):'날짜를 아직 안 정했어요',d:-2,fin:t.done}}
+ return null}
+const un=()=>of('지금').filter(x=>!tie(x)),bi=x=>BOX.indexOf(x.box),bn=x=>x.box||'칸 없음';
+const src=x=>/^\d{4}년/.test(x.src)||/^(목표|루틴)$/.test(x.src)||!x.day?x.src:ymd(x.day)+' '+x.src;
+/* 묻지 않는 때: 「계획 도우미」의 집중 기간이거나, 한 달 안에 끝나는 목표(시험)가 있을 때. 돌려주는 값은 [끝나는 날, 까닭] */
+const foc=()=>{if(D.focus&&today()>=D.focus.start&&today()<=D.focus.end)return[D.focus.end,'집중 기간이라'];const l=of('지금').map(x=>(tie(x)||{}).end).filter(d=>d&&gap(d)<=0&&gap(d)>=-31).sort().pop();return l?[l,'곧 끝나는 목표가 있어서']:null};
+const exam=x=>{const t=tie(x);return!!(x.st==='지금'&&t&&t.end&&gap(t.end)<=0&&gap(t.end)>=-60)};
+const say=()=>D.says[0]?D.says[0].t:'',mo=()=>+D.ym.slice(5),grow=()=>boxes(of('지금').filter(x=>x.goal&&x.box).map(bi)),bare=()=>BOX.map((_,i)=>i).filter(i=>!of('지금').some(x=>bi(x)===i));
+const first=()=>of('모음').length?'pick':un().length?'tie':'see';
+const cur=()=>S.v==='pick'?of('모음')[0]:S.v==='re'?find(S.q[0]):S.v==='tie'?(S.o&&find(S.o))||un()[0]:find(S.o);
 
+/* ── 그리기 ── */
+const back=()=>past.length?'<button data-u>되돌리기</button>':'',hd=(t,n)=>`<div class="hd"><b>${t}</b><span>${back()}${n?`<small>　${n}</small>`:''}</span></div>${err?`<p class="note err" role="alert">${esc(err)}</p>`:''}`;
+const row=(t,s)=>`<div class="r"><span>${esc(t)}</span><small>${esc(s||'')}</small></div>`,next=(a,f)=>a.length?`<p class="lab">다음 차례</p>${a.map(y=>`<div class="r mu"><span>${esc(y.t)}</span><small>${f(y)}</small></div>`).join('')}`:'';
+const ch=(a,b,c)=>`<button ${a}><b>${b}</b><span>${c}</span></button>`;
+const empty=()=>{const b=bare();return b.length&&b.length<8?`<p class="emp">지금 비어 있는 칸이에요. 비워 둬도 돼요.<br>${b.map(i=>`<button data-b="${i}">${EM[i]} ${BOX[i]}</button>`).join('')}</p>`:''};
+const vals=t=>X.vals.length?`<p class="lab">${t}</p>${X.vals.map(v=>S.v==='mid'?`<button class="r" data-put="${esc(v[0])}"><span class="t">${esc(v[0])}</span><small>${esc(v[1])}</small></button>`:row(v[0],v[1])).join('')}`:'';
+const pickBox=x=>`<div class="eight">${EM.map((_,i)=>`<button data-k="${i}" class="${bi(x)===i?'on':''}" aria-label="${BOX[i]}" title="${BOX[i]}" aria-pressed="${bi(x)===i}">${e(i)}</button>`).join('')}</div><small>${x.box?x.box+' 칸에 들어가요':'어느 칸인지 골라요'}</small>`;
+const mon=()=>D.mon?D.mon.t:'',late=()=>new Date(Date.now()+2592e5).getMonth()+1!==mo();
+function cell(k){
+ if(k==='m')return`<button class="c mid${S.v==='mid'?' on':''}" data-m><small>지금 방향</small><b>${say()?`<span class="has">${esc(say())}</span>`:`<span class="em">${of('모음').length||un().length?'다 고르고 이은 뒤에 정해요':'이제 정할 수 있어요'}</span>`}</b></button>`;
+ const a=of('지금').filter(x=>bi(x)===k),sh=a.length>5?a.slice(0,4):a;
+ return`<button class="c${S.v==='box'&&S.b===k?' on':''}" data-b="${k}"><span class="tt">${e(k)}${BOX[k]}</span>${a.length?`<ul>${sh.map(x=>`<li class="${tie(x)?'':'un'}${hit&&same(hit,x.id)?' new':''}"><span>${esc(x.t)}</span></li>`).join('')}${a.length>5?`<li>그 밖에 ${a.length-4}개</li>`:''}</ul>`:'<span class="no">아직 없어요</span>'}</button>`}
+function panel(){
+ if(S.v==='re0'){const a=again(),sk=of('지금').filter(exam).length;
+  return hd('방향 다시 잡기')+`<p class="sub">내가 중요하다고 적은 것부터 보고, 하나씩 다시 골라요.${sk?` 두 달 안에 끝나는 목표 ${sk}개는 빼 두었어요.`:''}</p>${say()?`<p class="lab">지금 방향${D.says[0].day?`, ${ymd(D.says[0].day)}에 정함`:''}</p><p class="say" style="margin-top:2px">${esc(say())}</p>`:''}${vals('내가 적어 둔 핵심가치')}<div class="ch" style="margin-top:22px">${a.length?ch('data-go','시작하기',`지금 하는 것 ${a.filter(x=>x.st==='지금').length}개, 미룬 것 ${a.filter(x=>x.st==='나중에').length}개`):''}${ch('data-m','한 문장',say()?'문장만 고쳐 적어요':'문장부터 적어요')}</div>`}
+ if(S.v==='re'){const x=cur(),n=S.q.length;if(!x){const t=[['지금','계속'],['나중에','나중에'],['이룬 것','이룸'],['놓은 것','놓음']].filter(y=>S.cnt[y[0]]).map(y=>`${y[1]} ${S.cnt[y[0]]}개`).join(', '),i=of('모음').length,u=un().length;
+   return hd('방향 다시 잡기')+`<p class="sub">${t||'고른 것이 없어요'}</p><div class="ch">${ch('data-v="get"','새로 적기','요즘 바라는 것을 더해요')}${i?ch('data-v="pick"','고르기',`모아 둔 ${i}개가 있어요`):''}${u?ch('data-v="tie"','잇기',`아직 이어지지 않은 것이 ${u}개 있어요`):''}${ch('data-m','한 문장','고른 것과 핵심가치를 보면서 고쳐 적어요')}${late()&&!mon()?'':ch('data-v="mon"',mo()+'월 초점',mon()?esc(mon()):'지금 하는 것에서 이번 달에 할 하나를 골라요')}</div>${empty()}`}
+  const g=x.st==='지금',t=tie(x);
+  return hd('방향 다시 잡기',n+'개 남음')+`<p class="say">${esc(x.t)}</p><small>${bn(x)}, ${g?'지금 하는 것':'나중으로 미룬 것'}${g&&t&&t.d>=0?`. 마지막 움직임 ${t.mv}`:''}</small><div class="ch" style="margin-top:22px">${ch('data-to="지금"',g?'계속하기':'지금 하기',g?t?'이어 둔 그대로 가요':'다음에 이어요':t?'지금으로 옮겨요':'지금으로 옮기고 다음에 이어요')}${ch('data-to="나중에"',g?'나중에':'그대로 나중에','다음에 다시 잡을 때 또 나와요')}${ch('data-to="놓은 것"','놓아주기','놓은 것에 남겨 두고 더 묻지 않아요')}${g?ch('data-to="이룬 것"','이뤘어요','이룬 것에 쌓여요'):''}</div>${next(S.q.slice(1,5).map(find).filter(Boolean),y=>y.st)}<button class="go" data-stop style="margin-top:8px">여기까지만 하기</button>`}
+ if(S.v==='get')return hd('모으기')+`<p class="sub">하고 싶은 것, 되고 싶은 것을 한 줄로 적어요.</p><form data-add><input name="t" aria-label="바라는 것 적기" placeholder="예: 바다 보러 가기" maxlength="200" autocomplete="off"><button>담기</button></form>${of('모음').reverse().map(x=>row(x.t,src(x))).join('')}<p class="lab">지나온 날을 보며 더 담고 싶으면 표에서 칸을 눌러요. 그 칸에 남긴 것이 나와요.</p>`;
+ if(S.v==='pick'){const a=of('모음'),x=a[0];if(!x)return hd('고르기')+`<p class="sub">모인 것을 다 골랐어요.</p>${un().length?`<button class="go" data-v="tie">${un().length}개 이으러 가기</button>`:''}`;
+  return hd('고르기',a.length+'개 남음')+`<p class="say">${esc(x.t)}</p><small>${esc(src(x))}</small>${pickBox(x)}<div class="ch">${ch('data-to="지금"','지금 하기','다음 단계에서 할 일이나 루틴이나 목표로 이어요')}${ch('data-to="나중에"','나중에','방향을 다시 잡을 때 또 나와요')}${ch('data-to="놓은 것"','놓아주기','놓은 것에 남겨 두고 더 묻지 않아요')}</div><p class="note" role="status">${msg}</p>${next(a.slice(1,5),y=>bn(y))}`}
+ if(S.v==='tie'){const a=un(),x=cur();if(!x)return hd('잇기')+`<p class="sub">이을 것이 없어요. ${of('모음').length?'':'지금 할 것이 모두 할 일 관리로 넘어갔어요.'}</p>${of('모음').length?`<button class="go" data-v="pick">${of('모음').length}개 고르러 가기</button>`:`<div class="ch">${say()?'':ch('data-m','한 문장','이은 것을 보면서 지금 방향을 적어요')}${mon()||late()?'':ch('data-v="mon"',mo()+'월 초점','이번 달에 할 하나를 골라요')}${ch('data-v="see"','지켜보기','어디까지 움직였는지 봐요')}</div>`}`;
+  const h=options(x);
+  return hd('잇기',a.length?a.length+'개 남음':'')+`<p class="say">${esc(x.t)}</p><small>${bn(x)}${tie(x)?`. 지금은 ${tie(x).k}${tie(x).n&&tie(x).n!==x.t?` 「${esc(tie(x).n)}」`:''}에 이어져 있어요`:''}</small>${x.box?'':pickBox(x)}<p class="lab">새로 만들기</p><div class="ch" style="margin-top:4px">${ch('data-n="할 일"','할 일','한 번 해 보면 되는 것. 할 일 수집함에 들어가요')}${ch('data-n="루틴"','루틴','되풀이할 것. 루틴 표에 「시작 전」으로 들어가요')}${ch('data-n="목표"','목표','여러 걸음이 필요한 것. 키우는 칸은 세 칸까지')}</div><p class="note" role="status">${msg}</p>${h.length?`<p class="lab" style="margin-top:6px">이미 있는 것에 잇기</p>${h.map(o=>`<button class="r" data-h="${o.id}" data-hk="${o.k}"><span class="t">${esc(o.t)}</span><small>${o.k}</small></button>`).join('')}`:''}`}
+ if(S.v==='see'){const w=x=>{const t=tie(x);return t.fin?1e4:t.d??-2},a=of('지금').filter(tie).sort((x,y)=>w(y)-w(x)),f=foc();
+  return hd('지켜보기')+`<p class="sub">${f?`할 일을 끝내면 마지막 움직임이 저절로 바뀌어요. ${f[1]} ${ymd(f[0])}까지는 묻지 않아요.`:'할 일을 끝내면 마지막 움직임이 저절로 바뀌어요. 한 달 넘게 멈춘 것은 그대로 갈지 다르게 이을지 골라요.'}</p>${!mon()&&late()?row('다음 달 초점은 1일부터 고를 수 있어요'):`<button class="r" data-v="mon"><span class="t">${mon()?`<b>${esc(mon())}</b>`:mo()+'월에 할 것 하나 고르기'}</span><small>${mon()?mo()+'월 초점':'<em>고르기</em>'}</small></button>`}${a.map(x=>{const t=tie(x),ask=t.fin||!f&&t.d>30,on=same(S.o,x.id);return`<button class="r" data-o="${x.id}" aria-expanded="${on}"><span class="t">${esc(x.t)}</span><small>${ask?`<em>${t.mv}</em>`:esc(t.mv)}</small></button>${on?`<div class="seg"><button data-to="이룬 것">이뤘어요</button>${x.src==='목표'?'':'<button data-re>다르게 잇기</button>'}<button data-to="나중에">나중에</button><button data-to="놓은 것">놓아주기</button></div>`:''}`}).join('')}${empty()}`}
+ if(S.v==='mon'){const a=of('지금');
+  return hd(mo()+'월 초점')+`<p class="sub">이번 달에 할 것 하나만 골라요. Dashboard에도 보여요.</p>${D.mon?`<form data-mon><input name="t" aria-label="이번 달에 할 것 하나" value="${a.some(x=>x.t===mon())?'':esc(mon())}" placeholder="직접 적기" maxlength="200" autocomplete="off"><button>정하기</button></form>${a.map(x=>`<button class="r" data-mo="${esc(x.t)}" aria-pressed="${x.t===mon()}"><span class="t">${esc(x.t)}</span><small>${x.t===mon()?'<em>골랐어요</em>':bn(x)}</small></button>`).join('')}`:`<p>${mo()}월 기록이 아직 없어요. 오늘 밤에 생기면 고를 수 있어요.</p>`}`}
+ if(S.v==='mid')return hd('지금 방향, 한 문장')+`<p class="sub">고른 것과 핵심가치를 한데 놓고 보면서 직접 적어요. 비워 둬도 돼요.</p><form data-sen><input name="t" aria-label="한 문장" value="${esc(say())}" placeholder="나는 지금" maxlength="200" autocomplete="off"><button>정하기</button></form>${vals('내가 적어 둔 핵심가치. 누르면 적는 칸에 옮겨져요')}<p class="lab">지금 하기로 한 것</p>${of('지금').map(x=>row(x.t,bn(x))).join('')}${D.says.length>1?`<p class="lab">예전 방향</p>${D.says.slice(1).map(y=>row(y.t,y.day?ymd(y.day):y.y+'년')).join('')}`:''}`;
+ const k=S.b,mine=L().filter(x=>bi(x)===k),g=mine.filter(x=>x.st==='지금'),l=mine.filter(x=>x.st==='나중에'),dn=mine.filter(x=>x.st==='이룬 것').sort((a,b)=>a.end<b.end?1:-1),A=D.areas.filter(a=>a.box===BOX[k]),jn=f=>A.map(a=>a[f]).filter(Boolean),w=jn('want'),ln=jn('line');
+ const q=X.moments.filter(m=>m[0]===k&&gap(m[1])<=366),has=t=>L().some(x=>t.includes(x.t)),add=(t,s,day,from)=>has(t)?`<div class="r"><span>${esc(t)}</span><small>담았어요</small><span class="s">${s}</span></div>`:`<button class="r" data-a="${esc(t)}" data-day="${day}" data-src="${from}"><span class="t">${esc(t)}</span><em>담기</em><span class="s">${s}</span></button>`;
+ const old=X.old.filter(o=>o[0]===k);
+ return hd(e(k)+' '+BOX[k])+(w.length?`<p class="lab" style="margin-top:8px">바라는 모습</p>${w.map(t=>row(t)).join('')}`:'')+(ln.length?`<p class="lab">지킬 선</p>${ln.map(t=>row(t)).join('')}`:'')+(g.length?`<p class="lab" style="margin-top:8px">지금</p>${g.map(x=>{const t=tie(x);return`<button class="r" data-g="${x.id}"><span class="t">${esc(x.t)}</span><small>${t?esc(t.k+(t.sub?', '+t.sub:'')):'<em>이을 것</em>'}</small></button>`}).join('')}`:'')+(l.length?`<p class="lab">나중에</p>${l.map(x=>row(x.t)).join('')}`:'')+(q.length?`<p class="lab">지난 열두 달에 남긴 것</p>${q.map(m=>m[4]?add(m[3],m[2],m[1],'기록'):row(m[3],m[2])).join('')}`:'')+(dn.length?`<p class="lab">이룬 것</p>${dn.map(x=>row(x.t,x.end?ymd(x.end):'')).join('')}`:'')+(old.length?`<p class="lab">2020년에 적은 것</p>${old.map(o=>add(o[1],o[2],'','2020년 관심목록')).join('')}`:'')}
+/* 잇기에서 고를 수 있는 이미 있는 것: 같은 칸의 목표와 루틴. 제한하는 루틴은 바라는 것이 아니라서 뺀다 */
+function options(x){
+ const ids=D.areas.filter(a=>a.box===x.box).map(a=>a.id),mine=o=>o.areas.some(i=>ids.includes(i));
+ return D.goals.filter(g=>g.st==='진행 중'&&mine(g)).map(g=>({k:'목표',id:g.id,t:g.t})).concat(D.routines.filter(r=>/^(진행중|진행 중|시작 전)$/.test(r.st)&&!r.lim&&mine(r)).map(r=>({k:'루틴',id:r.id,t:r.t})))}
+const again=()=>[...of('지금').filter(x=>!exam(x)).sort((a,b)=>(tie(b)?.d??-3)-(tie(a)?.d??-3)),...of('나중에')];
+const ST=[['get','모으기','떠오를 때'],['pick','고르기','모였을 때'],['tie','잇기','고른 다음'],['see','지켜보기','매달 1일']];
+let seen='';
 function draw(){
  if(!D){app.innerHTML=`<p class="${err?'err':'mu'}" style="padding:14px 4px">${esc(err||'불러오는 중')}</p>`;return}
- const B=all(),Y=year();
  if(LINE){
-  const m=D.mon,mo=+D.ym.slice(5),ask=m&&m.id&&!m.text&&new Date().getDate()<=7,up=B.filter(b=>b.eff==='키우기').map(b=>BOX[b.i]);
-  const it=(t,v,e,c)=>`<div><small>${t}</small><b class="${v?'':c||'em'}">${esc(v||e)}</b></div>`;
-  app.innerHTML=`<a class="line" href="https://www.notion.so/${HOME}" target="_blank" rel="noopener">${it(Y.y+'년 방향',Y.text,'아직 안 정했어요')}${it('키우는 칸',up.join(', '),'아직 안 정했어요')}${it(mo+'월 초점',m&&m.text,ask?'고르기 ›':'비어 있어요',ask?'no':'')}</a>`;return}
- if(S===null)S='m';
- const cell=k=>{const on=S===k?' on':'';
-  if(k==='m')return`<button class="c mid${on}" data-c="m" aria-pressed="${S===k}"><span class="st">${Y.y}년 방향</span><b>${Y.text?`<mark>${esc(Y.text)}</mark>`:'<span class="em">한 문장 정하기</span>'}</b></button>`;
-  const b=B[k],c=chk(b);
-  return`<button class="c${on}${b.eff==='쉬게 두기'?' rest':''}" data-c="${k}" aria-pressed="${S===k}"><span class="e" aria-hidden="true">${EM[k]}</span><span class="nm">${BOX[k]}</span>${b.eff?`<span class="st${c[0]===0?' no':''}">${b.eff}${c[0]===0?', 끊김':''}</span>`:''}${b.want?`<q>${esc(b.want)}</q>`:''}<span class="fx">${b.next?esc(b.next.name)+(b.next.start?', '+md(b.next.start):''):b.last?'마지막 활동 '+md(b.last):''}</span></button>`};
- let R;const msg=(c,t)=>`<p class="say${c?' no':''}" role="status">${err?`<span class="err">${esc(err)}</span>`:esc(note||t)}</p>`;
- if(S==='m'){
-  const past=(D.years||[]).filter(y=>y.y!==Y.y&&y.text).sort((a,b)=>b.y-a.y),bn=nm=>BOX.filter((_,i)=>B[i].ids.some(x=>nm.includes(x))).join(', '),F=cand(B),mo=+D.ym.slice(5);
-  R=`<h2>${Y.y}년 방향</h2>${D.years?`<p class="lab">예전에 적은 말에서 고르거나 새로 적어요.</p><div class="says">${pick(X.mid,Y.text,'m')}</div>${own('year',Y.text,X.mid,'새로 적기')}`:'<p class="mu">「올해 방향」 표가 아직 연결되지 않았어요.</p>'}${err||note?msg(0,''):''}`
-   +(D.mon&&D.mon.id?`<div class="sec"><h2>${mo}월 초점</h2>${F.length?`<p class="lab">끊긴 곳에서 하나만 고르거나 새로 적어요.</p><div class="says">${pick(F.slice(0,4),D.mon.text,'o')}</div>`:''}${own('focus',D.mon.text,F.slice(0,4),'이번 달에 할 것 하나')}</div>`:'')
-   +(past.length?`<div class="sec old"><h2>지난 방향</h2>${past.map(y=>`<div><span>${esc(y.y)} · ${esc(y.text)}</span>${y.areas.length?`<small>키운 칸: ${esc(bn(y.areas))}</small>`:''}</div>`).join('')}</div>`:'');
- }else{
-  const b=B[S],c=chk(b),sd=X.said[BOX[S]]||{w:[],k:[]},sl=(t,v,m,href)=>`<${href?`a href="https://www.notion.so/${esc(href)}" target="_blank" rel="noopener"`:'div'} class="${m||''}"><small>${t}</small><span class="${v?'':'em'}">${esc(v||'비어 있어요')}</span></${href?'a':'div'}>`;
-  R=`<div class="mini">${sl('바라는 모습',b.want,'me')}${sl('지킬 선',b.line,'me')}${sl('힘',b.push,'me')}${sl('목표',b.G.length>2?`진행 중 ${b.G.length}개`:names(b.G),'',b.G[0]&&b.G.length===1&&b.G[0].id)}<div class="ct"><i class="e" aria-hidden="true" style="font-style:normal">${EM[S]}</i><b>${BOX[S]}</b></div>${sl('프로젝트',names(b.P),'',b.P.length===1&&b.P[0].id)}${sl('루틴',[names(b.R),b.habit&&`마이루틴 ${md(b.habit)}`].filter(Boolean).join(', '))}${sl('다음 할 일',b.next&&b.next.name+(b.next.start?`, ${md(b.next.start)}`:', 날짜 없음'),'',b.next&&b.next.id)}${sl('마지막 활동',md(b.last))}</div>
-  ${msg(c[0]===0,c[1])}<div class="seg">${LV.map(x=>`<button data-l="${x}" aria-pressed="${b.push===x}" class="${b.push===x?'on':''}">${x}</button>`).join('')}</div>
-  <div class="two"><div><p class="lab">바라는 모습, 내가 적었던 말</p><div class="says">${pick(sd.w,b.main.want,'w')}</div>${own('want',b.main.want,sd.w,'새로 적기')}</div><div><p class="lab">지킬 선, 해 오던 것</p><div class="says">${pick(sd.k,b.main.line,'k')}</div>${own('line',b.main.line,sd.k,'새로 적기')}</div></div>`}
- app.innerHTML=`<div class="w"><div class="duo"><div class="nine">${[0,1,2,3,'m',4,5,6,7].map(cell).join('')}</div><div class="det">${R}</div></div></div>`}
+  const n=of('모음').length,g=grow().map(i=>BOX[i]).join(', '),ask=D.mon&&!mon()&&new Date().getDate()<=7,it=(t,v,o,c)=>`<div><small>${t}</small><b class="${v?'':c||'em'}">${esc(v||o)}</b></div>`;
+  app.innerHTML=`<a class="line" href="https://www.notion.so/${HOME}" target="_blank" rel="noopener">${it('지금 방향',say(),n?`고를 것 ${n}개 ›`:'아직 안 정했어요',n?'no':'')}${it('키우는 칸',g,'아직 없어요')}${it(mo()+'월 초점',mon(),ask?'고르기 ›':'비어 있어요',ask?'no':'')}</a>`;return}
+ if(!S.v)S.v=first();
+ const c=[of('모음').length+'개 모임',of('모음').length+'개 남음',un().length+'개 남음',of('지금').length-un().length+'개'],y=$('.pan')?.scrollTop||0,on=S.v==='mon'?'see':S.v,re=/^re/.test(S.v);
+ app.innerHTML=`<div class="rz"><small>${D.says[0]&&D.says[0].day?`지금 방향을 정한 날 ${ymd(D.says[0].day)}`:'하고 싶은 게 달라졌으면 언제든'}</small><button data-r class="${re?'on':''}">방향 다시 잡기</button></div><div class="steps">${ST.map((s,i)=>`<button data-v="${s[0]}" class="${on===s[0]?'on':''}" aria-pressed="${on===s[0]}"><b>${s[1]}</b><span>${c[i]}</span><small>${s[2]}</small></button>`).join('')}</div><div class="duo"><div class="nine">${[0,1,2,3,'m',4,5,6,7].map(cell).join('')}</div><div class="pan">${panel()}</div></div>`;
+ const pn=$('.pan'),vk=S.v+S.b,fd=()=>pn.classList.toggle('mo',pn.scrollHeight-pn.clientHeight-pn.scrollTop>4);if(seen===vk)pn.scrollTop=y;seen=vk;pn.addEventListener('scroll',fd);fd()}
+function redraw(){const a=document.activeElement,q=a&&a.closest&&a.closest('button')?[...a.attributes].filter(x=>x.name.startsWith('data-')).map(x=>`[${x.name}="${CSS.escape(x.value)}"]`).join(''):'';draw();if(q)app.querySelector('button'+q)?.focus({preventScroll:true})}
 
-/* ── 저장: 화면을 먼저 바꾸고 노션에 보낸다. 못 보내면 되돌린다 ── */
+/* ── 저장: 화면을 먼저 바꾸고 노션에 차례로 보낸다. 못 보내면 되돌리고 노션을 다시 읽는다 ── */
 async function call(body){
  const u='https://script.google.com/macros/s/'+encodeURIComponent(H.get('s')||'')+'/exec',r=await(await fetch(u,{method:'POST',body:JSON.stringify({...body,key:await live()}),signal:AbortSignal.timeout(4e4)})).json();if(!r.ok)throw new Error(r.error);return r.data}
+const set=b=>call({op:'waySet',...b});
 let chain=Promise.resolve();
-function save(change,...reqs){const old=JSON.stringify(D);change();err='';busy++;redraw();
- chain=chain.then(async()=>{try{for(const q of reqs)await call({op:'dirSet',...(typeof q==='function'?q():q)})}catch(e){D=JSON.parse(old);err='저장하지 못했어요. '+e.message}busy--;redraw()})}
-function redraw(){const a=document.activeElement,q=a&&a.closest&&a.closest('button')?[...a.attributes].filter(x=>x.name.startsWith('data-')).map(x=>`[${x.name}="${x.value}"]`).join(''):'',y=document.querySelector('.det')?.scrollTop;draw();const d=document.querySelector('.det');if(d&&y)d.scrollTop=y;if(q)app.querySelector('button'+q)?.focus({preventScroll:true})}
-const setYear=v=>save(()=>{let y=D.years.find(x=>x.y===yr());if(!y)D.years.push(y={y:yr(),text:'',areas:[]});y.text=v},{what:'year',y:yr(),v});
-const setFocus=v=>save(()=>{D.mon.text=v},{what:'focus',v});
-const setText=(k,v)=>{const id=box(S).main.id;save(()=>{D.areas.find(a=>a.id===id)[k]=v},{what:k,id,v})};
-app.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.f,v=e.target.querySelector('input').value.trim();note='';if(f==='year')setYear(v);else if(f==='focus')setFocus(v);else setText(f,v)});
-app.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.closest('form'))return;const d=t.dataset;note='';err='';
- if(d.c){S=d.c==='m'?'m':+d.c;const x=document.querySelector('.det');redraw();if(x&&innerWidth<760)document.querySelector('.det').scrollIntoView({block:'nearest'});return}
- if(d.m){const v=X.mid[d.m][0];setYear(year().text===v?'':v)}
- if(d.o){const v=t.querySelector('span').textContent;setFocus(D.mon.text===v?'':v)}
- if(d.w||d.k){const k=d.w?'want':'line',v=X.said[BOX[S]][d.w?'w':'k'][d.w||d.k][0];setText(k,box(S).main[k]===v?'':v)}
- if(d.l){const b=box(S),v=b.push===d.l?'':d.l;
-  if(v==='키우기'&&all().filter(x=>x.push==='키우기').length>=3){note='키우기는 세 칸까지예요. 하나를 지키기로 내리면 돼요.';redraw();return}
-  const grow=()=>all().filter(x=>x.push==='키우기').flatMap(x=>x.ids),q=[{what:'push',ids:b.ids,v}];if(D.years)q.push(()=>({what:'year',y:yr(),areas:grow()})); // 그해에 키운 칸이 남도록
-  save(()=>{D.areas.forEach(a=>{if(b.ids.includes(a.id))a.push=v})},...q)}});
+const snap=()=>JSON.stringify([D,S]);
+function send(job,was){busy++;chain=chain.then(async()=>{try{await job();wrote=Date.now()}catch(x){if(was)[D,S]=JSON.parse(was);past=[];err='저장하지 못했어요. '+x.message;busy--;redraw();setTimeout(()=>load(1),1500);return}busy--;redraw()})}
+/* change = 화면에서 바꾸기, go = 노션에 보내기(되돌릴 때 쓸 것을 돌려준다), undo = 되돌리기 */
+function act(change,go,undo){const p={was:snap(),undo};err='';past.push(p);if(past.length>60)past.shift();change();redraw();if(go)send(async()=>{p.out=await go()},p.was)}
+function back1(){const p=past.pop();[D,S]=JSON.parse(p.was);err='';redraw();if(p.undo)send(()=>p.undo(p.out))}
+const raw=x=>({id:x.id,st:x.st,box:x.box,task:x.task,rout:x.rout,goal:x.goal,end:x.end}),mine=id=>D.list.find(y=>same(y.id,id));
+/* 목표만 있고 줄이 없던 것은 처음 고를 때 줄을 만든다 */
+function own(x){let y=mine(x.id);if(!y){y={...x,id:'t:'+x.id};real[x.id]=y.id;D.list.push(y)}return y}
+async function row1(id,b){const i=rid(rid(id));if(!i.startsWith('t:'))return(await set({what:'put',id:i,...b})).row;const g=i.slice(4),x=mine(i)||{},r=await set({what:'add',t:x.t,goal:g,box:x.box,src:'목표',...b});link(id,r.row);return r.row}
+function link(id,r){real[id]=r.id;real['t:'+id]=r.id;const y=D.list.find(z=>z.id===id||z.id==='t:'+id);if(y)Object.assign(y,r)}
+function move(x,st,extra){ // 상태 바꾸기
+ const b=raw(x),virt=x.id.startsWith('g:');
+ act(()=>{const y=own(x);y.st=st;y.end=/것$/.test(st)?today():'';extra&&extra(y)},()=>row1(x.id,{st}),()=>virt?row1(x.id,{st:b.st}):set({what:'undo',rows:[{...b,id:rid(b.id)}]}))}
+function tieTo(x,k,to){
+ const b=raw(x),f={'할 일':'task','루틴':'rout','목표':'goal'}[k],A=D.areas.filter(a=>a.box===x.box),R=A.filter(a=>a.kind==='책임 영역'),area=A.length===1?A[0].id:R.length===1?R[0].id:'';
+ act(()=>{const y=own(x);y.task=y.rout=y.goal='';y[f]=to||'new';hit=x.id;S.o=''},
+  async()=>{const r=await set({what:'tie',id:rid(x.id),kind:k,to:to||'',t:x.t,area});const y=mine(x.id);if(y)Object.assign(y,r.row);
+   if(r.made){if(k==='할 일')D.tasks.push({id:r.made,t:x.t,done:false,start:''});else if(k==='루틴')D.routines.push({id:r.made,t:x.t,st:'시작 전',cyc:'',areas:area?[area]:[]});else D.goals.push({id:r.made,t:x.t,st:'진행 중',end:'',areas:area?[area]:[],last:''})}return r},
+  r=>set({what:'undo',rows:[{...b,id:rid(b.id)}],trash:r&&r.made?[r.made]:[]}))}
+function put(t,box,from,day){
+ const id='n:'+Date.now()+Math.random().toString(36).slice(2,6);
+ act(()=>D.list.push({id,t,st:'모음',box,task:'',rout:'',goal:'',src:from,day:day||today(),end:''}),async()=>{const r=await set({what:'add',t,box,src:from,day});link(id,r.row);return r},r=>r&&set({what:'undo',trash:[r.row.id]}))}
+const setMon=v=>{const o=mon();act(()=>{D.mon.t=v},()=>call({op:'dirSet',what:'focus',v}),()=>call({op:'dirSet',what:'focus',v:o}))};
+const setSay=v=>{const o=D.says[0],now=o&&o.day===today(),was=now?o.t:'';if(v===(o?o.t:''))return;if(!v)return; // 비우려면 되돌리기
+ act(()=>{if(now)o.t=v;else D.says.unshift({id:'new',t:v,day:today(),y:today().slice(0,4)})},()=>set({what:'say',t:v}),()=>set({what:'say',t:was}))};
+
+app.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.closest('form'))return;const d=b.dataset,x=S.v?cur():null,top=innerWidth<800&&!('k'in d||d.o||d.mo||d.a);hit='';msg='';
+ if('u'in d)return back1();
+ if(d.v){S.v=d.v;S.o='';err=''}else if('m'in d)S.v='mid';else if(d.b){S.v='box';S.b=+d.b}
+ else if('r'in d){S.v='re0';S.cnt={};S.q=[]}
+ else if('go'in d){S.q=again().map(y=>y.id);S.v='re'}
+ else if('stop'in d)S.q=[];
+ else if(d.k){const o=raw(x),v=BOX[d.k];if(v!==x.box)act(()=>{own(x).box=v},()=>row1(x.id,{box:v}),()=>set({what:'undo',rows:[{...o,id:rid(o.id)}]}));return}
+ else if(d.to){
+  if(!x)return;if(!x.box&&/^(지금|나중에)$/.test(d.to)){msg='먼저 어느 칸인지 위에서 골라 주세요.';return redraw()}
+  const step=()=>{if(d.to==='지금')hit=x.id;S.o='';if(S.v==='re'){S.cnt[d.to]=(S.cnt[d.to]||0)+1;S.q=S.q.slice(1)}else if(S.v==='pick'&&!of('모음').length&&un().length)S.v='tie'};
+  if(d.to===x.st)act(step);else move(x,d.to,step);if(top)up();return}
+ else if(d.h){tieTo(x,d.hk,d.h);if(top)up();return}
+ else if(d.n){const g=grow();if(d.n==='목표'&&!g.includes(bi(x))&&g.length>2&&sure!==x.id){sure=x.id;msg=`지금 키우는 칸이 ${g.map(i=>BOX[i]).join(', ')}이에요. 할 일이나 루틴으로 이으면 칸을 늘리지 않아도 돼요. 그래도 목표로 만들려면 한 번 더 눌러요.`;return redraw()}sure='';tieTo(x,d.n);if(top)up();return}
+ else if(d.o)S.o=same(S.o,d.o)?'':d.o;
+ else if('re'in d){S.v='tie';S.o=x.id}
+ else if(d.g){const y=find(d.g);S.o=y.id;S.v=tie(y)?'see':'tie'}
+ else if(d.a)return put(d.a,BOX[S.b],d.src,d.day);
+ else if(d.mo)return setMon(d.mo===mon()?'':d.mo);
+ else if(d.put){const i=$('[data-sen] input');i.value=d.put;i.focus();$('.pan').scrollTop=0;return}
+ redraw();if(top)up()});
+const up=()=>{const p=$('.pan');if(p&&p.getBoundingClientRect().top<0||p&&p.getBoundingClientRect().top>innerHeight/2)p.scrollIntoView({block:'start'})};
+app.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target,t=f.t.value.trim();if('add'in f.dataset){if(t){put(t,'','직접','');$('[data-add] input')?.focus()}}else if('mon'in f.dataset){if(t!==mon())setMon(t)}else setSay(t)});
 
 /* ── 읽기 ── */
 const bytes=s=>new TextEncoder().encode(s),b64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),kept={};
 async function mac(w){if(kept[w])return kept[w];if(!H.get('k'))throw new Error('열쇠가 없는 주소예요');const k=await crypto.subtle.importKey('raw',bytes(H.get('k')),{name:'HMAC',hash:'SHA-256'},false,['sign']);return kept[w]=new Uint8Array(await crypto.subtle.sign('HMAC',k,bytes(w)))}
 const live=async()=>[...await mac('dir-live')].map(b=>b.toString(16).padStart(2,'0')).join('');
 async function secret(){const d=await(await fetch('direction.enc',{cache:'no-cache'})).json(),k=await crypto.subtle.importKey('raw',await mac('dir-data'),'AES-GCM',false,['decrypt']);
- const z=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(d.iv)},k,b64(d.ct));X=JSON.parse(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}
-async function load(){if(busy)return;try{const d=await call({op:'dir'});if(busy)return;const t=document.activeElement;if(old)err='';D=d;old=0;try{localStorage.setItem(LAST,JSON.stringify(d))}catch(e){}if(!(t&&t.tagName==='INPUT'))redraw()}catch(e){if(!D){err='노션을 못 읽었어요. '+e.message;draw()}else if(old){err='노션을 못 읽어서 지난번 내용이에요.';redraw()}}}
-// 노션을 읽는 데 몇 초 걸려서, 이 기기에 남은 지난번 내용을 먼저 보여 준다(같은 달일 때만)
-const LAST='direction-last';let old=0;try{const d=JSON.parse(localStorage.getItem(LAST)||'null'),n=new Date();if(d&&d.ym===`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}`){D=d;old=1;draw()}}catch(e){}
-const more=()=>document.querySelector('.more').classList.toggle('on',!LINE&&document.documentElement.scrollHeight-innerHeight-scrollY>6);
+ const z=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(d.iv)},k,b64(d.ct)),j=JSON.parse(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text());X={vals:j.vals||[],moments:j.moments||[],old:j.old||[]}}
+// 노션을 읽는 데 몇 초 걸려서, 이 기기에 남은 지난번 내용을 먼저 보여 준다(같은 달일 때만). 저장한 직후 몇 초는 노션 목록이 늦게 바뀌어서 읽지 않는다
+const LAST='direction-way',typing=()=>{const t=document.activeElement;return t&&t.tagName==='INPUT'&&t.value!==t.defaultValue};let old=0;
+async function load(force){if(busy||!force&&Date.now()-wrote<15e3)return;const w=wrote;try{const d=await call({op:'way'});if(busy||w!==wrote)return;if(old)err='';D=d;old=0;try{localStorage.setItem(LAST,JSON.stringify(d))}catch(x){}if(!typing())redraw()}catch(x){if(!D){err='노션을 못 읽었어요. '+x.message;draw()}else if(old){err='노션을 못 읽어서 지난번 내용이에요.';redraw()}}}
+try{const d=JSON.parse(localStorage.getItem(LAST)||'null');if(d&&d.ym===today().slice(0,7)){D=d;old=1;draw()}}catch(x){}
+const more=()=>$('.more').classList.toggle('on',!LINE&&document.documentElement.scrollHeight-innerHeight-scrollY>6);
 addEventListener('scroll',more,{passive:true});addEventListener('resize',more);new ResizeObserver(more).observe(app);
 if(!LINE)secret().then(()=>D&&redraw()).catch(()=>{});
 load();setInterval(()=>{if(!document.hidden)load()},LINE?3e5:6e4);addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
