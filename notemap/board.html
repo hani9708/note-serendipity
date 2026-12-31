@@ -17,6 +17,7 @@
   :root[data-theme="dark"] { --bg: #191919; --text: rgba(255,255,255,.81); --muted: rgba(255,255,255,.6); --faint: rgba(255,255,255,.42); --rule: rgba(255,255,255,.14); --hover: rgba(255,255,255,.07); --accent: rgb(142,170,210); --mark: rgba(96,160,232,.21); color-scheme: dark; }
   * { box-sizing: border-box; margin: 0; }
   html, body { background: var(--bg); }
+  html { scrollbar-width: none; } html::-webkit-scrollbar { display: none; } /* 임베드 안 스크롤 막대 숨김 (2026-12-31) */
   body { color: var(--text); font-family: "Noto Sans KR", -apple-system, sans-serif; word-break: keep-all; overflow-wrap: anywhere; -webkit-font-smoothing: antialiased; padding: 6px 4px 24px; }
   a { color: inherit; text-decoration: none; }
   a:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -238,7 +239,7 @@ document.addEventListener('click', e => {
   if (b.id === 'theme') { theme = THEMES[(THEMES.indexOf(theme) + 1) % 3]; ls.set('ns-theme', theme); applyTheme(); document.getElementById('theme').focus(); }
   else if (b.dataset.c) { CUR = b.dataset.c; TAB = 'in'; SHOW_ALL = LOG_ALL = false; ls.set('board.cl', CUR); draw(); }
   else if (b.dataset.t) { TAB = b.dataset.t; SHOW_ALL = false; draw(); }
-  else if (b.id === 'past') { PAST = !PAST; PAST_ALL = false; draw(); document.getElementById('past').focus(); }
+  else if (b.id === 'past') { PAST = !PAST; PAST_ALL = false; draw(); const t = document.getElementById('past'); t.focus({ preventScroll: true }); if (PAST) window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - 12, behavior: 'smooth' }); } // 칸 안에서만 내려가 목록이 바로 보이게
   else if (b.id === 'moreO') { PAST_ALL = !PAST_ALL; draw(); }
   else if (b.id === 'moreP') { SHOW_ALL = !SHOW_ALL; draw(); }
   else if (b.id === 'moreL') { LOG_ALL = !LOG_ALL; draw(); }
