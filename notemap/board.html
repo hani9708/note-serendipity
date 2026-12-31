@@ -76,7 +76,18 @@
   .log .r.no { color: var(--faint); }
   .log .d { margin-left: auto; color: var(--faint); font-size: 11.5px; white-space: nowrap; }
 
+  /* 지나간 짝 (2026-12-31): 접어 둔 목록 하나. 이으면 다음 갱신 때, 「이 짝은 아니에요」는 다음 날 사라짐 */
+  .past { margin-top: 26px; padding-top: 12px; border-top: 1px solid var(--rule); }
+  .past > button { font-size: 12.5px; color: var(--muted); }
+  .past > button:hover { color: var(--text); }
+  .past .say2 { font-size: 12px; color: var(--faint); margin-top: 6px; line-height: 1.6; }
+  .past .two2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); column-gap: 34px; margin-top: 8px; }
+  .past .pr { display: flex; flex-direction: column; border-top: 1px solid var(--rule); }
+  .past .pr .go { margin-top: auto; padding-top: 6px; }
+  .past .pr .when { float: left; color: var(--faint); font-size: 11.5px; line-height: 1.8; }
+
   @media (max-width: 640px) {
+    .past .two2 { grid-template-columns: minmax(0,1fr); }
     .grid { grid-template-columns: 1fr; gap: 22px; }
     .stage { margin-left: 0; width: 100%; }
   }
@@ -85,7 +96,7 @@
 <body>
 <div id="app"><p class="notice">불러오는 중…</p></div>
 <script>
-let DATA = null, CUR = null, TAB = 'in', SHOW_ALL = false, LOG_ALL = false;
+let DATA = null, CUR = null, TAB = 'in', SHOW_ALL = false, LOG_ALL = false, PAST = false, PAST_ALL = false;
 const LOOSE = '__loose';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const url = id => `https://www.notion.so/${id}`;
@@ -167,11 +178,21 @@ function sentence(g, v) {
   return `노트 ${n}개 사이에 실 ${v.inner.length}개.${alone ? ` <mark>${alone}개는 아직 혼자예요.</mark>` : ''}`;
 }
 
-function pairHTML(p) {
+function pairHTML(p, when) {
   return `<div class="pr"><div class="two"><a href="${url(p[0])}" target="_blank" rel="noopener">${esc(title(p[0]))}</a></div>
     <div class="two"><span class="x">↔</span><a href="${url(p[1])}" target="_blank" rel="noopener">${esc(title(p[1]))}</a></div>
     <div class="q serif">${esc(p[2])}</div>
-    <div class="go"><a href="${write(p[0], p[1])}" target="_blank" rel="noopener">바로 잇기 ↗</a><a class="pri" href="${talk(p[0], p[1])}" target="_blank" rel="noopener">얘기하기 ↗</a></div></div>`;
+    <div class="go">${when ? `<span class="when">${esc(when)}</span>` : ''}<a href="${write(p[0], p[1])}" target="_blank" rel="noopener">바로 잇기 ↗</a><a class="pri" href="${talk(p[0], p[1])}" target="_blank" rel="noopener">얘기하기 ↗</a></div></div>`;
+}
+
+// 「이번 주 조합」으로 나왔지만 잇지도, 아니라고 하지도 않은 짝 — 묶음과 상관없이 하나의 목록
+function pastHTML() {
+  const L = DATA.past || []; if (!L.length) return '';
+  const shown = PAST_ALL ? L : L.slice(0, 6);
+  return `<section class="past"><button id="past" type="button" aria-expanded="${PAST}">지나간 짝 ${L.length} ${PAST ? '▴' : '▾'}</button>
+    ${PAST ? `<div class="say2">이번 주 조합으로 나왔지만 아직 잇지 않은 짝이에요. 안 이어질 짝은 「얘기하기」에서 「이 짝은 아니에요」를 누르면 빠져요.</div>
+      <div class="two2">${shown.map(p => pairHTML(p, `${md(p[3])} 주${p[4] > 1 ? ` · ${p[4]}번 나옴` : ''}`)).join('')}</div>
+      ${L.length > 6 ? `<button class="more" id="moreO" type="button">${PAST_ALL ? '접기 ▴' : `짝 ${L.length - 6}개 더 ▾`}</button>` : ''}` : ''}</section>`;
 }
 
 function draw() {
@@ -200,7 +221,7 @@ function draw() {
     <div>
       <div class="tog">${g.loose ? `<button class="on">이어 볼 짝 ${v.outP.length}</button>` :
         `<button data-t="in" class="${TAB === 'in' ? 'on' : ''}">묶음 안에서 잇기 ${v.inP.length}</button><button data-t="out" class="${TAB === 'out' ? 'on' : ''}">다른 묶음과 잇기 ${v.outP.length}</button>`}</div>
-      <div>${shown.length ? shown.map(pairHTML).join('') : `<div class="empty">${TAB === 'in' ? '이 묶음 안에서 고른 짝을 다 이었어요.' : '지금은 고른 짝이 없어요.'}</div>`}</div>
+      <div>${shown.length ? shown.map(p => pairHTML(p)).join('') : `<div class="empty">${TAB === 'in' ? '이 묶음 안에서 고른 짝을 다 이었어요.' : '지금은 고른 짝이 없어요.'}</div>`}</div>
       ${list.length > 4 ? `<button class="more" id="moreP">${SHOW_ALL ? '접기 ▴' : `짝 ${list.length - 4}개 더 ▾`}</button>` : ''}
       <div class="log"><div class="sec" style="margin-bottom:6px">이 묶음에서 이은 실 ${v.lp.length || ''}</div>
         ${v.lp.length ? `<ul style="padding:0">${logs.map(p => `<li><div><div>${esc(title(p[0]))} <span style="color:var(--faint)">↔</span> ${esc(title(p[1]))}</div>
@@ -209,7 +230,7 @@ function draw() {
           : `<div class="empty" style="padding-top:0">아직 없어요. 이으면 여기에 이유 한 줄과 함께 쌓이고, 위 「실」 점이 켜져요.</div>`}
       </div>
     </div>
-  </div>`;
+  </div>${pastHTML()}`;
 }
 
 document.addEventListener('click', e => {
@@ -217,6 +238,8 @@ document.addEventListener('click', e => {
   if (b.id === 'theme') { theme = THEMES[(THEMES.indexOf(theme) + 1) % 3]; ls.set('ns-theme', theme); applyTheme(); document.getElementById('theme').focus(); }
   else if (b.dataset.c) { CUR = b.dataset.c; TAB = 'in'; SHOW_ALL = LOG_ALL = false; ls.set('board.cl', CUR); draw(); }
   else if (b.dataset.t) { TAB = b.dataset.t; SHOW_ALL = false; draw(); }
+  else if (b.id === 'past') { PAST = !PAST; PAST_ALL = false; draw(); document.getElementById('past').focus(); }
+  else if (b.id === 'moreO') { PAST_ALL = !PAST_ALL; draw(); }
   else if (b.id === 'moreP') { SHOW_ALL = !SHOW_ALL; draw(); }
   else if (b.id === 'moreL') { LOG_ALL = !LOG_ALL; draw(); }
 });
