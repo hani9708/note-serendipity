@@ -66,6 +66,17 @@ def check(d):
             b["id"] for g in d["groups"] for b in g["books"] if b.get("since", "") >= "2027-01-02"]:
         x = read.get(i, {"n": 0, "from": []})
         assert x.get("all") or (x["n"] >= 30 and len(x["from"]) >= 2), f"독자 평을 덜 읽음 (서른 개, 두 곳 이상): {title[i]}"
+    # 읽기 전 예상과 읽은 뒤 견준 것, 국자가 어느 쪽 독자인지 (화면에는 안 나옴)
+    hexid, day, side = r"[0-9a-f]{32}", r"\d{4}-\d\d-\d\d", d.get("side", {})
+    for i, x in d.get("bets", {}).items():
+        assert re.fullmatch(hexid, i) and re.fullmatch(day, x["d"]) and 1 <= x["star"] <= 5, f"예상: {i}"
+        assert 0 < len(x["like"]) <= 60 and 0 < len(x["risk"]) <= 60, f"예상의 글: {i}"
+        g = x.get("got")
+        assert not g or (g["d"] >= x["d"] and 1 <= g["star"] <= 5 and g["hit"] + g["miss"]), f"예상과 견준 것: {i}"
+    for i, x in side.get("books", {}).items():
+        assert re.fullmatch(hexid, i) and x["n"] > 0 and 0 < len(x["near"]) <= 60 and len(x["far"]) <= 60, f"어느 쪽 독자: {i}"
+    for x in side.get("share", []) + side.get("skip", []):
+        assert x["t"] and x["for"] and all(i in side["books"] for i in x["for"]), f"같이 하는 불만의 근거: {x['t']}"
     return d
 
 
