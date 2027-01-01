@@ -57,7 +57,15 @@ def check(d):
     for x in d.get("taste", []):
         assert 0 < len(x["t"]) <= 80 and (x.get("said") or x["for"]), f"취향 줄의 글·근거: {x}"
         assert all(re.fullmatch(r"[0-9a-f]{32}", i) for i in x["for"] + x.get("against", [])), f"취향 근거 id: {x['t']}"
-    assert len(d.get("taste", [])) <= 8, "취향 줄은 여덟까지"
+    assert len(d.get("taste", [])) <= 10, "취향 줄은 열까지"
+    # 독자 평을 몇 개나 읽고 골랐는지 (화면에는 안 나옴). 덜 읽은 책은 짚거나 새로 넣지 못한다
+    read = d.get("read", {})
+    for i, x in read.items():
+        assert re.fullmatch(r"[0-9a-f]{32}|97[89]\d{10}", i) and x["n"] >= x.get("low", 0) >= 0 and x["from"], f"읽은 평 기록: {i}"
+    for i in [b["id"] for b in (pick or {}).get("books", [])] + [
+            b["id"] for g in d["groups"] for b in g["books"] if b.get("since", "") >= "2027-01-02"]:
+        x = read.get(i, {"n": 0, "from": []})
+        assert x.get("all") or (x["n"] >= 30 and len(x["from"]) >= 2), f"독자 평을 덜 읽음 (서른 개, 두 곳 이상): {title[i]}"
     return d
 
 
