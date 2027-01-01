@@ -75,6 +75,20 @@ def check(d):
         assert not g or (g["d"] >= x["d"] and 1 <= g["star"] <= 5 and g["hit"] + g["miss"]), f"예상과 견준 것: {i}"
     for i, x in side.get("books", {}).items():
         assert re.fullmatch(hexid, i) and x["n"] > 0 and 0 < len(x["near"]) <= 60 and len(x["far"]) <= 60, f"어느 쪽 독자: {i}"
+    # 책 취향 분석 위젯(taste/?view=reading)의 「별점의 이유」 칸. 길면 임베드에서 잘린다
+    R = d.get("reasons")
+    if R:
+        assert 1 <= len(R["like"]) <= 3 and 1 <= len(R["cut"]) <= 3 and len(R.get("guess", [])) <= 3, "이유는 쪽마다 세 줄까지"
+        unread = set(d["seen"]["reading"]) | set(d["seen"]["want"])
+        for x in R["like"] + R["cut"]:
+            q = x["q"]
+            assert 0 < len(x["t"]) <= 18 and len(x.get("h", "")) <= 24 and x["for"], f"이유의 글·근거: {x['t']}"
+            assert q["k"] in "sfbrm" and 0 < len(q["s"]) <= 48 and q["b"] in x["for"] and q.get("m", "") in q["s"], f"이유의 문장: {x['t']}"
+        for x in R.get("guess", []):
+            assert 0 < len(x["t"]) <= 30 and x["for"], f"짐작의 글·근거: {x['t']}"
+        ids = [i for x in R["like"] + R["cut"] + R.get("guess", []) for i in x["for"] + x.get("against", [])]
+        assert all(re.fullmatch(hexid, i) and i not in unread for i in ids), "이유의 근거는 다 읽은 책 id만"
+        assert R["n"] >= len(set(ids)), "이유를 본 소설 수"
     for x in side.get("share", []) + side.get("skip", []):
         assert x["t"] and x["for"] and all(i in side["books"] for i in x["for"]), f"같이 하는 불만의 근거: {x['t']}"
     return d

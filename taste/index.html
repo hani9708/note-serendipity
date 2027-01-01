@@ -391,6 +391,23 @@
   .rshelf .rb .pt { width: 100%; box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 4px 10px rgba(0,0,0,.2); }
   .rshelf .rb .s { display: block; font-size: 10.5px; color: #c9a227; margin-top: 5px; letter-spacing: .03em; white-space: nowrap; overflow: hidden; }
   .rshelf .rb .e { display: block; aspect-ratio: 2 / 3; border-radius: 2px; border: 1px dashed color-mix(in srgb, var(--faint) 60%, transparent); }
+  /* 2027-01-01 국자가 고른 「이유마다 근거」: 이유 한 줄마다 근거가 된 책 표지와 문장. 자료는 next/next.enc의 reasons (주소 n= 열쇠가 있을 때만) */
+  .rs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
+  .rs h4, .rs-g h4 { font-size: 12px; font-weight: 400; color: var(--muted); margin-bottom: 12px; }
+  .rs .rw { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; border-top: 1px solid var(--line); padding: 13px 0; align-items: center; min-height: 106px; }
+  .rs .rw b { display: block; font-family: "Noto Serif KR", serif; font-weight: 600; font-size: 14.5px; line-height: 1.5; word-break: keep-all; }
+  .rs .rw .q { font-family: "Noto Serif KR", serif; font-size: 13.5px; line-height: 1.7; word-break: keep-all; margin: 2px 0; }
+  .rs .mk { background-size: 100% 46%; }
+  .rs small, .rs-g small { font-size: 11.5px; color: var(--muted); }
+  .cvs { display: flex; } .cvs .pt { width: 46px; } .cvs .pt + .pt { margin-left: calc(-46px + 50px / max(1, var(--n) - 1)); } .cvs .pt:hover { z-index: 1; }
+  .cvs.n2 .pt + .pt { margin-left: -21px; }
+  .rs-g { border-top: 1px solid var(--line); padding-top: 13px; margin-top: 6px; }
+  .rs-g h4 small { margin-left: 8px; color: var(--faint); }
+  .rs-g .gs { display: grid; grid-template-columns: repeat(var(--k), minmax(0, 1fr)); gap: 16px 40px; }
+  .rs-g p { font-family: "Noto Serif KR", serif; font-size: 14px; line-height: 1.65; word-break: keep-all; }
+  .rs-g .ev { display: flex; align-items: center; gap: 7px; margin-top: 8px; } .rs-g .ev small { margin-right: 8px; white-space: nowrap; }
+  .rs-g .cvs .pt { width: 26px; } .rs-g .cvs .pt + .pt { margin-left: -8px; }
+  @media (max-width: 640px) { .rs, .rs-g .gs { grid-template-columns: minmax(0, 1fr); } .rs > div + div { margin-top: 20px; } .rs .rw { grid-template-columns: 76px minmax(0, 1fr); gap: 12px; } .rs .cvs .pt { width: 38px; } .rs .cvs .pt + .pt { margin-left: -19px; } }
   /* 12-22 책 취향: 별점 지도 (표지 높이 = 별점, 오른쪽일수록 문장·생각을 많이 남긴 책) + 비슷한 두 책 */
   .bmap { position: relative; margin-top: 4px; }
   .bmap .gl { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--line); }
@@ -695,8 +712,9 @@ function bookTasteSec(t) {
   const Y = s => pad + H * (s - lo) / (5 - lo), put = [];
   // 겹치면 옆으로 비켜 세움 (폭 1000px 기준)
   [...bs].sort((a, b) => kept(a) - kept(b)).forEach(b => { let x = 90 + 840 * kept(b) / mx; const y = Y(b.sc), h = w * 1.5;
-    for (let k = 0; k < 40 && put.some(p => Math.abs(p.x - x) < w * .8 && Math.abs(p.y - y) < h * .8); k++) x += w * .4;
-    put.push({ b, x: Math.min(965, x), y }); });
+    const hit = x => put.some(p => few ? Math.abs(p.x - x) < 92 && Math.abs(p.y - y) < h + 44 : Math.abs(p.x - x) < w * .8 && Math.abs(p.y - y) < h * .8);   // 제목이 보일 땐 제목까지 안 겹치게
+    const x0 = x; for (let k = 1; k < 80 && hit(x); k++) { const d = Math.ceil(k / 2) * w * .2 * (k % 2 ? 1 : -1); if (x0 + d >= 60 && x0 + d <= 965) x = x0 + d; }
+    put.push({ b, x, y }); });
   const lines = []; for (let i = lo; i <= 5; i++) lines.push(i);
   const head = t.rho >= .5 ? `문장이나 생각을 <span class="mk book">많이 남긴 책</span>일수록 별이 높았어요.`
     : t.rho <= -.5 ? `문장이나 생각을 <span class="mk book">적게 남긴 책</span>에 오히려 별이 높았어요.` : `별점은 남긴 문장·생각의 양과 <span class="mk book">따로 움직여요</span>.`;
@@ -704,12 +722,34 @@ function bookTasteSec(t) {
     ${put.map(({ b, x, y }) => `<div class="it" style="--w:${w}px;left:${x / 10}%;bottom:${y}px">${cover({ ...b, f: b.rv, sub: `${b.by || ''} · ${what(b)}`, axs: b.ax ? b.ax.map((v, i) => `${BAX[i]} ${v}`).join(' · ') : '' })}${few ? `<span class="lb">${esc(b.t.length > 9 ? b.t.slice(0, 9) + '…' : b.t)}<small>${what(b)}</small></span>` : ''}</div>`).join('')}</div>
     <div class="axr"><span>← 적게 남김</span><span>많이 남김 →</span></div>`;
   let pair = '';
-  if (t.pair) {
+  if (t.pair && !WHYB) {   // 이유 칸이 있으면 그쪽이 대신한다
     const [a, b] = t.pair.map(i => bs[i]);
     const one = x => `<div><div class="tt"><b>${esc(x.t)}</b><span>${'★'.repeat(x.o)}</span></div>${x.rv ? `<div class="q">${esc(x.rv)}</div>` : ''}<div class="ax">${x.ax.map((v, i) => `${BAX[i]} ${v}`).join(' · ')}</div></div>`;
     pair = `<div class="pairq"><p>『${esc(a.t)}』${jo(a.t, '과/와')} 『${esc(b.t)}』${jo(b.t, '은/는')} 세부 별점이 비슷한데, 종합은 <span class="mk book" style="background-size:100% 46%">별 ${a.o - b.o}개</span>가 갈렸어요.</p><div class="two">${one(a)}${one(b)}</div></div>`;
   }
   return sec('책 취향', `별점 매긴 책 ${t.n}권`, head, map + pair, 'rd wide');
+}
+
+/* 2027-01-01 별점의 이유 (책). WHYB = next/next.enc의 reasons: {n, like:[이유], cut:[이유], guess:[{t, for, against}]}, 이유 = {t, h?, for:[책 id], q:{s, k, b, m?}}
+   q.k: s 칠한 문장 · f 칠한 흐름 · b 좋아한 문장 · r 대표 문장 · m 직접 쓴 평(m = 칠할 대목). 책은 별점을 매긴 것만 보인다 */
+let WHYB = null;
+function reasonSec(t) {
+  if (!t || !WHYB) return '';
+  const by = {}; for (const b of t.books) by[(String(b.u).match(/[0-9a-f]{32}/) || [])[0]] = b;
+  const has = ids => (ids || []).filter(i => by[i]), cvs = ids => `<div class="cvs n${ids.length}" style="--n:${ids.length}">${ids.map(i => cover({ ...by[i], f: by[i].rv, sub: by[i].by || '' })).join('')}</div>`;
+  const SRC = { s: '에서 칠한 문장', f: '에서 칠한 대목', b: '에서 좋아한 문장', r: '의 대표 문장', m: '에 쓴 평' }, HL = { s: 's', f: 'f', b: 'b', r: 'b' };
+  const quote = (q, low) => { const mk = (x, c) => `<span class="mk" style="--c:var(--${c})">${esc(x)}</span>`;
+    if (q.k !== 'm') return mk(q.s, 'hl-' + HL[q.k]);
+    const i = q.m ? q.s.indexOf(q.m) : -1, c = low ? 'tag-low' : 'tag'; return i < 0 ? mk(q.s, c) : esc(q.s.slice(0, i)) + mk(q.m, c) + esc(q.s.slice(i + q.m.length)); };
+  const rows = (xs, low) => xs.filter(x => has(x.for).length && by[x.q.b]).map(x => `<div class="rw">${cvs(has(x.for).slice(0, 5))}<div><b>${esc(x.t)}</b><p class="q">${quote(x.q, low)}</p><small>『${esc(by[x.q.b].t)}』${SRC[x.q.k]}</small></div></div>`).join('');
+  const like = rows(WHYB.like), cut = rows(WHYB.cut, true); if (!like && !cut) return '';
+  // 머리 문장 = 근거가 된 책들의 별 평균이 가장 높은 이유 (글로 적어 두지 않고 셈)
+  const avg = x => { const o = has(x.for).map(i => by[i].o).filter(Boolean); return o.length ? o.reduce((a, b) => a + b, 0) / o.length : 0; };
+  const top = [...WHYB.like].sort((a, b) => avg(b) - avg(a))[0];
+  const head = top && avg(top) ? `<span class="mk book">${esc(top.h || top.t)}</span>에 별을 가장 높게 주셨어요.` : '';
+  const gs = (WHYB.guess || []).filter(x => has(x.for).length), ev = (ids, a, no) => ids.length ? cvs(ids.slice(0, 5)) + `<small>${a}</small>` : `<small>${no}</small>`;
+  const guess = gs.length ? `<div class="rs-g"><h4>아직 짐작<small>직접 하신 말이 아니라 기록에서 읽어 낸 것</small></h4><div class="gs" style="--k:${gs.length}">${gs.map(x => `<div><p>${esc(x.t)}</p><div class="ev">${ev(has(x.for), '맞는 책', '')}${ev(has(x.against), '어긋난 책', '어긋난 책은 아직 없음')}</div></div>`).join('')}</div></div>` : '';
+  return sec('별점의 이유', `소설 ${WHYB.n}권 · 내가 쓴 평과 칠한 문장`, head, `<div class="rs"><div>${like ? `<h4>좋아한 이유</h4>${like}` : ''}</div><div>${cut ? `<h4>별이 깎인 이유</h4>${cut}` : ''}</div></div>${guess}`, 'rd wide');
 }
 
 /* 12-22 펼친 책: 달마다 펼친 책을 책등으로 꽂음. 책등 그림 없는 책은 책장 위젯(shelf/index.html makeBook·plainSize)과 똑같이 그림 → 한쪽을 고치면 다른 쪽도 */
@@ -756,7 +796,7 @@ function renderReading() {
 
   const left = Math.max(0, 5 - r.read.rated), slots = r.read.list.length > 12 ? 24 : 12;
   const shelf = sec('올해 다 읽은 책', r.taste ? '' : `${r.read.n}권 · 별점 ${r.read.rated} / 5권`, r.taste ? `올해 <span class="mk book">${r.read.n}권</span>을 다 읽었어요.` : left ? `<span class="mk book">${left}권</span>만 더 별점을 매기면 책 취향 분석이 열려요.` : '다음 새벽에 책 취향 분석이 열려요.', `<div class="rshelf">${r.read.list.slice(0, slots).map(b => `<div class="rb" data-pop="${popKey(() => `<div class="h">${esc(b.t)}</div><div class="m">${esc(b.st || '')}</div>`)}">${cover(b)}<span class="s">${esc((b.st || '').split(' ')[0] || '·')}</span></div>`).join('')}${'<div class="rb"><span class="e"></span></div>'.repeat(Math.max(0, slots - r.read.list.length))}</div>`, 'rd wide');
-  document.getElementById('app').innerHTML = `<div class="grid">${bookTasteSec(r.taste)}${s1}${s2}${s4}${s3}${shelf}</div>`;
+  document.getElementById('app').innerHTML = `<div class="grid">${bookTasteSec(r.taste)}${reasonSec(r.taste)}${s1}${s2}${s4}${s3}${shelf}</div>`;
   if (e.why.length) showSent(e.why[0][0]);
 }
 
@@ -911,6 +951,11 @@ async function decrypt(blob, rawKey) {
   }
   return JSON.parse(new TextDecoder().decode(out));
 }
+async function unsealNext(d, k) {   // next/index.html의 unseal과 같음 (AES-GCM + gzip)
+  const key = await crypto.subtle.importKey('raw', b64(k), 'AES-GCM', false, ['decrypt']);
+  const gz = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(d.iv) }, key, b64(d.ct));
+  return new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+}
 function render() {
   const d = DATA.asof;
   document.body.classList.add('v-' + VIEW);
@@ -934,6 +979,8 @@ function notice(text) { document.getElementById('app').innerHTML = `<p class="no
       for (const it of (await decrypt(mb, b64(k))).items || []) { const id = (String(it.u).match(/[0-9a-f]{32}/) || [])[0]; if (id) SPINES[id] = it; }
     } catch (e) {}
     if (VIEW !== 'reading') try { WHY = await (await fetch('why.json', { cache: 'no-store' })).json(); } catch (e) {}
+    const nk = new URLSearchParams(location.hash.slice(1)).get('n');   // 「다음 책」 열쇠. 없으면 이유 칸 없이 예전 모양
+    if (VIEW === 'reading' && nk) try { WHYB = (await unsealNext(await (await fetch('../next/next.enc', { cache: 'no-store' })).json(), nk)).reasons || null; } catch (e) {}
     render();
   } catch (e) { notice('취향 분석을 불러오지 못했어요.'); }
 })();
