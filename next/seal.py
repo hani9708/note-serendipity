@@ -53,6 +53,11 @@ def check(d):
             assert b["id"] in seen, f"더미에 없는 책을 짚음: {b['id']}"
             assert fits(title[b["id"]], b), f"짚은 이유가 길거나 비었음: {b['id']}"
             assert "『" in b["why"], "짚은 이유에는 방금 덮은 책 제목을 『』로 넣는다"
+    # 국자 기록에서 본 취향 (화면에는 안 나옴). 근거 없는 줄은 넣지 않는다
+    for x in d.get("taste", []):
+        assert 0 < len(x["t"]) <= 80 and (x.get("said") or x["for"]), f"취향 줄의 글·근거: {x}"
+        assert all(re.fullmatch(r"[0-9a-f]{32}", i) for i in x["for"] + x.get("against", [])), f"취향 근거 id: {x['t']}"
+    assert len(d.get("taste", [])) <= 8, "취향 줄은 여덟까지"
     return d
 
 
