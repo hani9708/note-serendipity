@@ -54,7 +54,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 :is(button,input):focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:4px}
 small,.mu,.sub,.lab{color:var(--mu)}small{font-size:12px}.e{font-style:normal;line-height:1;display:inline-block}
 /* 순서 */
-.rail{display:grid;grid-template-columns:repeat(6,auto);justify-content:space-between;border-bottom:1px solid var(--li);padding:0 2px}
+.rail{display:grid;grid-template-columns:repeat(6,auto);justify-content:space-between;border-bottom:1px solid var(--li);padding:0 124px 0 2px}
 .rail button{display:flex;align-items:center;gap:8px;min-height:47px;color:var(--mu);font-size:13.5px;border-bottom:2px solid transparent;margin-bottom:-1px}.rail button:disabled{cursor:default}
 .rail i,ol i{font-style:normal;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--bd);display:grid;place-items:center;font-size:12px;flex:none;font-variant-numeric:tabular-nums}
 .rail .on{color:var(--fg);font-weight:600;border-color:var(--ac)}.rail .on i,ol .on i{background:var(--ac);color:var(--on);box-shadow:none}.rail .ok i,ol .ok i{color:var(--ac)}
@@ -91,12 +91,12 @@ form{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;mar
 .was{font-size:12.5px;color:var(--mu);line-height:1.45;padding:3px 0}.seg{display:flex;gap:16px;align-items:center;padding:4px 0 6px;border-bottom:1px solid var(--li)}.seg button{min-height:34px;color:var(--ac);font-weight:600;font-size:13.5px}.seg .on{box-shadow:inset 0 -2px var(--ac)}.sealed{padding:8px 0}.sealed button{color:var(--mu);font-size:13px;margin-left:8px}
 .fly{position:fixed;z-index:9;pointer-events:none;margin:0;background:none;font-weight:600;line-height:1.45}.fly.im{border-radius:3px;object-fit:cover}input.fly{background:var(--so)}
 /* 완성 */
-.end header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--li);padding:0 48px 0 2px;min-height:47px;gap:16px}.end header p{font-size:13px;color:var(--mu)}.tg{display:flex;gap:18px;align-self:stretch}.tg button{font-size:15px;font-weight:600;color:var(--mu);border-bottom:2px solid transparent;margin-bottom:-1px}.tg .on{color:var(--fg);border-color:var(--ac)}
+.end header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--li);padding:0 124px 0 2px;min-height:47px;gap:16px}.end header p{font-size:13px;color:var(--mu)}.tg{display:flex;gap:18px;align-self:stretch}.tg button{font-size:15px;font-weight:600;color:var(--mu);border-bottom:2px solid transparent;margin-bottom:-1px}.tg .on{color:var(--fg);border-color:var(--ac)}
 .end .c:nth-child(3n){border-right:0}.end .mid b{font-size:18px}.end .c li{font-size:13px}.end .cv img{width:44px;height:66px}
 .end footer{display:flex;gap:18px;align-items:center;border-top:1px solid var(--li);padding:4px 2px}.end footer span{flex:1;font-size:13px;color:var(--mu)}
 @media(min-width:800px) and (max-width:1100px){.rail span{font-size:12.5px}.rail button{gap:6px}.c{padding:14px 9px 8px 10px}.tt{font-size:13px;gap:6px}.c .e{font-size:24px}.cv img{width:30px;height:45px}ol li{grid-template-columns:22px 1fr}ol small{display:none}.pan{padding-left:20px}}
 @media(max-width:799px){input{font-size:16px}
-.rail{grid-template-columns:repeat(6,auto);justify-content:start;gap:0 7px}.rail span{display:none}.rail .on span{display:block}.rail .on{border-color:transparent}.rail button{min-height:44px}
+.rail{grid-template-columns:repeat(6,auto);justify-content:start;gap:0 7px;padding:0 2px}.rail span{display:none}.rail .on span{display:block}.rail .on{border-color:transparent}.rail button{min-height:44px}
 .mini{display:grid;grid-template-columns:repeat(8,1fr);padding:9px 0;border-bottom:1px solid var(--li);text-align:center;position:sticky;top:0;background:var(--bg);z-index:3}.mini .e{font-size:23px}.mini .now{box-shadow:inset 0 -2px var(--ac)}
 .duo{display:block}.duo>.nine{display:none}.pan{height:auto!important;padding:14px 0 0}.bd{overflow:visible}.bd.mo{-webkit-mask-image:none;mask-image:none}.ft{position:sticky;bottom:0;background:var(--bg);padding:9px 0;z-index:3}
 body[data-v="1"] .duo{display:flex;flex-direction:column}body[data-v="1"] .duo>.nine{display:grid;order:2;margin-top:18px;border-top:1px solid var(--li)}
